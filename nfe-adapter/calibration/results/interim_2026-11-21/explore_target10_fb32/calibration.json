@@ -1,0 +1,102 @@
+{
+  "policy_version": "calib-v0-interim-explore",
+  "created": "2026-11-21",
+  "decision": "adaptive",
+  "selected": "platt__shared",
+  "method": "platt",
+  "scope": "shared",
+  "tau_calibrated": 0.87,
+  "raw_thresholds": [
+    0.953837191053134,
+    0.953837191053134,
+    0.953837191053134,
+    0.953837191053134,
+    0.953837191053134,
+    0.953837191053134,
+    0.953837191053134,
+    0.953837191053134,
+    0.953837191053134
+  ],
+  "fallback_nfe": 32,
+  "fallback_nfe_requested": 32,
+  "baseline_nfe": 32,
+  "target_max_new_failure": 0.1,
+  "selection_rule": "max saved NFE s.t. exact one-sided 95% upper bound on the share of prompts with a new failure (fails at the chosen NFE, passes at the baseline NFE) <= target",
+  "expected": {
+    "tau": 0.87,
+    "n": 36,
+    "failure_rate": 0.0,
+    "fallback_rate": 0.0,
+    "mean_nfe": 31.666666666666668,
+    "saved_nfe": 0.01041666666666663,
+    "saved_rtf_eager": 0.009526135808500258,
+    "failure_lo": 0.0,
+    "failure_hi": 0.0,
+    "excess_failure": 0.0,
+    "excess_failure_hi": 0.0,
+    "new_failures": 0,
+    "new_failure_rate": 0.0,
+    "harmed_prompts": 0,
+    "new_failure_ub": 0.07984650951989436,
+    "saved_nfe_lo": 0.0,
+    "saved_nfe_hi": 0.03125,
+    "nfe_counts": {
+      "4": 0,
+      "6": 0,
+      "8": 0,
+      "10": 0,
+      "12": 0,
+      "16": 0,
+      "20": 1,
+      "24": 0,
+      "32": 35
+    }
+  },
+  "calibration_params": {
+    "shared": {
+      "type": "platt",
+      "a": 0.36401311857523466,
+      "c": 0.7986110909193475,
+      "l2": 0.001
+    }
+  },
+  "crossfit_metrics": {
+    "n": 324,
+    "pass_rate": 0.7901234567901234,
+    "mean_p": 0.7894073849562155,
+    "brier": 0.16894056891859793,
+    "log_loss": 0.5199800161704281,
+    "ece": 0.044603683311767
+  },
+  "folds": 6,
+  "seed": 0,
+  "n_boot": 2000,
+  "provenance": {
+    "predictions": "runs/interim/predictions.csv",
+    "git": "fa1cb2f",
+    "argv": [
+      "run",
+      "--predictions",
+      "runs/interim/predictions.csv",
+      "--out",
+      "runs/interim/explore_target10_fb32",
+      "--fallback",
+      "32",
+      "--max-new-failure",
+      "0.10",
+      "--policy-version",
+      "calib-v0-interim-explore",
+      "--provenance",
+      "runs/interim/provenance.json"
+    ],
+    "status": "INTERIM: provisional labels and a stand-in model. Do not use these thresholds in production.",
+    "model": "STAND-IN: per-budget L2 logistic regression on text-only features, out of fold over 6 prompt folds (scripts/interim_standin.py). Not the team's MLP.",
+    "labels": "provisional-v0: pass if WER <= WER(NFE 32) + 0.05 and SIM >= SIM(NFE 32) - 0.02, same prompt (nfe_calibration.labels). Not the team's quality definition.",
+    "data": "quality-evals/speaker_sim/results/watai_exp/clips.csv, run xvector_4090, short + medium prompts (the clean subset), seed 42 only",
+    "caveats": [
+      "One generation per (prompt, NFE): a pass/fail at one NFE is one random draw.",
+      "The labels compare every NFE with one NFE 32 sample, so NFE 32 passes by construction.",
+      "36 prompts only. Calibration, threshold choice and evaluation all use the same 36 prompts (cross-fitted)."
+    ]
+  }
+}

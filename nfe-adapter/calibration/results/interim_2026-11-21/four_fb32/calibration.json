@@ -1,0 +1,87 @@
+{
+  "policy_version": "calib-v0-interim",
+  "created": "2026-11-21",
+  "decision": "always_fallback",
+  "selected": null,
+  "method": "platt",
+  "scope": "per_budget",
+  "tau_calibrated": null,
+  "raw_thresholds": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "fallback_nfe": 32,
+  "fallback_nfe_requested": 32,
+  "baseline_nfe": 32,
+  "target_max_new_failure": 0.02,
+  "selection_rule": "max saved NFE s.t. exact one-sided 95% upper bound on the share of prompts with a new failure (fails at the chosen NFE, passes at the baseline NFE) <= target",
+  "expected": null,
+  "calibration_params": {
+    "4": {
+      "type": "platt",
+      "a": 0.001,
+      "c": 0.9497802303438466,
+      "l2": 0.001,
+      "warning": "fitted slope -1.702 <= 0 (raw ranking does not help); clamped to 0.001"
+    },
+    "8": {
+      "type": "platt",
+      "a": 0.001,
+      "c": 0.6893244322830364,
+      "l2": 0.001,
+      "warning": "fitted slope -2.353 <= 0 (raw ranking does not help); clamped to 0.001"
+    },
+    "16": {
+      "type": "platt",
+      "a": 0.001,
+      "c": 1.2442990636923756,
+      "l2": 0.001,
+      "warning": "fitted slope -0.3582 <= 0 (raw ranking does not help); clamped to 0.001"
+    },
+    "32": {
+      "type": "constant",
+      "value": 0.9736842105263158
+    }
+  },
+  "crossfit_metrics": {
+    "n": 144,
+    "pass_rate": 0.7916666666666666,
+    "mean_p": 0.7831274574077519,
+    "brier": 0.15964148257669342,
+    "log_loss": 0.47422561108015454,
+    "ece": 0.05762814177980671
+  },
+  "folds": 6,
+  "seed": 0,
+  "n_boot": 2000,
+  "provenance": {
+    "predictions": "runs/interim/predictions.csv",
+    "git": "fa1cb2f",
+    "argv": [
+      "run",
+      "--predictions",
+      "runs/interim/predictions.csv",
+      "--out",
+      "runs/interim/four_fb32",
+      "--budgets",
+      "4,8,16,32",
+      "--fallback",
+      "32",
+      "--policy-version",
+      "calib-v0-interim",
+      "--provenance",
+      "runs/interim/provenance.json"
+    ],
+    "status": "INTERIM: provisional labels and a stand-in model. Do not use these thresholds in production.",
+    "model": "STAND-IN: per-budget L2 logistic regression on text-only features, out of fold over 6 prompt folds (scripts/interim_standin.py). Not the team's MLP.",
+    "labels": "provisional-v0: pass if WER <= WER(NFE 32) + 0.05 and SIM >= SIM(NFE 32) - 0.02, same prompt (nfe_calibration.labels). Not the team's quality definition.",
+    "data": "quality-evals/speaker_sim/results/watai_exp/clips.csv, run xvector_4090, short + medium prompts (the clean subset), seed 42 only",
+    "caveats": [
+      "One generation per (prompt, NFE): a pass/fail at one NFE is one random draw.",
+      "The labels compare every NFE with one NFE 32 sample, so NFE 32 passes by construction.",
+      "36 prompts only. Calibration, threshold choice and evaluation all use the same 36 prompts (cross-fitted)."
+    ]
+  }
+}

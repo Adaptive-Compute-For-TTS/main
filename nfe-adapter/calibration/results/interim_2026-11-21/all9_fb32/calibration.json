@@ -1,0 +1,80 @@
+{
+  "policy_version": "calib-v0-interim",
+  "created": "2026-11-21",
+  "decision": "always_fallback",
+  "selected": null,
+  "method": "isotonic",
+  "scope": "shared",
+  "tau_calibrated": null,
+  "raw_thresholds": [
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "fallback_nfe": 32,
+  "fallback_nfe_requested": 32,
+  "baseline_nfe": 32,
+  "target_max_new_failure": 0.02,
+  "selection_rule": "max saved NFE s.t. exact one-sided 95% upper bound on the share of prompts with a new failure (fails at the chosen NFE, passes at the baseline NFE) <= target",
+  "expected": null,
+  "calibration_params": {
+    "shared": {
+      "type": "isotonic",
+      "edges": [
+        0.488661,
+        0.602083,
+        0.799615,
+        0.936598
+      ],
+      "values": [
+        0.6666666666666666,
+        0.7577639751552795,
+        0.775,
+        1.0
+      ]
+    }
+  },
+  "crossfit_metrics": {
+    "n": 324,
+    "pass_rate": 0.7901234567901234,
+    "mean_p": 0.7903387765178526,
+    "brier": 0.16675791686998262,
+    "log_loss": 0.50295600218286,
+    "ece": 0.020400273033982418
+  },
+  "folds": 6,
+  "seed": 0,
+  "n_boot": 2000,
+  "provenance": {
+    "predictions": "runs/interim/predictions.csv",
+    "git": "fa1cb2f",
+    "argv": [
+      "run",
+      "--predictions",
+      "runs/interim/predictions.csv",
+      "--out",
+      "runs/interim/all9_fb32",
+      "--fallback",
+      "32",
+      "--policy-version",
+      "calib-v0-interim",
+      "--provenance",
+      "runs/interim/provenance.json"
+    ],
+    "status": "INTERIM: provisional labels and a stand-in model. Do not use these thresholds in production.",
+    "model": "STAND-IN: per-budget L2 logistic regression on text-only features, out of fold over 6 prompt folds (scripts/interim_standin.py). Not the team's MLP.",
+    "labels": "provisional-v0: pass if WER <= WER(NFE 32) + 0.05 and SIM >= SIM(NFE 32) - 0.02, same prompt (nfe_calibration.labels). Not the team's quality definition.",
+    "data": "quality-evals/speaker_sim/results/watai_exp/clips.csv, run xvector_4090, short + medium prompts (the clean subset), seed 42 only",
+    "caveats": [
+      "One generation per (prompt, NFE): a pass/fail at one NFE is one random draw.",
+      "The labels compare every NFE with one NFE 32 sample, so NFE 32 passes by construction.",
+      "36 prompts only. Calibration, threshold choice and evaluation all use the same 36 prompts (cross-fitted)."
+    ]
+  }
+}

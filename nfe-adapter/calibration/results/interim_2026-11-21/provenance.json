@@ -1,0 +1,11 @@
+{
+  "status": "INTERIM: provisional labels and a stand-in model. Do not use these thresholds in production.",
+  "model": "STAND-IN: per-budget L2 logistic regression on text-only features, out of fold over 6 prompt folds (scripts/interim_standin.py). Not the team's MLP.",
+  "labels": "provisional-v0: pass if WER <= WER(NFE 32) + 0.05 and SIM >= SIM(NFE 32) - 0.02, same prompt (nfe_calibration.labels). Not the team's quality definition.",
+  "data": "quality-evals/speaker_sim/results/watai_exp/clips.csv, run xvector_4090, short + medium prompts (the clean subset), seed 42 only",
+  "caveats": [
+    "One generation per (prompt, NFE): a pass/fail at one NFE is one random draw.",
+    "The labels compare every NFE with one NFE 32 sample, so NFE 32 passes by construction.",
+    "36 prompts only. Calibration, threshold choice and evaluation all use the same 36 prompts (cross-fitted)."
+  ]
+}
