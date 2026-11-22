@@ -36,9 +36,9 @@ text ──► features ──► model: raw pass probability per budget        
    the failure rate, the excess failure over the fixed baseline NFE, NFE saved, eager RTF saved,
    fallback rate and the chosen-NFE counts. Bootstrap intervals (95%) resample **prompts**, because
    clips of one prompt are not independent.
-3. **Picks** the $\tau$ that saves the most NFE, while the one-sided 95% upper bound on excess failure
-   stays at or below `--max-excess-failure` (default 2 points). If no $\tau$ qualifies, it writes a
-   policy that always falls back.
+3. **Picks** the $\tau$ that saves the most NFE, while the exact one-sided 95% upper bound on
+   **new failures** stays at or below `--max-new-failure` (default 2%). If no $\tau$ qualifies, it
+   writes a policy that always falls back.
 4. **Exports** `policy.json` in the exact schema `nfe-adapter/predictor` reads, plus
    `calibration.json` (the record behind it) and `report.md`.
 
@@ -49,12 +49,19 @@ text ──► features ──► model: raw pass probability per budget        
 | failure | the label at the chosen budget is 0 (fail) |
 | baseline NFE | the fixed budget that runs today without a predictor (`--baseline`, default: the largest budget). Savings **and** excess failure are measured against it. |
 | excess failure | policy failure rate − failure rate of running everything at the baseline NFE |
+| new failure | an utterance that fails at the chosen budget but passes at the baseline NFE: the harm of adapting |
+| new-failure bound | exact one-sided 95% Clopper–Pearson upper bound on the share of **prompts** with a new failure. This is the selection rule. |
 | NFE saved | $1 - \sum \mathrm{NFE}_\text{chosen} / \sum \mathrm{NFE}_\text{baseline}$. DiT evaluations scale with NFE. |
 | eager RTF saved | the same with $\mathrm{RTF} = 0.35 + 0.117 \cdot \mathrm{NFE}$ (eager-path fit, `quality-evals/speaker_sim/PHASE2_RESULTS.md`) |
 | oracle | the smallest passing budget per utterance. No predictor can beat it. |
 
-Excess failure is measured against the baseline, not the fallback. Against the fallback, a weak
-fallback (say NFE 10) would look safe while it fails more often than today's NFE 32.
+Two choices keep the rule honest:
+- Quality is measured against the baseline, not the fallback. Against the fallback, a weak fallback
+  (say NFE 10) would look safe while it fails more often than today's NFE 32.
+- The bound is exact, not bootstrap. A bootstrap bound is 0 whenever no failure is seen, but zero
+  new failures in 36 prompts only bounds the rate at 8.0%. To show ≤ 2%, at least 149 prompts must
+  show zero new failures (`stats.prompts_needed`). The bound counts prompts, not clips, so it stays
+  valid when one prompt has several seeds.
 
 ## How the thresholds reach the predictor
 
@@ -102,7 +109,7 @@ pytest nfe-adapter/calibration/tests
 cd nfe-adapter/calibration
 python -m nfe_calibration run --predictions PREDS.csv --out runs/NAME \
     --fallback 32 --policy-version calib-v1 [--budgets 4,8,16,32] [--baseline 32] \
-    [--max-excess-failure 0.02] [--provenance provenance.json]
+    [--max-new-failure 0.02] [--provenance provenance.json]
 ```
 
 `--provenance` merges a JSON file (model version, label version, dataset manifest, git SHA) into
@@ -144,6 +151,7 @@ python -m nfe_calibration run --predictions runs/interim/predictions.csv --out r
   - `metrics.py`: Brier, log loss, ECE, reliability table
   - `policy.py`: the decision rule (same as the predictor), offline evaluation, cost models, oracle
   - `sweep.py`: prompt-grouped folds, cross-fitting, threshold sweep with bootstrap, recommendation
+  - `stats.py`: exact binomial (Clopper–Pearson) bounds
   - `export.py`: `policy.json` (validated like the predictor's loader)
   - `labels.py`: provisional labels from the archived sweep
   - `runner.py`, `report.py`, `__main__.py`: one experiment, its report, the CLI
@@ -161,6 +169,7 @@ python -m nfe_calibration run --predictions runs/interim/predictions.csv --out r
   never sees. Nishant's held-out set must also stay unseen by this calibration.
 - **Fallback budget:** the interim data cannot tell NFE 10, 16 or 32 apart as a safe fallback. Decide
   it on the real labels, against the baseline.
-- **Target:** is 2 points of excess failure (95% upper bound) the right quality budget?
+- **Target:** is "new failures in at most 2% of prompts (95% upper bound)" the right quality bar? It
+  needs at least 149 validation prompts; the current clean set has 36.
 - **Budgets above the fallback:** with fallback 16, should NFE 20–32 still be choosable? The
   predictor allows it today.

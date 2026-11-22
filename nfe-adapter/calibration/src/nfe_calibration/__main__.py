@@ -55,7 +55,8 @@ def main(argv=None) -> int:
     rn.add_argument("--baseline", type=int, default=None, help="fixed NFE that runs today; savings and excess failure are measured against it (default: largest budget)")
     rn.add_argument("--methods", default=",".join(METHODS))
     rn.add_argument("--scopes", default=",".join(SCOPES))
-    rn.add_argument("--max-excess-failure", type=float, default=0.02)
+    rn.add_argument("--max-new-failure", type=float, default=0.02,
+                    help="target for the exact 95%% upper bound on the share of prompts with a new failure")
     rn.add_argument("--folds", type=int, default=6)
     rn.add_argument("--seed", type=int, default=0)
     rn.add_argument("--n-boot", type=int, default=2000)
@@ -78,7 +79,7 @@ def main(argv=None) -> int:
         prov.update(json.loads(Path(a.provenance).read_text(encoding="utf-8")))
     cfg = RunConfig(
         methods=tuple(a.methods.split(",")), scopes=tuple(a.scopes.split(",")),
-        fallback_nfe=a.fallback, baseline_nfe=a.baseline, max_excess_failure=a.max_excess_failure,
+        fallback_nfe=a.fallback, baseline_nfe=a.baseline, max_new_failure=a.max_new_failure,
         folds=a.folds, seed=a.seed, n_boot=a.n_boot, policy_version=a.policy_version,
         max_text_chars=a.max_text_chars, provenance=prov,
     )

@@ -29,6 +29,7 @@ def test_sweep_is_deterministic_and_bounded(preds):
     assert a.rows == b.rows
     for r in a.rows:
         assert r["failure_lo"] <= r["failure_rate"] <= r["failure_hi"]
+        assert r["harmed_prompts"] <= r["new_failures"] and r["new_failure_ub"] >= r["new_failure_rate"]
         assert r["saved_nfe_lo"] <= r["saved_nfe"] <= r["saved_nfe_hi"]
         assert sum(r["nfe_counts"].values()) == len(preds.keys)
     # Higher tau -> more fallback, less saved.
@@ -52,7 +53,7 @@ def test_weak_fallback_is_not_safe(preds):
 
 
 def _row(tau, fail, saved, hi):
-    return {"tau": tau, "failure_rate": fail, "saved_nfe": saved, "excess_failure_hi": hi}
+    return {"tau": tau, "failure_rate": fail, "saved_nfe": saved, "new_failure_ub": hi}
 
 
 def test_recommend_maximizes_savings_under_constraint():

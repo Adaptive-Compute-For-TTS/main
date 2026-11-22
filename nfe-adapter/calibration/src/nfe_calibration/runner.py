@@ -27,6 +27,7 @@ from nfe_calibration.data import Predictions
 from nfe_calibration.export import make_policy, write_json
 from nfe_calibration.policy import evaluate, fixed_choice, oracle_choice
 from nfe_calibration.report import render_report
+from nfe_calibration.stats import clopper_pearson_upper, prompts_needed
 from nfe_calibration.sweep import DEFAULT_GRID, crossfit, pareto, recommend, sweep
 
 
@@ -38,7 +39,7 @@ class RunConfig:
     # The fixed budget that runs today without a predictor. Savings and excess failure are measured
     # against it. None = the largest budget.
     baseline_nfe: Optional[int] = None
-    max_excess_failure: float = 0.02
+    max_new_failure: float = 0.02  # target for the 95% upper bound on new failures (share of prompts)
     folds: int = 6
     seed: int = 0
     n_boot: int = 2000
@@ -87,6 +88,8 @@ def data_summary(preds: Predictions, cfg: RunConfig) -> dict:
         # Failures that a larger budget does not fix in a row: a sign of label noise, not of difficulty.
         "non_monotone_utterances": int(np.sum(np.any(np.diff(y, axis=1) < 0, axis=1))),
         "raw": M.summary(preds.p, preds.y),
+        "best_possible_new_failure_ub": clopper_pearson_upper(0, preds.n_prompts),
+        "prompts_needed_for_target": prompts_needed(cfg.max_new_failure) if 0 < cfg.max_new_failure < 1 else None,
     }
 
 
@@ -107,7 +110,7 @@ def run(preds: Predictions, cfg: RunConfig, out_dir: Union[str, Path]) -> dict:
             name = f"{method}__{scope}"
             q, cal = crossfit(preds, method, scope, cfg.folds, cfg.seed)
             res = sweep(q, preds, cfg.fallback_nfe, cfg.baseline, cfg.grid, cfg.n_boot, cfg.seed)
-            rec = recommend(res, cfg.max_excess_failure)
+            rec = recommend(res, cfg.max_new_failure)
             cv = M.summary(q, preds.y)
             per_budget = {int(b): M.summary(q[:, j], preds.y[:, j]) for j, b in enumerate(preds.budgets)}
             _write_csv(out / name / "sweep.csv", res.rows)
@@ -119,7 +122,8 @@ def run(preds: Predictions, cfg: RunConfig, out_dir: Union[str, Path]) -> dict:
                 "cv_brier": cv["brier"], "cv_log_loss": cv["log_loss"], "cv_ece": cv["ece"],
                 "rec_tau": rec["tau"] if rec else None,
                 "rec_failure_rate": rec["failure_rate"] if rec else None,
-                "rec_excess_failure_hi": rec["excess_failure_hi"] if rec else None,
+                "rec_new_failures": rec["new_failures"] if rec else None,
+                "rec_new_failure_ub": rec["new_failure_ub"] if rec else None,
                 "rec_saved_nfe": rec["saved_nfe"] if rec else None,
                 "rec_saved_rtf_eager": rec["saved_rtf_eager"] if rec else None,
                 "rec_fallback_rate": rec["fallback_rate"] if rec else None,
@@ -156,9 +160,9 @@ def run(preds: Predictions, cfg: RunConfig, out_dir: Union[str, Path]) -> dict:
         "raw_thresholds": raw_thresholds,
         "fallback_nfe": cfg.fallback_nfe,
         "baseline_nfe": cfg.baseline,
-        "target_max_excess_failure": cfg.max_excess_failure,
-        "selection_rule": "max saved NFE s.t. one-sided 95% prompt-bootstrap upper bound on "
-                          "(failure rate - failure rate at fixed baseline NFE) <= target",
+        "target_max_new_failure": cfg.max_new_failure,
+        "selection_rule": "max saved NFE s.t. exact one-sided 95% upper bound on the share of prompts "
+                          "with a new failure (fails at the chosen NFE, passes at the baseline NFE) <= target",
         "expected": rec,
         "calibration_params": cal.params(),
         "crossfit_metrics": cv,

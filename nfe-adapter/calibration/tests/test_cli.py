@@ -10,7 +10,7 @@ def test_run_end_to_end(tmp_path, preds):
     write_predictions(pred_path, preds)
     out = tmp_path / "run"
     assert main(["run", "--predictions", str(pred_path), "--out", str(out), "--n-boot", "200",
-                 "--folds", "4", "--max-excess-failure", "0.05"]) == 0
+                 "--folds", "4", "--max-new-failure", "0.5"]) == 0
     for f in ["policy.json", "calibration.json", "report.md", "summary.csv", "baselines.csv", "data_summary.json",
               "platt__per_budget/sweep.csv", "isotonic__shared/reliability.csv", "identity__shared/metrics.json"]:
         assert (out / f).is_file(), f
@@ -18,7 +18,8 @@ def test_run_end_to_end(tmp_path, preds):
     pol = json.loads((out / "policy.json").read_text())
     validate_policy(pol)
     rec = json.loads((out / "calibration.json").read_text())
-    assert rec["decision"] in ("adaptive", "always_fallback")
+    assert rec["decision"] == "adaptive"
+    assert rec["expected"]["new_failure_ub"] <= 0.5
     assert rec["raw_thresholds"] == pol["thresholds"]
     assert "## Selected policy" in (out / "report.md").read_text()
 
@@ -28,7 +29,7 @@ def test_impossible_target_gives_always_fallback(tmp_path, preds):
     write_predictions(pred_path, preds)
     out = tmp_path / "run"
     main(["run", "--predictions", str(pred_path), "--out", str(out), "--n-boot", "100", "--folds", "4",
-          "--max-excess-failure", "-1", "--methods", "platt", "--scopes", "shared"])
+          "--max-new-failure", "0.02", "--methods", "platt", "--scopes", "shared"])
     pol = json.loads((out / "policy.json").read_text())
     rec = json.loads((out / "calibration.json").read_text())
     assert rec["decision"] == "always_fallback"
