@@ -141,14 +141,15 @@ def run(preds: Predictions, cfg: RunConfig, out_dir: Union[str, Path]) -> dict:
     if viable:
         name, cal, res, rec, cv = max(viable, key=lambda c: (round(c[3]["saved_nfe"], 12), -c[4]["brier"]))
         raw_thresholds = cal.raw_thresholds(rec["tau"])
-        decision = "adaptive"
+        decision, fallback = "adaptive", cfg.fallback_nfe
     else:
-        # Nothing meets the target: ship a policy that always falls back (no threshold below 1.0 is met).
-        name, cal, res, rec, cv = candidates[0]
+        # Nothing meets the target: ship a policy that always falls back (no threshold below 1.0 is met),
+        # and fall back to the baseline NFE. A weaker fallback was part of what failed the target.
+        name, cal, res, rec, cv = min(candidates, key=lambda c: c[4]["brier"])  # best calibrator, for the report
         raw_thresholds = [NEVER] * len(preds.budgets)
-        decision = "always_fallback"
+        decision, fallback = "always_fallback", cfg.baseline
 
-    policy = make_policy(cfg.policy_version, preds.budgets, raw_thresholds, cfg.fallback_nfe, cfg.max_text_chars)
+    policy = make_policy(cfg.policy_version, preds.budgets, raw_thresholds, fallback, cfg.max_text_chars)
     write_json(out / "policy.json", policy)
     record = {
         "policy_version": cfg.policy_version,
@@ -158,7 +159,8 @@ def run(preds: Predictions, cfg: RunConfig, out_dir: Union[str, Path]) -> dict:
         "method": cal.method, "scope": cal.scope,
         "tau_calibrated": rec["tau"] if rec else None,
         "raw_thresholds": raw_thresholds,
-        "fallback_nfe": cfg.fallback_nfe,
+        "fallback_nfe": fallback,
+        "fallback_nfe_requested": cfg.fallback_nfe,
         "baseline_nfe": cfg.baseline,
         "target_max_new_failure": cfg.max_new_failure,
         "selection_rule": "max saved NFE s.t. exact one-sided 95% upper bound on the share of prompts "

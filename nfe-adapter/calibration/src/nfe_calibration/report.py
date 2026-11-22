@@ -86,8 +86,9 @@ def render_report(cfg, data: dict, summary_rows: list, base: list, record: dict,
     rec = record["expected"]
     if record["decision"] == "always_fallback":
         L.append(f"No threshold keeps the exact 95% upper bound on new failures at or below "
-                 f"{_pct(cfg.max_new_failure)}. `policy.json` therefore sends every request to the fallback "
-                 f"(NFE {cfg.fallback_nfe}): every raw threshold is 1.0.\n")
+                 f"{_pct(cfg.max_new_failure)}. `policy.json` therefore sends every request to the fallback, "
+                 f"set to the baseline NFE {record['fallback_nfe']} (requested: {record['fallback_nfe_requested']}). "
+                 f"Every raw threshold is 1.0. The tradeoff below shows what a looser target would buy.\n")
     else:
         L.append(f"`{record['selected']}` at calibrated tau = {_f(record['tau_calibrated'], 3)}. Target: new "
                  f"failures (fail at the chosen NFE, pass at fixed NFE {cfg.baseline}) in at most "

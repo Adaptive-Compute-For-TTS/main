@@ -29,8 +29,9 @@ def test_impossible_target_gives_always_fallback(tmp_path, preds):
     write_predictions(pred_path, preds)
     out = tmp_path / "run"
     main(["run", "--predictions", str(pred_path), "--out", str(out), "--n-boot", "100", "--folds", "4",
-          "--max-new-failure", "0.02", "--methods", "platt", "--scopes", "shared"])
+          "--max-new-failure", "0.02", "--methods", "platt", "--scopes", "shared", "--fallback", "8"])
     pol = json.loads((out / "policy.json").read_text())
     rec = json.loads((out / "calibration.json").read_text())
     assert rec["decision"] == "always_fallback"
     assert pol["thresholds"] == [1.0] * len(pol["budgets"])
+    assert pol["fallback_nfe"] == 32 and rec["fallback_nfe_requested"] == 8  # raised to the baseline
