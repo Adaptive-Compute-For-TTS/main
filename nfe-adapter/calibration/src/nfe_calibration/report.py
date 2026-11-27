@@ -21,119 +21,134 @@ def _table(header: list, rows: list) -> str:
     return "\n".join(out)
 
 
-def _tau_ranges(rows: list) -> list[dict]:
-    """Merge consecutive thresholds that give the same decisions into one tau range."""
-    merged = []
-    for r in sorted(rows, key=lambda r: r["tau"]):
-        sig = (r["failure_rate"], r["saved_nfe"], r["fallback_rate"])
-        if merged and merged[-1]["sig"] == sig:
-            merged[-1]["tau_hi"] = r["tau"]
-        else:
-            merged.append({"sig": sig, "tau_lo": r["tau"], "tau_hi": r["tau"], "row": r})
-    return merged
+def _sched(r) -> str:
+    return "independent" if r["lookahead"] == 1 else f"lookahead {r['lookahead']}"
 
 
 def render_report(cfg, data: dict, summary_rows: list, base: list, record: dict, sweep_rows: list,
-                  pareto_rows: list, reference_failure_rate: float) -> str:
+                  pareto_rows: list, reference: dict) -> str:
     prov = cfg.provenance or {}
-    L = []
-    L.append(f"# NFE predictor calibration: {cfg.policy_version}\n")
+    patch = data["unit"] == "audio_patch"
+    obj = cfg.objective
+    ub = "new_patch_ub" if cfg.bound == "patch" else "new_failure_ub"
+    unit = "patches" if cfg.bound == "patch" else "families"
+    L = [f"# NFE predictor calibration: {cfg.policy_version}\n"]
     if prov.get("status"):
         L.append(f"> **{prov['status']}**\n")
     L.append(_table(["", ""], [
-        ["Created", record["created"]],
-        ["Predictions", prov.get("predictions", "–")],
-        ["Model", prov.get("model", "–")],
-        ["Labels", prov.get("labels", "–")],
-        ["Code", prov.get("git", "–")],
+        ["Created", record["created"]], ["Unit", data["unit"]],
+        ["Predictions", prov.get("predictions", "–")], ["Model", prov.get("model", "–")],
+        ["Labels", prov.get("labels", "–")], ["Code", prov.get("git", "–")],
     ]))
 
     L.append("\n## Data\n")
-    pr, fl = data["pass_rate_by_nfe"], data["failures_by_nfe"]
-    L.append(f"{data['n_utterances']} utterances from {data['n_prompts']} prompts, seeds {data['seeds']}. "
-             f"Budgets: {data['budgets']}. Fallback NFE {cfg.fallback_nfe}; savings are against running "
-             f"every utterance at NFE {cfg.baseline}, which is also the quality reference for excess failure.\n")
-    L.append(_table(["NFE"] + [str(b) for b in data["budgets"]],
-                    [["pass rate"] + [_pct(pr[b]) for b in data["budgets"]],
-                     ["failures"] + [str(fl[b]) for b in data["budgets"]]]))
+    b = data["budgets"]
+    L.append(f"{data['n_patches']} patches in {data['n_utterances']} utterances "
+             f"({_f(data['patches_per_utterance']['mean'], 1)} patches each on average), {data['n_prompts']} prompts "
+             f"in {data['n_groups']} families, seeds {data['seeds']}. Fallback NFE {cfg.fallback_nfe}. Savings and "
+             f"new failures are measured against fixed NFE {cfg.baseline}.\n")
+    L.append(_table(["NFE"] + [str(x) for x in b], [
+        ["labeled"] + [_pct(data["label_coverage_by_nfe"][x]) for x in b],
+        ["pass rate"] + [_pct(data["pass_rate_by_nfe"][x]) for x in b],
+        ["failures"] + [str(data["failures_by_nfe"][x]) for x in b],
+    ]))
     L.append("")
-    L.append(f"- Utterances with no passing budget: {data['no_acceptable_budget']}.")
-    L.append(f"- Utterances that pass at some NFE and then fail at a larger one: "
-             f"{data['non_monotone_utterances']} of {data['n_utterances']}. Many of these mean the labels "
-             f"are noisy (one generation per cell), and a text-only model cannot predict noise.")
-    L.append(f"- With {data['n_prompts']} prompts, the best possible 95% upper bound on new failures (zero seen) is "
-             f"{_pct(data['best_possible_new_failure_ub'])}. To show <= {_pct(cfg.max_new_failure)} needs at least "
-             f"{data['prompts_needed_for_target']} prompts with zero new failures.")
+    L.append(f"- Fully labeled patches: {data['fully_labeled_patches']} of {data['n_patches']}. Among them, "
+             f"{data['no_acceptable_budget']} pass at no budget, and {data['non_monotone_patches']} pass at some "
+             f"NFE and fail at a larger one (a sign of label noise).")
+    L.append(f"- Quality bar: new failures as a share of **{unit}**. With {data['n_groups']} families, the best "
+             f"possible 95% bound is "
+             f"{_pct(data['best_possible_new_failure_ub'])}; a target of {_pct(cfg.max_new_failure)} needs at least "
+             f"{data['groups_needed_for_target']} families with zero new failures.")
 
-    L.append("\n## Fixed budgets and the oracle\n")
-    L.append("The oracle picks the smallest passing budget for each utterance. No predictor can beat it.\n")
-    L.append(_table(["policy", "failure rate", "mean NFE", "NFE saved", "eager RTF saved"],
-                    [[r["policy"], _pct(r["failure_rate"]), _f(r["mean_nfe"], 1), _pct(r["saved_nfe"]),
-                      _pct(r["saved_rtf_eager"])] for r in base]))
+    L.append("\n## Fixed budgets, oracle and reference\n")
+    L.append("The oracle picks the smallest budget with a known pass for each patch. No predictor beats it. "
+             + ("`dp_reference` is the cheapest schedule for the chosen tau if the patch count were known in "
+                "advance; the online rule cannot beat it.\n" if patch else "\n"))
+    hdr = ["policy", "failure", "coverage", "mean NFE", "saved (eager)"]
+    if patch:
+        hdr += [f"saved (switch x{_f(cfg.switch_factor, 0)})", "switches/utt"]
+    rows = []
+    for r in base:
+        row = [r["policy"], _pct(r["failure_rate"]), _pct(r["coverage"]), _f(r["mean_nfe"], 1), _pct(r["saved_eager"])]
+        if patch:
+            row += [_pct(r["saved_optimized"]), _f(r["switches_per_utterance"], 1)]
+        rows.append(row)
+    L.append(_table(hdr, rows))
 
-    L.append("\n## Calibrators (cross-fitted by prompt)\n")
+    L.append("\n## Calibrators (cross-fitted by family)\n")
     raw = data["raw"]
-    L.append(f"Raw model output: Brier {_f(raw['brier'])}, ECE {_f(raw['ece'])} (in-sample, all budgets pooled). "
-             f"Lower is better for both. The table scores each calibrator on prompts it did not see.\n")
+    L.append(f"Raw model output on known labels: Brier {_f(raw['brier'])}, ECE {_f(raw['ece'])}. Lower is better. "
+             f"The table scores each calibrator on families it did not see, with its recommended schedule.\n")
     L.append(_table(
-        ["method", "scope", "Brier", "log loss", "ECE", "rec. tau", "failure", "new failures", "new (95% UB)",
-         "NFE saved", "fallback"],
-        [[r["method"], r["scope"], _f(r["cv_brier"]), _f(r["cv_log_loss"]), _f(r["cv_ece"]), _f(r["rec_tau"], 3),
-          _pct(r["rec_failure_rate"]), _f(r["rec_new_failures"]), _pct(r["rec_new_failure_ub"]), _pct(r["rec_saved_nfe"]),
-          _pct(r["rec_fallback_rate"])] for r in summary_rows]))
+        ["method", "scope", "Brier", "ECE", "schedule", "tau", "failure", "new (95% UB)", "saved", "switches/utt",
+         "fallback"],
+        [[r["method"], r["scope"], _f(r["cv_brier"]), _f(r["cv_ece"]),
+          ("–" if r["rec_lookahead"] is None else _sched({"lookahead": r["rec_lookahead"]})), _f(r["rec_tau"]),
+          _pct(r["rec_failure_rate"]), _pct(r[f"rec_{ub}"]),
+          _pct(r[f"rec_{obj}"]), _f(r["rec_switches_per_utterance"], 1), _pct(r["rec_fallback_rate"])]
+         for r in summary_rows]))
 
     L.append("\n## Selected policy\n")
     rec = record["expected"]
     if record["decision"] == "always_fallback":
-        L.append(f"No threshold keeps the exact 95% upper bound on new failures at or below "
-                 f"{_pct(cfg.max_new_failure)}. `policy.json` therefore sends every request to the fallback, "
-                 f"set to the baseline NFE {record['fallback_nfe']} (requested: {record['fallback_nfe_requested']}). "
-                 f"Every raw threshold is 1.0. The tradeoff below shows what a looser target would buy.\n")
+        L.append(f"Nothing saves compute while keeping the 95% bound on new failures ({unit}) at or below "
+                 f"{_pct(cfg.max_new_failure)}. "
+                 f"`policy.json` sends every request to the baseline NFE {record['fallback_nfe']} "
+                 f"(requested fallback: {record['fallback_nfe_requested']}); every raw threshold is 1.0.\n")
     else:
-        L.append(f"`{record['selected']}` at calibrated tau = {_f(record['tau_calibrated'], 3)}. Target: new "
-                 f"failures (fail at the chosen NFE, pass at fixed NFE {cfg.baseline}) in at most "
-                 f"{_pct(cfg.max_new_failure)} of prompts, exact one-sided 95% upper bound.\n")
+        L.append(f"`{record['selected']}`, {_sched(rec)}, calibrated tau = {_f(rec['tau'])}. Objective: "
+                 f"`{obj}`. Target: new failures (fail at the chosen NFE, pass at NFE {cfg.baseline}) in at most "
+                 f"{_pct(cfg.max_new_failure)} of {unit}, one-sided 95% bound.\n")
         L.append(_table(["", ""], [
-            ["failure rate", f"{_pct(rec['failure_rate'])} (95% CI {_pct(rec['failure_lo'])}–{_pct(rec['failure_hi'])})"],
-            [f"fixed NFE {cfg.baseline} failure rate", _pct(reference_failure_rate)],
-            ["excess failure", f"{_pct(rec['excess_failure'])} (bootstrap 95% UB {_pct(rec['excess_failure_hi'])})"],
-            ["new failures", f"{rec['new_failures']} clips in {rec['harmed_prompts']} prompts (exact 95% UB {_pct(rec['new_failure_ub'])} of prompts)"],
-            ["NFE saved", f"{_pct(rec['saved_nfe'])} (95% CI {_pct(rec['saved_nfe_lo'])}–{_pct(rec['saved_nfe_hi'])})"],
-            ["eager RTF saved", _pct(rec["saved_rtf_eager"])],
-            ["fallback rate", _pct(rec["fallback_rate"])],
-            ["mean NFE", _f(rec["mean_nfe"], 1)],
-            ["chosen NFE counts", ", ".join(f"{b}: {n}" for b, n in rec["nfe_counts"].items())],
+            ["failure rate (scored patches)", f"{_pct(rec['failure_rate'])} (95% CI {_pct(rec['failure_lo'])}–{_pct(rec['failure_hi'])})"],
+            [f"fixed NFE {cfg.baseline} failure rate", _pct(reference["failure_rate"])],
+            ["new failures", f"{rec['new_failures']} patches in {rec['harmed_groups']} families"],
+            ["95% bound, share of patches", _pct(rec["new_patch_ub"])],
+            ["95% bound, share of families (exact)", _pct(rec["new_failure_ub"])],
+            ["saved, eager (no switch cost)", _pct(rec["saved_eager"])],
+            [f"saved, switch cost x{_f(cfg.switch_factor, 0)}", f"{_pct(rec['saved_optimized'])} (95% CI {_pct(rec['saved_optimized_lo'])}–{_pct(rec['saved_optimized_hi'])})"],
+            ["switches per utterance", _f(rec["switches_per_utterance"], 1)],
+            ["fallback rate / coverage", f"{_pct(rec['fallback_rate'])} / {_pct(rec['coverage'])}"],
+            ["chosen NFE counts", ", ".join(f"{k}: {v}" for k, v in rec["nfe_counts"].items())],
         ]))
-    L.append("\n`policy.json` thresholds are in the model's raw output space. They are the calibrated tau mapped "
-             "back through the calibrator, so the predictor applies them to its raw sigmoid outputs:\n")
-    L.append(_table(["NFE"] + [str(b) for b in data["budgets"]],
-                    [["raw threshold"] + [_f(t, 4) for t in record["raw_thresholds"]]]))
+    L.append("\n`policy.json` thresholds are in the model's raw output space (the calibrated tau mapped back "
+             "through the calibrator), so the predictor applies them to its raw sigmoid outputs:\n")
+    L.append(_table(["NFE"] + [str(x) for x in b], [["raw threshold"] + [_f(t, 4) for t in record["raw_thresholds"]]]))
     L.append("\nA raw threshold of 1.0 turns that budget off in practice.")
+    if patch:
+        L.append(f"\n`selection` in `policy.json`: rule `{record['rule']}`, `lookahead_patches` "
+                 f"{record['lookahead_patches']}. The predictor ignores this block until it implements the schedule.")
 
     L.append(f"\n## Tradeoff for `{record['selected'] or record['method'] + '__' + record['scope']}`\n")
-    L.append("Pareto front over the threshold sweep (lower failure, more NFE saved). Thresholds that give the "
-             "same decisions are merged. Full sweep: `<method>__<scope>/sweep.csv`.\n")
-    front = {id(r) for r in pareto_rows}
-    rows = []
-    for g in _tau_ranges(sweep_rows):
-        r = g["row"]
-        if not any(id(x) in front for x in sweep_rows if g["tau_lo"] <= x["tau"] <= g["tau_hi"]):
+    L.append(f"Pareto front over every schedule and tau (lower failure, more `{obj}`). Full sweep: "
+             "`<method>__<scope>/sweep.csv`.\n")
+    seen, rows = set(), []
+    for r in sorted(pareto_rows, key=lambda r: (r[obj], r["tau"])):
+        sig = (r["lookahead"], r["failure_rate"], r[obj])
+        if sig in seen:
             continue
-        tau = _f(g["tau_lo"], 3) if g["tau_lo"] == g["tau_hi"] else f"{_f(g['tau_lo'], 3)}–{_f(g['tau_hi'], 3)}"
-        rows.append([tau, _pct(r["failure_rate"]), str(r["new_failures"]), _pct(r["new_failure_ub"]), _pct(r["saved_nfe"]),
-                     _pct(r["fallback_rate"]), _f(r["mean_nfe"], 1)])
-    L.append(_table(["tau", "failure", "new failures", "new (95% UB)", "NFE saved", "fallback", "mean NFE"], rows))
+        seen.add(sig)
+        rows.append([_sched(r), _f(r["tau"]), _pct(r["failure_rate"]), str(r["new_failures"]),
+                     _pct(r[ub]), _pct(r[obj]), _f(r["switches_per_utterance"], 1),
+                     _pct(r["fallback_rate"])])
+    L.append(_table(["schedule", "tau", "failure", "new", "new (95% UB)", "saved", "switches/utt", "fallback"],
+                    rows[:30]))
 
     L.append("\n## How to read this\n")
-    L.append("- Every number comes from cross-fitted (out-of-fold) probabilities, split by prompt. The threshold "
-             "is still tuned on the same prompts, so expect the held-out result to be a little worse. "
-             "Nishant's held-out comparison is the final check.")
-    L.append("- Bootstrap intervals resample prompts, not clips, because clips of one prompt are not independent. "
-             "The selection uses the exact bound on new failures instead, because a bootstrap bound is 0 whenever "
-             "no failure is seen.")
-    L.append("- RTF savings use the eager-path fit RTF = 0.35 + 0.117 x NFE (quality-evals PHASE2_RESULTS.md). "
-             "The optimized path has a different fit.")
-    if prov.get("caveats"):
-        for c in prov["caveats"]:
-            L.append(f"- {c}")
+    L.append("- Every number comes from cross-fitted (out-of-fold) probabilities, split by prompt family. The "
+             "threshold and schedule are still tuned on the same families, so expect held-out results to be a "
+             "little worse. Nishant's held-out comparison is the final check.")
+    L.append("- Intervals resample families, not patches, because patches of one family are not independent. A "
+             "bootstrap bound is 0 when no failure is seen, so the family bound is exact (Clopper-Pearson) and the "
+             "patch bound is floored at the exact zero-failure bound for the family count.")
+    if patch:
+        L.append("- Patch labels are counterfactual: each was measured from a fixed preceding state, changing only "
+                 "that patch's NFE. The evaluation scores each patch's choice alone and cannot see how earlier "
+                 "choices change later audio.")
+        L.append(f"- Switch cost: {_f(cfg.switch_factor, 1)} x one patch at the new NFE (optimized path, "
+                 "gpu-executor/docs/design/mixed-nfe-kv-cache.md). The eager column has no switch cost.")
+    L.append("- Unknown labels never count as a pass or a fail; `coverage` is the share of patches scored.")
+    for c in prov.get("caveats", []):
+        L.append(f"- {c}")
     return "\n".join(L) + "\n"

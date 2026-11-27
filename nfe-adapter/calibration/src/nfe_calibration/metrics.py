@@ -53,7 +53,11 @@ def ece(p, y, n_bins: int = 10) -> float:
     return float(sum(r["n"] * abs(r["pass_rate"] - r["mean_p"]) for r in rows if r["n"]) / p.size)
 
 
-def summary(p, y, n_bins: int = 10) -> dict:
+def summary(p, y, n_bins: int = 10, mask=None) -> dict:
+    """Metrics over the known cells (`mask` True; None = all)."""
+    if mask is not None:
+        m = np.asarray(mask, dtype=bool)
+        p, y = np.asarray(p)[m], np.asarray(y)[m]
     p_, y_ = _flat(p, y)
     return {
         "n": int(p_.size),

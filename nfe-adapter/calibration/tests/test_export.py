@@ -8,6 +8,12 @@ from nfe_calibration.export import ExportError, make_policy, validate_policy, wr
 from nfe_calibration.policy import choose
 
 
+def test_patch_policy_selection_block():
+    pol = make_policy("v", [4, 8], [0.5, 0.6], 8, lookahead=3)
+    assert pol["selection"] == {"rule": "lookahead", "lookahead_patches": 3}
+    assert make_policy("v", [4, 8], [0.5, 0.6], 8, lookahead=1)["selection"]["rule"] == "independent"
+
+
 def test_make_policy_matches_predictor_schema(tmp_path):
     pol = make_policy("calib-v0", [4, 8, 16, 32], [0.5, 0.6, 0.7, 1.0], 32)
     assert list(pol) == ["policy_version", "budgets", "thresholds", "fallback_nfe", "max_text_chars"]
@@ -22,6 +28,9 @@ def test_make_policy_matches_predictor_schema(tmp_path):
     (dict(thresholds=[0.5, 0.5, 0.5]), "threshold"),
     (dict(fallback_nfe=10), "fallback"),
     (dict(max_text_chars=0), "max_text_chars"),
+    (dict(selection={"rule": "greedy", "lookahead_patches": 2}), "selection.rule"),
+    (dict(selection={"rule": "lookahead", "lookahead_patches": 0}), "lookahead_patches"),
+    (dict(selection={"rule": "independent", "lookahead_patches": 3}), "independent"),
 ])
 def test_validate_policy_rejects(kw, match):
     pol = {"policy_version": "v", "budgets": [4, 8, 16, 32], "thresholds": [0.5, 0.5, 0.5, 0.5],
@@ -46,7 +55,7 @@ def test_policy_loads_in_predictor_package(preds):
     """Cross-check with nfe-adapter/predictor when it is installed (branch nfe-predictor-inference)."""
     policy_mod = pytest.importorskip("nfe_predictor.policy")
     cal = fit_budget_calibration("platt", "per_budget", preds.budgets, preds.p, preds.y)
-    pol = make_policy("calib-test", preds.budgets, cal.raw_thresholds(0.9), 32)
+    pol = make_policy("calib-test", preds.budgets, cal.raw_thresholds(0.9), 32, lookahead=3)  # extra block ignored
     theirs = policy_mod.Policy(policy_version=pol["policy_version"], budgets=tuple(pol["budgets"]),
                                thresholds=tuple(pol["thresholds"]), fallback_nfe=pol["fallback_nfe"],
                                max_text_chars=pol["max_text_chars"])

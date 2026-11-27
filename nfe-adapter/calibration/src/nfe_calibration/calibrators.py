@@ -352,15 +352,22 @@ class BudgetCalibration:
 SCOPES = ("per_budget", "shared")
 
 
-def fit_budget_calibration(method: str, scope: str, budgets, p: np.ndarray, y: np.ndarray) -> BudgetCalibration:
+def fit_budget_calibration(method: str, scope: str, budgets, p: np.ndarray, y: np.ndarray,
+                           mask: Optional[np.ndarray] = None) -> BudgetCalibration:
+    """Fit on the known cells only (`mask` True; None = all known). A budget with no known label in
+    per-budget scope falls back to Identity, so the raw output passes through unchanged."""
     budgets = tuple(int(b) for b in budgets)
     p, y = np.asarray(p, dtype=np.float64), np.asarray(y)
-    if p.shape != y.shape or p.ndim != 2 or p.shape[1] != len(budgets):
-        raise CalibrationError(f"p and y must be (n, {len(budgets)}), got {p.shape} and {y.shape}")
+    mask = np.ones(p.shape, dtype=bool) if mask is None else np.asarray(mask, dtype=bool)
+    if p.shape != y.shape or p.shape != mask.shape or p.ndim != 2 or p.shape[1] != len(budgets):
+        raise CalibrationError(f"p, y and mask must be (n, {len(budgets)}), got {p.shape}, {y.shape}, {mask.shape}")
+    if not mask.any():
+        raise CalibrationError("no known labels to fit on")
     if scope == "shared":
-        cal = fit_calibrator(method, p.ravel(), y.ravel())
+        cal = fit_calibrator(method, p[mask], y[mask])
         return BudgetCalibration(method, scope, budgets, tuple(cal for _ in budgets))
     if scope == "per_budget":
-        cals = tuple(fit_calibrator(method, p[:, j], y[:, j]) for j in range(len(budgets)))
+        cals = tuple(fit_calibrator(method, p[mask[:, j], j], y[mask[:, j], j]) if mask[:, j].any() else Identity()
+                     for j in range(len(budgets)))
         return BudgetCalibration(method, scope, budgets, cals)
     raise CalibrationError(f"unknown scope {scope!r}; known: {list(SCOPES)}")

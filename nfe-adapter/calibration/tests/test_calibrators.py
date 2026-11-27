@@ -116,3 +116,23 @@ def test_budget_calibration_scopes(preds):
     assert shared.transform(preds.p).shape == preds.p.shape
     with pytest.raises(CalibrationError):
         fit_budget_calibration("platt", "global", preds.budgets, preds.p, preds.y)
+
+
+def test_fit_uses_known_labels_only(patch_preds):
+    """Unknown cells (stored as 0) must not pull the fit toward failure."""
+    m = patch_preds.mask
+    with_mask = fit_budget_calibration("platt", "shared", patch_preds.budgets, patch_preds.p, patch_preds.y, m)
+    ref = fit_calibrator("platt", patch_preds.p[m], patch_preds.y[m])
+    assert with_mask.calibrators[0].params() == pytest.approx(ref.params())
+    no_mask = fit_budget_calibration("platt", "shared", patch_preds.budgets, patch_preds.p, patch_preds.y)
+    assert no_mask.calibrators[0].params()["c"] < with_mask.calibrators[0].params()["c"]
+
+
+def test_budget_with_no_known_label_is_identity(patch_preds):
+    m = patch_preds.mask.copy()
+    m[:, 0] = False
+    y = patch_preds.y * m
+    cal = fit_budget_calibration("platt", "per_budget", patch_preds.budgets, patch_preds.p, y, m)
+    assert cal.calibrators[0].name == "identity"
+    with pytest.raises(CalibrationError, match="no known labels"):
+        fit_budget_calibration("platt", "shared", patch_preds.budgets, patch_preds.p, y * 0, m & False)
