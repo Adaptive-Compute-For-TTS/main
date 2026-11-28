@@ -111,6 +111,13 @@ def test_legacy_dry_run_labels(legacy_files):
     assert [len(data.split(s)) for s in ("train", "val", "test")] == [2, 1, 1]
 
 
+def test_unapproved_protocol_is_never_conclusive(synthetic_observation):
+    from training.targets import build_targets
+    rows = [synthetic_observation(nfe=n, comparison_id=f"c{f}", prompt_id=f"p{f}", prompt_family_id=f"f{f}",
+                                  label_protocol="pilot-auto-unapproved-v0") for f in range(6) for n in (4, 8)]
+    assert not from_patch_targets(build_targets(rows)).conclusive
+
+
 def test_patch_targets_are_conclusive_and_grouped(synthetic_examples):
     data = from_patch_targets(synthetic_examples)
     assert data.conclusive and data.label_source == "synthetic-unit-test-v1"

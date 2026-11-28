@@ -94,9 +94,12 @@ def from_patch_targets(
                         t.patch_index, t.targets, t.mask, _sequence_id(t))
         for t in targets
     )
-    conclusive = all(t.schema_version == EXPERIMENT_SCHEMA_VERSION for t in targets)
+    protocol = protocols.pop()
+    # Same rule as training.pilot_labels.approved_training_observations.
+    approved = not any(x in protocol.lower() for x in ("unapproved", "pending", "tbd"))
+    conclusive = approved and all(t.schema_version == EXPERIMENT_SCHEMA_VERSION for t in targets)
     return _check_nonempty_splits(
-        AblationDataset(examples, split_map, budgets, protocols.pop(), conclusive))
+        AblationDataset(examples, split_map, budgets, protocol, conclusive))
 
 
 def _read_csv(path: str | Path) -> list[dict[str, str]]:
