@@ -115,7 +115,10 @@ def test_unapproved_protocol_is_never_conclusive(synthetic_observation):
     from training.targets import build_targets
     rows = [synthetic_observation(nfe=n, comparison_id=f"c{f}", prompt_id=f"p{f}", prompt_family_id=f"f{f}",
                                   label_protocol="pilot-auto-unapproved-v0") for f in range(6) for n in (4, 8)]
-    assert not from_patch_targets(build_targets(rows)).conclusive
+    data = from_patch_targets(build_targets(rows))
+    assert not data.conclusive
+    report = run_ablation(data, ["text5"], seeds=(0,), config=TrainingConfig(epochs=1), fixed_nfe=8, fallback_nfe=8)
+    assert "not approved" in report["warning"] and "legacy" not in report["warning"]
 
 
 def test_patch_targets_are_conclusive_and_grouped(synthetic_examples):

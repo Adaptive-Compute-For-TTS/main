@@ -31,7 +31,8 @@ import time
 import numpy as np
 
 from experiments.ablation_data import (
-    AblationDataset, AblationExample, SPLITS, from_patch_targets, legacy_utterance_dry_run,
+    LEGACY_LABEL_SOURCE, AblationDataset, AblationExample, SPLITS, from_patch_targets,
+    legacy_utterance_dry_run,
 )
 from experiments.ablation_train import (
     DEFAULT_THRESHOLDS, SplitArrays, fit_standardizer, oracle_mean_nfe, score_seed, train_mlp,
@@ -50,6 +51,14 @@ LEGACY_SPLIT = _ROOT / "configs/benchmark_54_split_v1.csv"
 DRY_RUN_WARNING = ("Labels are a provisional dry run on the legacy full-utterance sweep, "
                    "not reviewed patch labels, and each utterance is priced as a single patch. "
                    "Use this to check the harness, not to compare features.")
+UNAPPROVED_WARNING = ("Labels come from a protocol the team has not approved (see label_source). "
+                      "Use them to explore, not to decide between features.")
+
+
+def _warning(dataset: AblationDataset) -> str | None:
+    if dataset.conclusive:
+        return None
+    return DRY_RUN_WARNING if dataset.label_source.startswith(LEGACY_LABEL_SOURCE) else UNAPPROVED_WARNING
 
 
 def _unique_texts(examples: Sequence[AblationExample]) -> list[str]:
@@ -175,7 +184,7 @@ def run_ablation(
     test = _split_arrays(build("text5")([]), dataset)["test"]
     return {
         "label_source": dataset.label_source, "conclusive": dataset.conclusive,
-        "warning": None if dataset.conclusive else DRY_RUN_WARNING,
+        "warning": _warning(dataset),
         "budgets": list(dataset.budgets), "fixed_nfe": fixed_nfe, "fallback_nfe": fallback_nfe,
         "examples": {s: len(dataset.split(s)) for s in SPLITS},
         "observed_per_budget": {
