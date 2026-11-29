@@ -1,0 +1,50 @@
+{
+  "schema_version": "patch-quality-protocol-v1",
+  "protocol_version": "patch-quality-unapproved-v1",
+  "status": "proposed_awaiting_quality_review",
+  "team_approved": false,
+  "approved_by": [],
+  "approved_at": null,
+  "prediction_unit": "audio_patch",
+  "candidate_nfes": [4, 8, 16, 32],
+  "reference_nfe": 32,
+  "scoring_policy": {
+    "max_absolute_wer": 0.1,
+    "max_absolute_cer": 0.1,
+    "max_delta_wer": 0.05,
+    "max_delta_cer": 0.03,
+    "max_speaker_sim_drop": null,
+    "min_speaker_sim": null,
+    "require_listening_review": true,
+    "protocol_version": "patch-quality-unapproved-v1"
+  },
+  "threshold_status": "Initial screening proposals from the existing pilot; not validated acceptance tolerances",
+  "requirements": {
+    "real_audio_required": true,
+    "pinned_checkpoint_and_conditioning_required": true,
+    "matched_incoming_state_and_noise_required": true,
+    "executor_equivalence_required": true,
+    "audio_integrity_verification_required": true,
+    "valid_nontruncated_reference_required": true,
+    "paired_listening_review_required": true,
+    "review_bound_to_candidate_and_reference_hashes": true,
+    "prompt_family_review_before_splitting": true
+  },
+  "listening_checks": [
+    "Pronunciation and intelligibility at the changed patch with surrounding context",
+    "Omissions, repetitions, clicks, or discontinuities attributable to the intervention",
+    "Prosody and continuity relative to the matched reference",
+    "Speaker preservation, even when no numeric similarity threshold is enabled"
+  ],
+  "outcome_rules": {
+    "pass": "Measured, matched comparison satisfying reviewed objective criteria and an affirmative paired listening review",
+    "fail": "Measured, attributable quality failure under the reviewed protocol",
+    "unknown": "Uncollected, missing, unreviewed, unmatched, truncated, invalid-reference, or ambiguous evidence"
+  },
+  "limitations": [
+    "Whole-utterance WER/CER are indirect screening evidence, not direct local-patch quality measurements",
+    "The reference NFE and fallback NFE are not quality guarantees",
+    "No automatic-only outcomes may be exported as reviewed training labels",
+    "No actual acceptance decision or quality-team approval is represented by this proposal"
+  ]
+}

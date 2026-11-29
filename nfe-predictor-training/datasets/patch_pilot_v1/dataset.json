@@ -1,0 +1,38 @@
+{
+  "budgets": [
+    4,
+    8,
+    16,
+    32
+  ],
+  "collection_plan_sha256": "e833b2d543bae7c7306153fdf0b26bc310a9db26019bb261b028443d0ac1d634",
+  "dataset_id": "patch-pilot-v1",
+  "measured_rows": 0,
+  "planned_rows_by_budget": {
+    "16": 72,
+    "32": 72,
+    "4": 72,
+    "8": 72
+  },
+  "planned_rows_upper_bound": 288,
+  "prompt_count": 12,
+  "proposed_protocol": "quality_protocol.proposed.json",
+  "reference_nfe": 32,
+  "required_training_schema_after_collection": "patch-nfe-v2",
+  "reviewed_labels": 0,
+  "schema_version": "patch-label-dataset-plan-v1",
+  "seeds": [
+    42,
+    43
+  ],
+  "sources": {
+    "configs/patch_pilot_prompts_v1.json": "9287545c70529ba99b97d5ff63a75b4c6799351e412eed2444f978e5d79f2e81",
+    "configs/patch_pilot_v1.json": "61349f088a324cd04145a08d1d190bcfe42e6e3fdab413eda6c797d5f3e810f2"
+  },
+  "status": "not_collected",
+  "target_positions": [
+    "early",
+    "middle",
+    "late"
+  ]
+}
