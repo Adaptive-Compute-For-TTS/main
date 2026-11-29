@@ -163,7 +163,7 @@ def test_build_no_acceptable_candidate_and_invariant_reason():
 
 def test_build_keeps_seeds_and_speakers_apart():
     a = scores_for({n: KETTLE for n in CANDIDATE_NFES}, seed=1, speaker="a")
-    b = scores_for({n: "the kettle is already on" for n in CANDIDATE_NFES}, seed=2, speaker="a")
+    b = scores_for({n: "the cattle is ready on the stone" for n in CANDIDATE_NFES}, seed=2, speaker="a")
     _, requests, _ = build({"small": {**a, **b}}, {"r": 80})
     st = {(r["seed"], r["speaker_id"]): r["status"] for r in requests}
     assert st == {(1, "a"): "target", (2, "a"): "no_acceptable_candidate"}
@@ -177,6 +177,66 @@ def test_build_refuses_missing_cap_mismatched_files_and_odd_budgets():
         build({"small": s, "large-v3": scores_for({4: KETTLE})}, {"r": 80})
     with pytest.raises(ValueError, match="not a candidate budget"):
         build({"small": scores_for({5: KETTLE})}, {"r": 80})
+
+
+def jud1(cand_t, text=KETTLE, misheard=frozenset(), ref_t=None):
+    """Judge as with a single ASR (truncation cannot be confirmed)."""
+    ref_t = text if ref_t is None else ref_t
+    c, r = entry(cand_t, 8, text=text), entry(ref_t, 32, text=text)
+    return judge(c, attribute(text, cand_t), r, attribute(text, ref_t), P,
+                 confirm_truncation=False, misheard_words=frozenset(misheard))
+
+
+def test_single_asr_truncation_is_unknown_unless_it_fails_anyway():
+    """Listening check p015: Whisper dropped 'in total', the voice said it. One ASR cannot confirm an early stop."""
+    text = "Revenue grew by 12.5% last quarter, rising from $1,200,000 to roughly $1,350,000 in total."
+    heard = "Revenue grew by 12.5% last quarter, rising from $1.2 million to roughly $1.35 million."
+    assert jud1(heard, text=text) == (None, "truncation_unconfirmed")          # would pass with the ending
+    assert jud1("the kettle is", text=KETTLE) == (None, "truncation_unconfirmed")
+    # garbled as well as cut: still fails even if the ending had been heard
+    assert jud1("the cattle was ready on", text=KETTLE) == (False, "fails_absolute")
+    # two agreeing ASRs keep it a failure (judge default)
+    assert jud("the kettle is already on") == (False, "fails_truncation")
+
+
+def test_misheard_word_failure_is_unknown_but_other_errors_still_fail():
+    """Listening check p020: the voice says 'pass', Whisper hears 'past' at every NFE."""
+    text = "Pass the quinoa and the gnocchi."
+    assert jud1("past the quinoa and the gnocchi", text=text) == (False, "fails_absolute")
+    assert jud1("past the quinoa and the gnocchi", text=text, misheard={"pass"}) == \
+        (None, "fails_only_on_misheard_words")
+    # the gnocchi error is real (NFE-specific), so the clip still fails
+    assert jud1("past the quinoa and the new cave", text=text, misheard={"pass"}) == (False, "fails_absolute")
+    # a misheard word never turns into a pass by itself
+    assert jud1("pass the quinoa and the gnocchi", text=text, misheard={"pass"}) == (True, "pass")
+
+
+def test_reviews_override_labels_and_feed_misheard_words(tmp_path):
+    from labels import load_reviews
+    text = "Pass the quinoa and the gnocchi."
+    hyps = {n: "past the quinoa and the gnocchi" for n in CANDIDATE_NFES}
+    hyps[10] = "past the quinoa and the new cave"
+    s = scores_for(hyps, text=text)
+    rv = tmp_path / "reviews.csv"
+    rv.write_text("run_id,prompt_id,seed,speaker_id,nfe,verdict,misheard_words,notes\n"
+                  "r,p001,,,4,pass,Pass,says pass\nr,p001,,,10,fail,,gnocchi wrong\n")
+    reviews = load_reviews(rv, s.keys())
+    clips, requests, rep = build({"small": s}, {"r": 80}, reviews=reviews)
+    by = {r["nfe"]: r for r in clips}
+    assert (by[4]["quality_pass"], by[4]["label_reason"], by[4]["auto_quality_pass"]) == (True, "listening_pass", None)
+    assert by[10]["quality_pass"] is False and by[10]["label_reason"] == "listening_fail"
+    assert by[10]["auto_label_reason"] == "fails_absolute"                     # automatic label agreed
+    assert by[6]["quality_pass"] is None and by[6]["label_reason"] == "fails_only_on_misheard_words"
+    (req,) = requests
+    assert req["status"] == "target" and req["min_pass_nfe"] == 4
+    assert rep["listening_reviews"] == {"reviewed": 2, "label_changed": ["p001 nfe4: None -> True"],
+                                        "auto_label_confirmed": 1}
+    bad = tmp_path / "bad.csv"
+    bad.write_text("run_id,prompt_id,seed,speaker_id,nfe,verdict,misheard_words,notes\nr,p001,,,4,maybe,,\n")
+    with pytest.raises(ValueError, match="not pass / fail / unsure"):
+        load_reviews(bad, s.keys())
+    with pytest.raises(ValueError, match="not in the scores"):
+        build({"small": s}, {"r": 80}, reviews={("r", "p999", None, None, 4): {"verdict": True}})
 
 
 def test_listening_sheet_hides_transcripts_until_the_key(tmp_path):

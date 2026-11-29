@@ -1,0 +1,4 @@
+run_id,prompt_id,seed,speaker_id,nfe,verdict,misheard_words,notes
+xvector_4090,p015,,,12,pass,,"Says ""in total"" at the end; Whisper small dropped the quiet final words (paired with NFE 32)"
+xvector_4090,p020,,,4,pass,pass,"Says ""pass"", not ""past"": a Whisper error, not the voice"
+xvector_4090,p033,,,10,fail,,"""from January to March"" is not clear at NFE 10 (paired with NFE 32)"

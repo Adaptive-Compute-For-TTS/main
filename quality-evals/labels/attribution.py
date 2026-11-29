@@ -152,4 +152,19 @@ def attribute(reference, transcript, *, asr_status="ok", duration_s=None, max_ge
         "repeated_words": len(repeat_pos), "repeats": [text for _, _, text in repeats][:5],
         "extra_words": [hyp_words[j] for j in extra],
         "intro_words": intro_words, "at_cap": at_cap, "events": events,
+        # for re-scoring "as if Whisper had heard these words" (labels.py); hyp_words exclude a leaked intro
+        "ref_word_list": ref_words, "hyp_word_list": hyp_words, "chunks": chunks, "last_hit_ref": last_hit_ref,
     }
+
+
+def repaired_words(attr, ref_positions):
+    """The transcript words with the reference words at ref_positions restored (substituted or deleted ones).
+
+    Used to ask: would this clip pass if Whisper had heard those words? Insertions are kept as they are."""
+    ref, hyp, out = attr["ref_word_list"], attr["hyp_word_list"], []
+    for op, r0, r1, h0, h1 in attr["chunks"]:
+        if op in ("substitute", "delete") and all(i in ref_positions for i in range(r0, r1)):
+            out.extend(ref[r0:r1])
+        else:
+            out.extend(hyp[h0:h1])
+    return out

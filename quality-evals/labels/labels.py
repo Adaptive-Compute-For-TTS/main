@@ -28,7 +28,9 @@ from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-from attribution import INVALID_FLAGS, attribute
+from attribution import INVALID_FLAGS, attribute, repaired_words
+from metrics import normalize
+from wer_scoring import score_version
 
 CANDIDATE_NFES = (4, 6, 8, 10, 12, 16, 20, 24, 32)   # = nfe-predictor-training training/contracts.py
 REFERENCE_NFE = 32
@@ -76,24 +78,49 @@ def attribute_entry(entry, max_generate_length):
                      duration_s=entry["duration_s"], max_generate_length=max_generate_length)
 
 
-def judge(cand, cand_attr, ref, ref_attr, policy):
-    """One ASR's label for one candidate clip, given the reference (NFE-32) clip of the same request."""
-    if not cand_attr["valid"]:
-        flag = next(f for f in cand_attr["flags"] if f in INVALID_FLAGS)
-        return None, f"candidate_{flag}"
-    attributed = [f for f in FAIL_FLAGS if f in cand_attr["flags"]]
-    if attributed:
-        return False, "fails_" + "+".join(attributed)
-    if cand["wer"] > policy.max_wer or cand["cer"] > policy.max_cer:
+def thresholds(wer, cer, ref, ref_attr, policy, is_reference):
+    """Absolute bar, then the comparison with the NFE-32 reference clip."""
+    if wer > policy.max_wer or cer > policy.max_cer:
         return False, "fails_absolute"
     if ref is None:
         return None, "reference_missing"
     if not ref_attr["valid"]:
         return None, "reference_invalid"
-    if (cand["wer"] - ref["wer"] > policy.max_delta_wer + 1e-9
-            or cand["cer"] - ref["cer"] > policy.max_delta_cer + 1e-9):
+    if wer - ref["wer"] > policy.max_delta_wer + 1e-9 or cer - ref["cer"] > policy.max_delta_cer + 1e-9:
         return False, "fails_delta_only"      # passes the absolute bar but is worse than the reference
-    return True, "pass_reference" if cand is ref else "pass"
+    return True, "pass_reference" if is_reference else "pass"
+
+
+def judge(cand, cand_attr, ref, ref_attr, policy, *, confirm_truncation=True, misheard_words=frozenset()):
+    """One ASR's label for one candidate clip, given the reference (NFE-32) clip of the same request.
+
+    confirm_truncation: False when only one ASR heard the clip. Whisper drops quiet final words (listening
+        check: p015), so an early stop seen by one ASR is not a failure on its own: the clip is re-scored as if
+        the missing ending had been heard, and is unknown (truncation_unconfirmed) unless it still fails.
+    misheard_words: reference words a listener confirmed the voice says correctly in this request, though
+        Whisper hears them wrong (p020 "pass"). A clip that fails only because of them is unknown."""
+    if not cand_attr["valid"]:
+        flag = next(f for f in cand_attr["flags"] if f in INVALID_FLAGS)
+        return None, f"candidate_{flag}"
+    attributed = [f for f in FAIL_FLAGS if f in cand_attr["flags"]]
+    unconfirmed = "truncation" in attributed and not confirm_truncation
+    if unconfirmed:
+        attributed.remove("truncation")
+    if attributed:
+        return False, "fails_" + "+".join(attributed)
+    label, reason = thresholds(cand["wer"], cand["cer"], ref, ref_attr, policy, cand is ref)
+
+    ref_words = cand_attr["ref_word_list"]
+    excused = {i for i, w in enumerate(ref_words) if w in misheard_words}
+    if unconfirmed:
+        excused |= set(range(cand_attr["last_hit_ref"], len(ref_words)))
+    wrong = {i for r0, r1, op, _, _ in cand_attr["events"] if op in ("substitute", "delete") for i in range(r0, r1)}
+    if label is not False or not (excused & wrong):
+        return (None, "truncation_unconfirmed") if unconfirmed else (label, reason)
+    s = score_version(ref_words, repaired_words(cand_attr, excused))
+    if thresholds(s["wer"], s["cer"], ref, ref_attr, policy, cand is ref)[0] is False:
+        return label, reason                  # fails even if Whisper had heard those words
+    return None, "truncation_unconfirmed" if unconfirmed else "fails_only_on_misheard_words"
 
 
 def combine(per_asr):
@@ -157,10 +184,12 @@ def common_errors(attrs_by_budget):
     return [(wrong[0][i][0], sorted({p[i][1] for p in wrong})) for i in sorted(common)]
 
 
-def build(scores, max_generate_length, policy=Policy(), speaker_sim=None, budgets=CANDIDATE_NFES):
+def build(scores, max_generate_length, policy=Policy(), speaker_sim=None, budgets=CANDIDATE_NFES, reviews=None):
     """scores: {asr model: {(run, prompt, seed, speaker, nfe): entry}} for the same clips.
-    max_generate_length: {run_id: patches}. speaker_sim: {(run, prompt, seed, speaker, nfe): sim_ref}."""
+    max_generate_length: {run_id: patches}. speaker_sim: {(run, prompt, seed, speaker, nfe): sim_ref}.
+    reviews: {clip key: {"verdict": True/False/None, "misheard_words": set, "notes": str}} from listening."""
     models = list(scores)
+    reviews = reviews or {}
     keyset = set(next(iter(scores.values())))
     for m, s in scores.items():
         if set(s) != keyset:
@@ -178,6 +207,13 @@ def build(scores, max_generate_length, policy=Policy(), speaker_sim=None, budget
         raise ValueError(f"no max_generate_length for runs {sorted(runs - set(max_generate_length))}; "
                          "without it a clip cut by the cap would look like an early stop")
 
+    unknown_reviews = set(reviews) - keyset
+    if unknown_reviews:
+        raise ValueError(f"listening reviews for clips that are not in the scores: {sorted(unknown_reviews)}")
+    misheard = {}                             # request -> words a listener confirmed Whisper mishears
+    for rk_, rv in reviews.items():
+        misheard.setdefault(rk_[:4], set()).update(rv.get("misheard_words", ()))
+
     attrs = {m: {k: attribute_entry(scores[m][k], max_generate_length[k[0]]) for k in keys} for m in models}
     clip_rows, by_group = [], {}
     for k in keys:
@@ -187,7 +223,8 @@ def build(scores, max_generate_length, policy=Policy(), speaker_sim=None, budget
         for m in models:
             cand, ca = scores[m][k], attrs[m][k]
             ref, ra = scores[m].get(rk), attrs[m].get(rk)
-            per_asr[m] = judge(cand, ca, ref, ra, policy)
+            per_asr[m] = judge(cand, ca, ref, ra, policy, confirm_truncation=len(models) > 1,
+                               misheard_words=frozenset(misheard.get(gk, ())))
             row.update({f"{m}_wer": cand["wer"], f"{m}_cer": cand["cer"], f"{m}_transcript": cand["transcript"],
                         f"{m}_primary": ca["primary"], f"{m}_flags": "|".join(ca["flags"]),
                         f"{m}_delta_wer": None if ref is None else round(cand["wer"] - ref["wer"], 4),
@@ -195,12 +232,23 @@ def build(scores, max_generate_length, policy=Policy(), speaker_sim=None, budget
                         f"{m}_error_events": len(ca["events"]),
                         f"{m}_errors_shared_with_reference": shared_events(ca, ra),
                         f"{m}_label": per_asr[m][0], f"{m}_reason": per_asr[m][1]})
-        label, reason = combine(per_asr)
+        auto_label, auto_reason = combine(per_asr)
+        label, reason = auto_label, auto_reason
+        review = reviews.get(k, {})
+        if review.get("verdict") is not None:  # a listening verdict is the final word for that clip
+            label, reason = review["verdict"], "listening_pass" if review["verdict"] else "listening_fail"
         base = scores[models[0]][k]
+        ref_entry = scores[models[0]].get(rk)
         flags_any = {f for m in models for f in attrs[m][k]["flags"]}
         row.update({
             "quality_pass": label, "label_reason": reason, "label_protocol": policy.protocol_version,
+            "auto_quality_pass": auto_label, "auto_label_reason": auto_reason,
+            "listening_verdict": {True: "pass", False: "fail"}.get(review.get("verdict"), "unsure" if review else None),
+            "listening_notes": review.get("notes") or None,
             "reference_text": base["reference_text"], "duration_s": base["duration_s"],
+            # for a future audio-length check on early stops (not used in the label yet)
+            "duration_ratio_to_nfe32": round(base["duration_s"] / ref_entry["duration_s"], 4)
+            if ref_entry and ref_entry["duration_s"] else None,
             "audio": base["audio"], "audio_sha256": base["audio_sha256"], "at_cap": attrs[models[0]][k]["at_cap"],
             # patch-schema style fields (training.contracts)
             "audio_valid": all(attrs[m][k]["valid"] for m in models),
@@ -244,7 +292,7 @@ def report(clip_rows, request_rows, models, policy, budgets):
         rows = [r for r in clip_rows if r["nfe"] == b]
         known = [r for r in rows if r["quality_pass"] is not None]
         passed = sum(r["quality_pass"] is True for r in rows)
-        per_nfe[str(b)] = {"clips": len(rows), "known": len(known), "pass": passed,
+        per_nfe[str(b)] = {"clips": len(rows), "known": len(known), "unknown": len(rows) - len(known), "pass": passed,
                            "fail": sum(r["quality_pass"] is False for r in rows),
                            "pass_rate_of_known": round(passed / len(known), 4) if known else None}
     agreement = None
@@ -261,6 +309,13 @@ def report(clip_rows, request_rows, models, policy, budgets):
         "clips": len(clip_rows), "requests": len(request_rows),
         "clip_labels": _count(clip_rows, "quality_pass"), "clip_reasons": _count(clip_rows, "label_reason"),
         "per_nfe": per_nfe, "asr_agreement": agreement,
+        "listening_reviews": {
+            "reviewed": sum(r["listening_verdict"] is not None for r in clip_rows),
+            "label_changed": [f"{r['prompt_id']} nfe{r['nfe']}: {r['auto_quality_pass']} -> {r['quality_pass']}"
+                              for r in clip_rows if r["listening_verdict"] in ("pass", "fail")
+                              and r["auto_quality_pass"] != r["quality_pass"]],
+            "auto_label_confirmed": sum(r["listening_verdict"] in ("pass", "fail")
+                                        and r["auto_quality_pass"] == r["quality_pass"] for r in clip_rows)},
         "request_status": _count(request_rows, "status"),
         "no_acceptable_reason": _count([r for r in request_rows if r["no_acceptable_reason"]], "no_acceptable_reason"),
         "min_pass_nfe": _count(targets, "min_pass_nfe"),
@@ -285,6 +340,28 @@ def load_speaker_sim(path, keys):
             if k in out:
                 raise ValueError(f"{path}: two speaker-sim rows for {k}")
             out[k] = float(r["sim_ref"]) if r.get("sim_ref") not in (None, "") else None
+    return out
+
+
+def load_reviews(path, keys):
+    """Listening verdicts: CSV run_id, prompt_id, seed, speaker_id, nfe, verdict (pass / fail / unsure),
+    misheard_words (reference words the voice says correctly but Whisper gets wrong, space separated), notes.
+    Seed / speaker_id are matched only when the score files carry them, as for the speaker-sim file."""
+    use_seed = any(k[2] is not None for k in keys)
+    use_spk = any(k[3] is not None for k in keys)
+    verdicts = {"pass": True, "fail": False, "unsure": None, "": None}
+    out = {}
+    with open(path, newline="") as fh:
+        for i, r in enumerate(csv.DictReader(fh), 2):
+            v = (r.get("verdict") or "").strip().lower()
+            if v not in verdicts:
+                raise ValueError(f"{path} line {i}: verdict {v!r} is not pass / fail / unsure")
+            k = (r["run_id"], r["prompt_id"], int(r["seed"]) if use_seed else None,
+                 r["speaker_id"] if use_spk else None, int(r["nfe"]))
+            if k in out:
+                raise ValueError(f"{path} line {i}: a second review for {k}")
+            out[k] = {"verdict": verdicts[v], "notes": (r.get("notes") or "").strip(),
+                      "misheard_words": set(normalize(r.get("misheard_words") or "").split())}
     return out
 
 
@@ -356,6 +433,7 @@ def main(argv=None):
     ap.add_argument("--max-generate-length", action="append", required=True,
                     help="RUN_ID=patches the run was allowed to generate (e.g. xvector_4090=80); one per run")
     ap.add_argument("--speaker-sim", help="optional Atharv clips.csv with sim_ref (carried, no threshold)")
+    ap.add_argument("--reviews", help="optional listening verdicts CSV (see load_reviews); they override labels")
     ap.add_argument("--out-dir", required=True)
     a = ap.parse_args(argv)
     scores = {}
@@ -366,7 +444,9 @@ def main(argv=None):
         scores[name] = clips
     keys = next(iter(scores.values())).keys()
     sim = load_speaker_sim(a.speaker_sim, keys) if a.speaker_sim else None
-    clip_rows, request_rows, rep = build(scores, parse_pairs(a.max_generate_length, int), speaker_sim=sim)
+    reviews = load_reviews(a.reviews, keys) if a.reviews else None
+    clip_rows, request_rows, rep = build(scores, parse_pairs(a.max_generate_length, int), speaker_sim=sim,
+                                         reviews=reviews)
     write_outputs(a.out_dir, clip_rows, request_rows, rep)
     print(json.dumps({k: rep[k] for k in ("clips", "requests", "clip_labels", "request_status",
                                           "no_acceptable_reason", "asr_agreement")}, indent=2))
