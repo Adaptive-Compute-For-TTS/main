@@ -15,7 +15,7 @@ base names (features/embeddings.py) and compose with + and pcaK(...) unchanged.
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping, Sequence
-from dataclasses import dataclass, replace
+from dataclasses import asdict, dataclass, replace
 import re
 import string
 
@@ -38,6 +38,8 @@ class FittedFeatures:
     # Set only when the output is exactly a mean of token-table rows, so an
     # affine step on top (pcaK) can be folded into a smaller table.
     token_mean: TokenMeanTable | None = None
+    # Frozen recipe, including fitted arrays, for an inference-side round trip.
+    state: dict | None = None
 
     def __call__(self, text: str) -> np.ndarray:
         x = np.asarray(self.transform(text), dtype=np.float64)
@@ -63,7 +65,7 @@ def _fit_text5(train_texts: Sequence[str]) -> FittedFeatures:
         values = extract_features(text)
         return np.array([values[name] for name in FEATURE_NAMES])
 
-    return FittedFeatures("text5", tuple(FEATURE_NAMES), transform, 0)
+    return FittedFeatures("text5", tuple(FEATURE_NAMES), transform, 0, state={"kind": "text5"})
 
 
 RICH_NAMES = (
@@ -113,7 +115,8 @@ def rich_features(text: str) -> tuple[float, ...]:
 
 def _fit_rich(train_texts: Sequence[str]) -> FittedFeatures:
     del train_texts
-    return FittedFeatures("rich", RICH_NAMES, lambda t: np.array(rich_features(t)), 0)
+    return FittedFeatures("rich", RICH_NAMES, lambda t: np.array(rich_features(t)), 0,
+                          state={"kind": "rich"})
 
 
 BASE_FITTERS: Mapping[str, Fitter] = {"text5": _fit_text5, "rich": _fit_rich}
@@ -129,7 +132,10 @@ def static_embedding_fitter(model: StaticEmbeddings) -> Fitter:
         del train_texts
         return FittedFeatures(model.name, tuple(f"{model.name}:{i}" for i in range(model.dim)),
                               model.embed, model.table.size,
-                              None if model.normalize else model.token_mean)
+                              None if model.normalize else model.token_mean,
+                              {"kind": "token_mean", "tokenizer": asdict(model.tokenizer),
+                               "table": model.table, "empty": np.zeros(model.dim),
+                               "normalize": model.normalize})
     return fit
 
 
@@ -159,6 +165,7 @@ def _concat(fitters: Sequence[Fitter]) -> Fitter:
             "+".join(p.spec for p in parts), names,
             lambda t: np.concatenate([p(t) for p in parts]),
             sum(p.shipped_params for p in parts),
+            state={"kind": "concat", "parts": [p.state for p in parts]},
         )
     return fit
 
@@ -187,10 +194,14 @@ def _pca(base: Fitter, k: int) -> Fitter:
         if inner.token_mean is not None:
             # Fold the projection into the table: same output, [vocab, k] to ship.
             folded = inner.token_mean.map_affine(project)
-            return FittedFeatures(spec, names, folded, folded.size, folded)
+            return FittedFeatures(spec, names, folded, folded.size, folded,
+                                  {"kind": "token_mean", "tokenizer": asdict(folded.tokenizer),
+                                   "table": folded.table, "empty": folded.empty, "normalize": False})
         return FittedFeatures(
             spec, names, lambda t: project(inner(t)[None, :])[0],
             inner.shipped_params + components.size + mean.size + std.size,
+            state={"kind": "pca", "base": inner.state, "mean": mean,
+                   "std": std, "components": components},
         )
     return fit
 

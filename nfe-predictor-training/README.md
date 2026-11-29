@@ -78,6 +78,14 @@ embedding features. Basic extraction does not currently use it.
 
 ## Feature ablation
 
+For a repeatable CPU run that also saves models, frozen features, validation/test
+predictions, failure audits, and prediction timings, follow
+[the experiment and inference handoff guide](docs/training_experiments.md).
+`python -m experiments.train_predictor --synthetic-smoke --output artifacts/smoke-v1`
+checks the complete path with artificial fixtures. It does not select a final
+model or establish audio-quality/compute savings. Real training requires a
+reviewed v2 JSONL and an explicit `--approved-protocol`.
+
 `experiments/feature_ablation.py` compares text representations on the same
 family-grouped splits and seeds. For each one it reports test Brier score and
 loss, budget selection (a threshold chosen on validation, then applied to test:

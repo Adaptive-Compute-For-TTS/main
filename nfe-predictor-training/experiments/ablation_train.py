@@ -48,7 +48,8 @@ def _mean_loss(model, arrays: SplitArrays) -> float:
         return float(masked_bce_loss(model(x), y, m))
 
 
-def train_mlp(train: SplitArrays, val: SplitArrays, config: TrainingConfig) -> PatchNFEPredictor:
+def train_mlp(train: SplitArrays, val: SplitArrays, config: TrainingConfig, *,
+              history: list[dict] | None = None) -> PatchNFEPredictor:
     """Masked-BCE fit, keeping the epoch with the lowest validation loss."""
     seed_everything(config.seed)
     model = PatchNFEPredictor(input_dim=train.x.shape[1], num_budgets=train.y.shape[1])
@@ -57,8 +58,9 @@ def train_mlp(train: SplitArrays, val: SplitArrays, config: TrainingConfig) -> P
     optimizer = torch.optim.Adam(model.parameters(), lr=config.learning_rate,
                                  weight_decay=config.weight_decay)
     best_loss, best_state = float("inf"), None
-    for _ in range(config.epochs):
+    for epoch in range(1, config.epochs + 1):
         model.train()
+        total_loss, observed = 0.0, 0
         for x, y, m in loader:
             if not m.sum():
                 continue
@@ -68,8 +70,15 @@ def train_mlp(train: SplitArrays, val: SplitArrays, config: TrainingConfig) -> P
                 raise ValueError("non-finite training loss")
             loss.backward()
             optimizer.step()
+            count = int(m.sum())
+            total_loss += float(loss.detach()) * count
+            observed += count
         model.eval()
         val_loss = _mean_loss(model, val)
+        if not np.isfinite(val_loss) or not observed:
+            raise ValueError("non-finite validation loss or empty observed training data")
+        if history is not None:
+            history.append({"epoch": epoch, "train_loss": total_loss / observed, "val_loss": val_loss})
         if val_loss < best_loss:
             best_loss = val_loss
             best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
