@@ -1,0 +1,4 @@
+clip,prompt_id,nfe,small_heard,small_heard_nfe32,automatic_label,automatic_reason
+1,p015,12,"Revenue grew by 12.5% last quarter, rising from $1.2 million to roughly $1.35 million.","Revenue grew by 12.5% last quarter, rising from $1.2 million to roughly $1.35 million.",False,fails_truncation
+2,p020,4,past the quinoa and the gnocchi.,past the quinoa and the gnocchi.,False,fails_absolute
+3,p033,10,"St. Clair Ave is closed from Jandimar, so take the TTC or drive via Highway 401 instead.","St. Clair Ave is closed from Jan to Mar, so take the TTC or drive via Highway 401 instead.",False,fails_absolute

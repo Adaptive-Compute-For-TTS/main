@@ -1,0 +1,4 @@
+clip,prompt_id,nfe,sentence_it_should_say,listen_for,candidate_audio,reference_audio_nfe32,your_verdict (pass / fail / unsure),what_you_heard,notes
+1,p015,12,"Revenue grew by 12.5% last quarter, rising from $1.2 million to roughly $1.35 million in total.","The last two words: does the voice say 'in total' at the very end, or stop after the dollar amount? Compare with NFE 32.",clips/xvector_4090__p015__nfe12.wav,clips/xvector_4090__p015__nfe32.wav,,,
+2,p020,4,Pass the quinoa and the gnocchi.,The first word: do you hear 'pass' or 'past'?,clips/xvector_4090__p020__nfe4.wav,clips/xvector_4090__p020__nfe32.wav,,,
+3,p033,10,"St. Clair Ave. is closed from Jan. to Mar., so take the TTC or drive via Hwy. 401 instead.",The middle: do you hear 'from January to March' clearly? Compare with NFE 32.,clips/xvector_4090__p033__nfe10.wav,clips/xvector_4090__p033__nfe32.wav,,,

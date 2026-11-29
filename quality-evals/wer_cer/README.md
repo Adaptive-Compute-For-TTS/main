@@ -11,7 +11,7 @@ cut-off endings. This code produced `wer_arush.csv`, which `../speaker_sim/build
 | `asr.py` | Loads audio (16 kHz mono), rejects clips shorter than 0.5 s or with RMS below 1e-3, transcribes with faster-whisper (`ASR_SETTINGS`: `small`, int8, CPU, English, beam 5, temperature 0) |
 | `metrics.py` | `normalize()` (the one normalizer), `compute_wer()`, `wer_cer()`, `corpus_wer()` |
 | `wer_scoring.py` | `score_clip()`: per-clip WER/CER two ways (`full` and `no_intro`), cut-off measures, corpus CER. Also a CLI for a `clips.csv` batch |
-| `score_demo.py` | Scores one WAV or a manifest into one JSON keyed `run_id__prompt_id__nfe` (official version `no_intro`, uncapped) |
+| `score_demo.py` | Scores one WAV or a manifest into one JSON keyed `run_id__prompt_id__nfe` (plus `__seedN` / `__spkID` when the manifest has them; official version `no_intro`, uncapped) |
 | `tests/` | Unit tests for every metric and normalization rule. They need no audio and no model download |
 | `results/` | Saved WER/CER results (see below) |
 | `prompts/benchmark_prompts_v1.json` | The 54 benchmark prompts (p001–p054). The tests check normalization against them |
@@ -51,8 +51,12 @@ The Whisper model downloads on the first real transcription, not during the test
 python score_demo.py --wav out.wav --text "The kettle is already on the stove." \
     --run-id run_123 --prompt-id p001 --nfe 20 --out wer_cer.json
 
-# Many WAVs: a manifest CSV with audio_path, text, prompt_id, nfe (and optionally run_id)
+# Many WAVs: a manifest CSV with audio_path, text, prompt_id, nfe (and optionally run_id, seed, speaker_id)
 python score_demo.py --manifest manifest.csv --run-id my_run --out wer_cer.json
+
+# Several seeds or speakers per prompt: add seed / speaker_id columns (or --seed / --speaker-id with --wav).
+# Keys become run_id__prompt_id__nfeN__seedS__spkID and entries get seed / speaker_id; without them,
+# keys and entries are exactly as before. Group clips by the entry fields, never by splitting the key.
 
 # Another Whisper model: same settings otherwise, and always a separate --out
 python score_demo.py --manifest manifest.csv --run-id my_run --asr-model large-v3 --out wer_cer_large-v3.json
