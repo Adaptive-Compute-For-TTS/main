@@ -186,6 +186,14 @@ def test_hooked_generator_with_fake_eager_runtime(monkeypatch):
         _optimize_enabled = False
         nfe_scheduler = None
         dit_executor = None
+        encoder_ready = False
+
+        def _get_patch_encoder_inference(self):
+            if not self.encoder_ready:
+                # Reproduce upstream's cold CPU QKV fusion consuming random
+                # initialization values before copying the trained weights.
+                torch.nn.Linear(4, 4)
+                self.encoder_ready = True
 
     class FakeRuntime:
         model = FakeModel()
@@ -205,6 +213,7 @@ def test_hooked_generator_with_fake_eager_runtime(monkeypatch):
                     g_cond=torch.zeros(1, 4), nfe=n, guidance_scale=guidance_scale)
                 patches.append(out.reshape(-1))
                 state[:, i+1, :] = out.flatten()[:4]
+                self.model._get_patch_encoder_inference()
             return {'audio': torch.cat(patches), 'sample_rate': 16, 'time_used':0.01}
 
     rt = FakeRuntime()

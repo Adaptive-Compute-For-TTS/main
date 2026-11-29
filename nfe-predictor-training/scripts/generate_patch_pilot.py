@@ -1,4 +1,4 @@
-"""Collect controlled single-patch NFE variations on a machine with dots.tts GPU setup.
+"""Collect controlled single-patch NFE variations with patched dots.tts on CUDA or CPU.
 
 No model weights or GPU are needed for --dry-run. This is NOT quality labeling.
 Run from the monorepo root or nfe-predictor-training directory:
@@ -16,6 +16,7 @@ import argparse
 import hashlib
 import json
 import os
+import platform
 import re
 import sys
 from pathlib import Path
@@ -28,6 +29,25 @@ from training.pilot import (PilotPlan, build_observation, dump_jsonl, load_jsonl
 
 PROMPTS_DEFAULT = ROOT / 'quality-evals' / 'wer_cer' / 'prompts' / 'benchmark_prompts_v1.json'
 CONFIG_DEFAULT = HERE / 'configs' / 'patch_pilot_v1.json'
+
+
+def execution_settings(device, precision, cpu_threads):
+    if cpu_threads < 1:
+        raise ValueError('--cpu-threads must be >= 1')
+    precision = precision or ('float32' if device == 'cpu' else 'bfloat16')
+    if device == 'cpu':
+        if precision.lower() not in ('float32', 'fp32', 'torch.float32'):
+            raise ValueError('CPU collection requires --precision float32')
+        precision = 'float32'
+    return precision
+
+
+def hardware_identity(torch, device):
+    """Never query a CUDA device while recording a CPU experiment."""
+    return {'device': device, 'torch_version': str(torch.__version__),
+            'cuda_version': torch.version.cuda,
+            'gpu': torch.cuda.get_device_name(0) if device == 'cuda' else None,
+            'cpu': platform.processor() if device == 'cpu' else None}
 
 
 def load_pinned_runtime(runtime_class, *, model, checkpoint_id, precision, max_generate_length):
@@ -132,7 +152,10 @@ def main(argv=None) -> int:
     p.add_argument('--checkpoint-id', help='Exact model repo/revision or snapshot hash for reproducibility')
     p.add_argument('--model', default='dots-studio/dots.tts-soar')
     p.add_argument('--ref-audio', type=Path, help='Existing speaker reference WAV for x-vector cloning')
-    p.add_argument('--precision', default='bfloat16')
+    p.add_argument('--device', choices=('cuda', 'cpu'), default='cuda')
+    p.add_argument('--precision', help='Defaults to bfloat16 on CUDA, float32 on CPU')
+    p.add_argument('--cpu-threads', type=int, default=1,
+                   help='CPU Torch threads; recorded in experiment identity (default: 1)')
     p.add_argument('--guidance-scale', type=float, default=1.2)
     p.add_argument('--speaker-scale', type=float, default=1.5)
     p.add_argument('--limit-prompts', type=int, default=None)
@@ -142,6 +165,10 @@ def main(argv=None) -> int:
     p.add_argument('--max-generate-length', type=int, default=500)
     p.add_argument('--dry-run', action='store_true')
     a = p.parse_args(argv)
+    try:
+        a.precision = execution_settings(a.device, a.precision, a.cpu_threads)
+    except ValueError as exc:
+        p.error(str(exc))
     plan = PilotPlan.from_json(a.config)
     budgets = tuple(a.budgets) if a.budgets is not None else plan.budgets
     if a.limit_prompts is not None and a.limit_prompts < 1 or a.limit_seeds is not None and a.limit_seeds < 1:
@@ -158,6 +185,7 @@ def main(argv=None) -> int:
     conditioning_id = stable_hash({'ref_audio_sha256': file_sha(ref), 'prompt_text': None,
                                    'guidance_scale': a.guidance_scale, 'speaker_scale': a.speaker_scale})
     identity = {'model': a.model, 'checkpoint_id': a.checkpoint_id, 'precision': a.precision,
+                'device': a.device, 'cpu_threads': a.cpu_threads if a.device == 'cpu' else None,
                 'optimize': False, 'ode_method': 'euler', 'ref_audio_sha256': file_sha(ref),
                 'conditioning_id': conditioning_id, 'speaker_id': plan.speaker_id,
                 'budgets': budgets, 'reference_nfe': plan.reference_nfe,
@@ -172,29 +200,43 @@ def main(argv=None) -> int:
     expected = len(prompts) * len(seeds) * target_patches * len(budgets)
     print(f'Plan: {len(prompts)} prompts x {len(seeds)} seeds x up to {target_patches} targets x {len(budgets)} budgets = up to {expected} observations')
     print(f'Collection generations: {len(prompts) * len(seeds) * (1 + target_patches * (len(budgets) - 1))} maximum, plus 1 mandatory equivalence generation')
+    print(f'Execution: device={a.device}, precision={a.precision}, cpu_threads={identity["cpu_threads"]}')
     if a.dry_run:
         print('DRY RUN: no model loaded, no WAVs or quality labels generated')
         return 0
     if not a.checkpoint_id or any(mark in a.checkpoint_id.upper() for mark in ('TBD', 'PIN_EXACT', 'PLACEHOLDER', 'UNVERIFIED')):
         p.error('--checkpoint-id must record the pinned model revision/checkpoint')
     os.environ.setdefault('CUBLAS_WORKSPACE_CONFIG', ':4096:8')
+    if a.device == 'cpu':
+        # The pinned runtime auto-selects CUDA when visible. Hide it before the
+        # first Torch import in this standalone CLI to honor an explicit CPU run.
+        os.environ['CUDA_VISIBLE_DEVICES'] = '-1'
     import torch
-    if not torch.cuda.is_available():
-        raise RuntimeError('Real pilot requires a GPU with patched dots.tts. No CPU fallback is implied.')
+    if a.device == 'cuda' and not torch.cuda.is_available():
+        raise RuntimeError('CUDA is unavailable. Use --device cpu for explicit float32 CPU collection.')
+    if a.device == 'cpu' and torch.cuda.is_available():
+        raise RuntimeError('CUDA was already initialized; launch CPU collection in a fresh process or CPU-only environment')
+    if a.device == 'cpu':
+        torch.set_num_threads(a.cpu_threads)
     from dots_tts.runtime import DotsTtsRuntime
     torch.use_deterministic_algorithms(True)
     torch.backends.cudnn.benchmark = False
     torch.backends.cudnn.deterministic = True
     rt = load_pinned_runtime(DotsTtsRuntime, model=a.model, checkpoint_id=a.checkpoint_id,
                              precision=a.precision, max_generate_length=a.max_generate_length)
+    if a.device == 'cpu':
+        # Upstream sets one thread during CPU initialization; restore the user's
+        # explicit setting before generation and equivalence verification.
+        torch.set_num_threads(a.cpu_threads)
+    if torch.device(rt.device).type != a.device:
+        raise RuntimeError('Loaded runtime device does not match the recorded experiment device')
     if getattr(rt, 'max_generate_length', None) is not None and rt.max_generate_length < 100:
         raise RuntimeError('Generation cap is too low; configure dots.tts for sufficiently long audio first')
     import inspect
     from adaptive_nfe.executor import Executor
     from adaptive_nfe.ode import euler_integrate
     identity.update(
-        resolved_snapshot=str(rt.pretrained_path), torch_version=str(torch.__version__),
-        cuda_version=torch.version.cuda, gpu=torch.cuda.get_device_name(0),
+        **hardware_identity(torch, a.device), resolved_snapshot=str(rt.pretrained_path),
         deterministic_algorithms=True, max_sequence_length=rt.max_sequence_length,
         vocoder_merge_steps=rt.vocoder_merge_steps,
         runtime_code_sha256=file_sha(Path(inspect.getfile(DotsTtsRuntime))),
@@ -211,7 +253,7 @@ def main(argv=None) -> int:
         config_path.write_text(json.dumps({'schema_version': 'patch-nfe-v1', 'identity': identity,
                                            'torch': torch.__version__,
                                            'cuda': torch.version.cuda,
-                                           'gpu': torch.cuda.get_device_name(0)}, indent=2), encoding='utf-8')
+                                           'gpu': identity['gpu'], 'device': a.device}, indent=2), encoding='utf-8')
     manifest: list[dict] = []
     first_ref_checked = False
     for prompt in prompts:

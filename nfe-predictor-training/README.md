@@ -41,8 +41,9 @@ python3.11 -m venv .venv
 CPU training works independently of GPU inference. The existing baseline takes
 the five text features below plus `patch_index` as six inputs and produces nine
 NFE pass logits. Use `fit(data, config, device="cpu")` in the existing training
-pipeline. Actual patch-level audio collection still requires a separate GPU,
-dots.tts, and the WatAI executor integration.
+pipeline. Actual patch-level audio collection requires a separate dots.tts and
+WatAI executor environment: normally CUDA, or explicit float32 CPU collection
+as described in [CPU_COLLECTION.md](CPU_COLLECTION.md).
 
 Real experiments require reviewed **`patch-nfe-v2` labels**. Do not train on the
 old full-utterance benchmarks or unapproved pilot labels. Pinned versions and

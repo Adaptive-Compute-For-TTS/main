@@ -1,6 +1,8 @@
 # Controlled patch-level NFE pilot
 
-**Status: collection and provisional labeling tools implemented, not yet run on the dots.tts model.**
+**Status: collection and provisional labeling tools implemented.** Real-model
+validation and CPU collection instructions are recorded in
+[CPU_COLLECTION.md](CPU_COLLECTION.md); approved quality labels still require review.
 This package is an additive patch for `Adaptive-Compute-For-TTS/main` on
 `feature/nfe-predictor-training`. Do not replace existing Shivani/Rababb files.
 The project is explicitly **patch-level**, not request-level NFE prediction.
@@ -103,9 +105,10 @@ python nfe-predictor-training/scripts/generate_patch_pilot.py \
 `--ref-audio` is optional but recommended if speaker similarity is part of the
 planned label. The script passes `prompt_text=None` to avoid continuation-mode
 prompt leakage. Runtime defaults must allow long enough generation (ideally
-500 patches; the script refuses a cap below 100). The script will not run real
-inference without a CUDA GPU. It intentionally does not change scheduler,
-optimized cache, worker or inference code.
+500 patches; the script refuses a cap below 100). CUDA remains the default.
+Explicit `--device cpu --precision float32` collection is supported in the
+separate [CPU collection environment](CPU_COLLECTION.md). It intentionally does
+not change scheduler, optimized cache, worker or inference code.
 
 The first reference run checks its float32 sample SHA256, sample rate and patch
 schedule against the canonical fixed-NFE team Executor under the same seed.

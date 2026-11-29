@@ -8,8 +8,9 @@ patch version when comparing experiments; Windows validation uses Python 3.11.0.
 
 This environment runs the existing six-input, nine-output MLP, feature
 normalization, masked BCE loss, evaluation, and checkpoint/preprocessing export
-on CPU. It does not install dots.tts, CUDA, or the GPU executor. Actual
-patch-level audio collection still requires the separate GPU environment.
+on CPU. It does not install dots.tts, CUDA, or the GPU executor. Actual patch-level
+audio collection needs a separate dots.tts environment, using CUDA or the
+[explicit float32 CPU collection setup](CPU_COLLECTION.md).
 
 ## Get the branch
 
@@ -130,7 +131,8 @@ Real training requires reviewed **`patch-nfe-v2` labels** with the agreed
 labeling protocol and provenance. Do not train on the old full-utterance NFE
 benchmarks, planning examples, or unapproved provisional pilot labels. Actual
 patch-level audio collection uses dots.tts and the WatAI executor in a separate
-GPU environment; its dependencies do not belong in this CPU environment.
+collection environment (CUDA or float32 CPU); its dependencies do not belong in
+this small CPU training environment.
 
 For a reproducible comparison, keep the branch commit, reviewed dataset and its
 hash, grouped split assignments, seed, hyperparameters, preprocessing, and model

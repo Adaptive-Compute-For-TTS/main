@@ -129,6 +129,13 @@ def generate_with_hooks(runtime: Any, *, text: str, seed: int, reference_nfe: in
         raise ValueError('Pilot requires optimize=False; optimized path has variable-NFE cache overhead')
     if target_patch is not None and (target_patch < 0 or target_nfe is None):
         raise ValueError('A target patch requires non-negative index and candidate NFE')
+    # Upstream lazily fuses the semantic encoder's QKV projections after patch 0.
+    # Constructing those Linear layers consumes CPU RNG even though their weights
+    # are immediately copied. Materialize them BEFORE seeding so a cold first
+    # request and subsequent warm requests draw identical per-patch CPU noise.
+    prepare_encoder = getattr(runtime.model, '_get_patch_encoder_inference', None)
+    if prepare_encoder is not None:
+        prepare_encoder()
     scheduler, executor = build_pilot_hooks(runtime.model, reference_nfe, target_patch, target_nfe)
     ode, steps, cfg = runtime.resolve_sampling_options(
         ode_method='euler', num_steps=reference_nfe, guidance_scale=guidance_scale)
