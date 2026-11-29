@@ -1,5 +1,9 @@
 """Demo task #9: per-WAV WER/CER as one small JSON keyed run_id__prompt_id__nfe.
 
+Datasets with several seeds or speakers per prompt add optional seed / speaker_id manifest columns
+(or --seed / --speaker-id); the key then gets __seedN and __spkID, and the entry gets seed / speaker_id.
+Without them, keys and entries are exactly as before.
+
 One WAV (e.g. right after a live generation):
   .venv/bin/python score_demo.py --wav out.wav --text "The kettle is already on the stove." \
       --run-id run_123 --prompt-id p001 --nfe 20 --out wer_cer.json
@@ -25,6 +29,7 @@ import hashlib
 import json
 import math
 import os
+import re
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
@@ -45,8 +50,47 @@ def fail(msg):
     sys.exit(2)
 
 
-def clip_key(run_id, prompt_id, nfe):
-    return f"{run_id}__{prompt_id}__nfe{int(nfe)}"
+ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")  # speaker ids: no spaces or "/" (and "__" is checked separately)
+
+
+def clip_key(run_id, prompt_id, nfe, seed=None, speaker_id=None):
+    """run_id__prompt_id__nfeN, then __seedS and __spkID only when given, so older keys never change.
+
+    The key is only a unique id: group clips by the entry fields, never by splitting the key."""
+    key = f"{run_id}__{prompt_id}__nfe{int(nfe)}"
+    if seed is not None:
+        key += f"__seed{int(seed)}"
+    if speaker_id is not None:
+        key += f"__spk{speaker_id}"
+    return key
+
+
+def parse_seed(raw):
+    """None for a missing/empty value; otherwise a whole-number int (0 is a valid seed). Raises ValueError."""
+    if raw is None or (isinstance(raw, float) and math.isnan(raw)) or (isinstance(raw, str) and not raw.strip()):
+        return None
+    if isinstance(raw, bool):
+        raise ValueError(f"seed {raw!r} is not an integer")
+    if isinstance(raw, float):
+        if not raw.is_integer():
+            raise ValueError(f"seed {raw!r} is not an integer")
+        return int(raw)
+    try:
+        return int(str(raw).strip())
+    except ValueError:
+        raise ValueError(f"seed {raw!r} is not an integer") from None
+
+
+def parse_speaker(raw):
+    """None for a missing/empty value; otherwise an id matching ID_RE without '__'. Raises ValueError."""
+    if raw is None or (isinstance(raw, float) and math.isnan(raw)):
+        return None
+    s = str(raw).strip()
+    if not s:
+        return None
+    if not ID_RE.match(s) or "__" in s:
+        raise ValueError(f"speaker_id {s!r} must be letters, digits, '.', '-' or '_' (no '__')")
+    return s
 
 
 def sha256(path):
@@ -69,8 +113,10 @@ def score_entry(item, asr):
     flags = [] if valid else [asr["asr_status"]]
     if s["intro_text"]:
         flags.append("intro_detected")  # leaked voice-prompt intro; set aside by no_intro scoring
+    # seed / speaker_id appear only when given, so entries for older manifests are unchanged
+    extra = {k: item[k] for k in ("seed", "speaker_id") if item.get(k) is not None}
     return {
-        "run_id": item["run_id"], "prompt_id": item["prompt_id"], "nfe": int(item["nfe"]),
+        "run_id": item["run_id"], "prompt_id": item["prompt_id"], "nfe": int(item["nfe"]), **extra,
         "audio": item["audio"], "audio_sha256": asr["audio_sha256"],
         "reference_text": item["text"], "transcript": asr["transcript"],
         "asr_status": asr["asr_status"], "valid": valid, "flags": flags,
@@ -102,7 +148,8 @@ def summarize(clips):
         by_nfe.setdefault(e["nfe"], []).append(e)
     return {
         "eval": EVAL_NAME, "eval_version": EVAL_VERSION, "official_version": OFFICIAL,
-        "key": "run_id__prompt_id__nfe",
+        "key": ("run_id__prompt_id__nfe[__seedN][__spkID]"
+                if any("seed" in e or "speaker_id" in e for e in entries) else "run_id__prompt_id__nfe"),
         "updated_at": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "asr": dict(ASR_SETTINGS),
         "packages": {p: pkg(p) for p in ("faster-whisper", "ctranslate2", "jiwer", "whisper-normalizer")},
@@ -119,12 +166,12 @@ def load_requests(args):
             if getattr(args, flag) is None:
                 fail(f"--wav needs --{flag.replace('_', '-')}")
         rows, base = [{"audio_path": args.wav, "text": args.text, "prompt_id": args.prompt_id,
-                       "nfe": args.nfe}], Path.cwd()
+                       "nfe": args.nfe, "seed": args.seed, "speaker_id": args.speaker_id}], Path.cwd()
     else:
         manifest = Path(args.manifest)
         if not manifest.is_file():
             fail(f"manifest not found: {manifest}")
-        df = pd.read_csv(manifest, dtype={"prompt_id": str, "run_id": str})
+        df = pd.read_csv(manifest, dtype={"prompt_id": str, "run_id": str, "seed": str, "speaker_id": str})
         missing = [c for c in REQUIRED if c not in df.columns]
         if missing:
             fail(f"manifest is missing columns: {missing}")
@@ -142,15 +189,23 @@ def load_requests(args):
             nfe = int(r["nfe"])
         except (TypeError, ValueError):
             fail(f"row {i}: nfe {r['nfe']!r} is not an integer")
+        try:
+            seed, speaker_id = parse_seed(r.get("seed")), parse_speaker(r.get("speaker_id"))
+        except ValueError as e:
+            fail(f"row {i}: {e}")
+        for name, value in (("run_id", run_id), ("prompt_id", str(r["prompt_id"]))):
+            if "__" in value:
+                fail(f"row {i}: {name} {value!r} contains '__', which would make clip keys ambiguous")
         p = Path(str(r["audio_path"]))
         p = p if p.is_absolute() else base / p
         if not p.is_file():
             fail(f"row {i}: audio not found: {p}")
-        key = clip_key(run_id, r["prompt_id"], nfe)
+        key = clip_key(run_id, r["prompt_id"], nfe, seed, speaker_id)
         if key in seen:
             fail(f"row {i}: duplicate key {key}")
         seen.add(key)
         reqs.append({"key": key, "run_id": run_id, "prompt_id": str(r["prompt_id"]), "nfe": nfe,
+                     "seed": seed, "speaker_id": speaker_id,
                      "text": text, "audio": str(r["audio_path"]), "path": p})
     return reqs
 
@@ -182,6 +237,8 @@ def main():
     ap.add_argument("--run-id", help="run id (manifest: used for rows without a run_id)")
     ap.add_argument("--prompt-id")
     ap.add_argument("--nfe")
+    ap.add_argument("--seed", help="optional generation seed (--wav); adds __seedN to the key")
+    ap.add_argument("--speaker-id", help="optional speaker id (--wav); adds __spkID to the key")
     ap.add_argument("--out", required=True, help="output JSON, created or updated in place")
     ap.add_argument("--limit", type=int, help="score only the first N clips (for testing)")
     ap.add_argument("--asr-model", default=ASR_SETTINGS["model"],
