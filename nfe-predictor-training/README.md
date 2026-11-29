@@ -42,8 +42,15 @@ CPU training works independently of GPU inference. The existing baseline takes
 the five text features below plus `patch_index` as six inputs and produces nine
 NFE pass logits. Use `fit(data, config, device="cpu")` in the existing training
 pipeline. Actual patch-level audio collection requires a separate dots.tts and
-WatAI executor environment: normally CUDA, or explicit float32 CPU collection
-as described in [CPU_COLLECTION.md](CPU_COLLECTION.md).
+WatAI executor environment: NVIDIA CUDA, the tested
+[Windows AMD ROCm setup](ROCM_COLLECTION.md), or explicit float32 CPU collection
+as described in [CPU_COLLECTION.md](CPU_COLLECTION.md). Each collection backend
+uses its own environment and recorded precision; the CPU training pins stay the
+same.
+
+[COLLECTION_VALIDATION.md](COLLECTION_VALIDATION.md) records the completed real
+CPU/AMD collection checks and their limits. Audio, labels and trained-model
+artifacts remain local.
 
 Real experiments require reviewed **`patch-nfe-v2` labels**. Do not train on the
 old full-utterance benchmarks or unapproved pilot labels. Pinned versions and

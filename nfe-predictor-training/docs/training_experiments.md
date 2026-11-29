@@ -54,7 +54,8 @@ attestation of approval; software cannot verify the team's actual review.
 Replace the path and protocol with the reviewed inputs. Do not pass the old
 full-utterance sweep, unapproved pilot labels, or a planning example. Existing
 schema/provenance validation still runs before training. Actual patch audio
-collection requires a separate dots.tts environment: CUDA or the
+collection requires a separate dots.tts environment: NVIDIA CUDA,
+[Windows AMD ROCm](../ROCM_COLLECTION.md), or the
 [explicit float32 CPU collector](../CPU_COLLECTION.md).
 
 Optional static embeddings reuse the NumPy-only implementation in

@@ -29,7 +29,8 @@ quality from WER alone. Prompt-family IDs are also pending review.
 ## Collect real observations
 
 Use the separate CUDA/dots.tts environment described in
-[the pilot guide](../../PATCH_PILOT_README.md#install-and-run), or the
+[the pilot guide](../../PATCH_PILOT_README.md#install-and-run), the
+[Windows AMD ROCm setup](../../ROCM_COLLECTION.md), or the
 [explicit float32 CPU collection environment](../../CPU_COLLECTION.md).
 The small CPU training environment does not include dots.tts. Before collection,
 pin and confirm the model revision, speaker/conditioning, runtime and solver.

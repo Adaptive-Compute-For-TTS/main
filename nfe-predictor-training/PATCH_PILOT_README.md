@@ -1,8 +1,9 @@
 # Controlled patch-level NFE pilot
 
 **Status: collection and provisional labeling tools implemented.** Real-model
-validation and CPU collection instructions are recorded in
-[CPU_COLLECTION.md](CPU_COLLECTION.md); approved quality labels still require review.
+validation and collection instructions are recorded in
+[CPU_COLLECTION.md](CPU_COLLECTION.md) and [ROCM_COLLECTION.md](ROCM_COLLECTION.md);
+approved perceptual-quality labels still require review.
 This package is an additive patch for `Adaptive-Compute-For-TTS/main` on
 `feature/nfe-predictor-training`. Do not replace existing Shivani/Rababb files.
 The project is explicitly **patch-level**, not request-level NFE prediction.
@@ -52,11 +53,11 @@ is retained as an unknown measurement if the target itself was never decoded.
 ## Install and run
 
 1. Clone the monorepo and check out `feature/nfe-predictor-training`.
-2. Copy the new files in this package into the matching repo paths.
-3. Set up the repo's existing `gpu-executor` environment with **patched**
-   `dots.tts` and a suitable CUDA GPU, as documented in
-   `gpu-executor/README.md`. The 2B dots.tts model is not installed here.
-4. Choose the exact model revision, GPU voice-reference WAV if desired,
+2. Set up a separate environment with **patched** `dots.tts`: NVIDIA CUDA in
+   `gpu-executor/README.md`, [Windows AMD ROCm](ROCM_COLLECTION.md), or
+   [float32 CPU collection](CPU_COLLECTION.md). The small MLP environment does
+   not include the 2B dots.tts model.
+3. Choose the exact model revision, voice-reference WAV if desired,
    and experiment directory. For reproducibility, use the same conditioning,
    model and dtype across every comparison.
 
@@ -68,16 +69,18 @@ matching `--model`. A descriptive tag alone is insufficient. The collector
 requests deterministic Torch kernels and refuses changed experiment/cache
 settings. Its defaults use eager Euler and a 500-patch generation cap.
 
-Use an NVIDIA CUDA host with Python 3.10-3.12 and the existing executor's patched
+The NVIDIA instructions below use a CUDA host with Python 3.10-3.12 and the executor's patched
 dots.tts checkout (team source revision `3cb6f94` plus the scheduler/executor
 patch). `gpu-executor/scripts/setup_env.sh` installs the team's pinned
 Torch/torchaudio 2.8.0 CUDA 12.8 stack. The chosen model must fit that GPU and allow
-the experimental sampling overrides; the pilot has not established soar VRAM
-requirements. Linux/WSL setup instructions are in `gpu-executor/README.md`.
+the experimental sampling overrides. NVIDIA VRAM requirements have not been
+measured here; the separate AMD guide records observed RX 6650 XT memory use.
+Linux/WSL setup instructions are in `gpu-executor/README.md`.
 
 The following bash variables must refer to real, verified artifacts supplied on
-that host. No actual model revision or speaker reference is supplied by this
-package. Do not paste placeholder revisions into a real run.
+that host. The CPU and AMD guides name the tested immutable model revision;
+no speaker-reference recording is supplied. Do not paste placeholder revisions
+into a real run.
 
 ```sh
 python nfe-predictor-training/scripts/generate_patch_pilot.py --dry-run

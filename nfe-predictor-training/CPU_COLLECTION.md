@@ -12,6 +12,10 @@ in [CPU_SETUP.md](CPU_SETUP.md). dots.tts and its text/audio dependencies are
 needed here. The pinned Windows collection packages include CPU Torch and
 torchaudio, with no CUDA libraries.
 
+For an AMD Radeon RX 6650 XT on Windows, [ROCM_COLLECTION.md](ROCM_COLLECTION.md)
+describes the separately tested GPU collection environment. It does not change
+this CPU setup or the small MLP training environment.
+
 ## Windows setup (Python 3.11, x86-64)
 
 From the monorepo root, in PowerShell, create a fresh environment and clone:
