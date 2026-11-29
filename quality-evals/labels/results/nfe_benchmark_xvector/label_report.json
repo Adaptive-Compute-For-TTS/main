@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T23:48:44+00:00",
+  "generated_at": "2026-11-29T23:59:30+00:00",
   "policy": {
     "max_wer": 0.1,
     "max_cer": 0.1,
@@ -26,18 +26,18 @@
   "clips": 486,
   "requests": 54,
   "clip_labels": {
-    "false": 45,
-    "none": 167,
-    "true": 274
+    "false": 36,
+    "none": 175,
+    "true": 275
   },
   "clip_reasons": {
     "candidate_truncated_at_cap": 157,
-    "fails_absolute": 39,
+    "fails_absolute": 29,
     "fails_delta_only": 4,
-    "fails_only_on_misheard_words": 6,
+    "fails_only_on_misheard_words": 14,
     "fails_repetition": 1,
-    "listening_fail": 1,
-    "listening_pass": 2,
+    "listening_fail": 2,
+    "listening_pass": 3,
     "pass": 240,
     "pass_reference": 32,
     "reference_invalid": 2,
@@ -48,59 +48,51 @@
       "clips": 54,
       "known": 36,
       "unknown": 18,
+      "pass": 33,
+      "fail": 3,
+      "pass_rate_of_known": 0.9167
+    },
+    "6": {
+      "clips": 54,
+      "known": 34,
+      "unknown": 20,
+      "pass": 29,
+      "fail": 5,
+      "pass_rate_of_known": 0.8529
+    },
+    "8": {
+      "clips": 54,
+      "known": 34,
+      "unknown": 20,
+      "pass": 30,
+      "fail": 4,
+      "pass_rate_of_known": 0.8824
+    },
+    "10": {
+      "clips": 54,
+      "known": 36,
+      "unknown": 18,
       "pass": 32,
       "fail": 4,
       "pass_rate_of_known": 0.8889
     },
-    "6": {
-      "clips": 54,
-      "known": 35,
-      "unknown": 19,
-      "pass": 29,
-      "fail": 6,
-      "pass_rate_of_known": 0.8286
-    },
-    "8": {
-      "clips": 54,
-      "known": 35,
-      "unknown": 19,
-      "pass": 30,
-      "fail": 5,
-      "pass_rate_of_known": 0.8571
-    },
-    "10": {
-      "clips": 54,
-      "known": 37,
-      "unknown": 17,
-      "pass": 32,
-      "fail": 5,
-      "pass_rate_of_known": 0.8649
-    },
     "12": {
       "clips": 54,
-      "known": 36,
-      "unknown": 18,
+      "known": 35,
+      "unknown": 19,
       "pass": 31,
-      "fail": 5,
-      "pass_rate_of_known": 0.8611
+      "fail": 4,
+      "pass_rate_of_known": 0.8857
     },
     "16": {
       "clips": 54,
-      "known": 34,
-      "unknown": 20,
+      "known": 33,
+      "unknown": 21,
       "pass": 28,
-      "fail": 6,
-      "pass_rate_of_known": 0.8235
+      "fail": 5,
+      "pass_rate_of_known": 0.8485
     },
     "20": {
-      "clips": 54,
-      "known": 36,
-      "unknown": 18,
-      "pass": 30,
-      "fail": 6,
-      "pass_rate_of_known": 0.8333
-    },
-    "24": {
       "clips": 54,
       "known": 35,
       "unknown": 19,
@@ -108,39 +100,48 @@
       "fail": 5,
       "pass_rate_of_known": 0.8571
     },
+    "24": {
+      "clips": 54,
+      "known": 34,
+      "unknown": 20,
+      "pass": 30,
+      "fail": 4,
+      "pass_rate_of_known": 0.8824
+    },
     "32": {
       "clips": 54,
-      "known": 35,
-      "unknown": 19,
+      "known": 34,
+      "unknown": 20,
       "pass": 32,
-      "fail": 3,
-      "pass_rate_of_known": 0.9143
+      "fail": 2,
+      "pass_rate_of_known": 0.9412
     }
   },
   "asr_agreement": null,
   "listening_reviews": {
-    "reviewed": 3,
+    "reviewed": 5,
     "label_changed": [
       "p015 nfe12: None -> True",
-      "p020 nfe4: None -> True"
+      "p020 nfe4: None -> True",
+      "p050 nfe4: None -> True"
     ],
-    "auto_label_confirmed": 1
+    "auto_label_confirmed": 2
   },
   "request_status": {
-    "no_acceptable_candidate": 2,
-    "target": 34,
+    "no_acceptable_candidate": 1,
+    "target": 35,
     "target_upper_bound": 1,
     "unknown": 17
   },
   "no_acceptable_reason": {
-    "nfe_invariant_errors": 2
+    "nfe_invariant_errors": 1
   },
   "min_pass_nfe": {
     "10": 2,
     "32": 1,
-    "4": 32
+    "4": 33
   },
-  "non_monotone_rate_of_targets": 0.2571,
-  "lowest_budget_passes_rate_of_targets": 0.9143,
+  "non_monotone_rate_of_targets": 0.25,
+  "lowest_budget_passes_rate_of_targets": 0.9167,
   "requests_with_no_known_label": 17
 }
