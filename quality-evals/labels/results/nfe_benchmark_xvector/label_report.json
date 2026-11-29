@@ -1,0 +1,126 @@
+{
+  "generated_at": "2026-11-29T23:27:49+00:00",
+  "policy": {
+    "max_wer": 0.1,
+    "max_cer": 0.1,
+    "max_delta_wer": 0.05,
+    "max_delta_cer": 0.03,
+    "reference_nfe": 32,
+    "protocol_version": "request-intelligibility-unapproved-v1",
+    "team_approved": false
+  },
+  "asr_models": [
+    "small"
+  ],
+  "budgets": [
+    4,
+    6,
+    8,
+    10,
+    12,
+    16,
+    20,
+    24,
+    32
+  ],
+  "clips": 486,
+  "requests": 54,
+  "clip_labels": {
+    "false": 55,
+    "none": 159,
+    "true": 272
+  },
+  "clip_reasons": {
+    "candidate_truncated_at_cap": 157,
+    "fails_absolute": 47,
+    "fails_delta_only": 4,
+    "fails_repetition": 1,
+    "fails_truncation": 3,
+    "pass": 240,
+    "pass_reference": 32,
+    "reference_invalid": 2
+  },
+  "per_nfe": {
+    "4": {
+      "clips": 54,
+      "known": 36,
+      "pass": 31,
+      "fail": 5,
+      "pass_rate_of_known": 0.8611
+    },
+    "6": {
+      "clips": 54,
+      "known": 36,
+      "pass": 29,
+      "fail": 7,
+      "pass_rate_of_known": 0.8056
+    },
+    "8": {
+      "clips": 54,
+      "known": 36,
+      "pass": 30,
+      "fail": 6,
+      "pass_rate_of_known": 0.8333
+    },
+    "10": {
+      "clips": 54,
+      "known": 37,
+      "pass": 32,
+      "fail": 5,
+      "pass_rate_of_known": 0.8649
+    },
+    "12": {
+      "clips": 54,
+      "known": 36,
+      "pass": 30,
+      "fail": 6,
+      "pass_rate_of_known": 0.8333
+    },
+    "16": {
+      "clips": 54,
+      "known": 36,
+      "pass": 28,
+      "fail": 8,
+      "pass_rate_of_known": 0.7778
+    },
+    "20": {
+      "clips": 54,
+      "known": 37,
+      "pass": 30,
+      "fail": 7,
+      "pass_rate_of_known": 0.8108
+    },
+    "24": {
+      "clips": 54,
+      "known": 36,
+      "pass": 30,
+      "fail": 6,
+      "pass_rate_of_known": 0.8333
+    },
+    "32": {
+      "clips": 54,
+      "known": 37,
+      "pass": 32,
+      "fail": 5,
+      "pass_rate_of_known": 0.8649
+    }
+  },
+  "asr_agreement": null,
+  "request_status": {
+    "no_acceptable_candidate": 3,
+    "target": 33,
+    "target_upper_bound": 1,
+    "unknown": 17
+  },
+  "no_acceptable_reason": {
+    "nfe_invariant_errors": 3
+  },
+  "min_pass_nfe": {
+    "10": 2,
+    "32": 1,
+    "4": 31
+  },
+  "non_monotone_rate_of_targets": 0.2647,
+  "lowest_budget_passes_rate_of_targets": 0.9118,
+  "requests_with_no_known_label": 17
+}
