@@ -62,8 +62,9 @@ remove the prompt, seed, target and budget limits, following
 [PATCH_PILOT_README.md](PATCH_PILOT_README.md). CPU generation can take much
 longer than CUDA, so measure the smoke run before launching the full pilot.
 
-The recorder initializes the pinned runtime's lazy semantic-encoder adapter
-before seeding. Its QKV fusion constructs Linear layers and consumes CPU RNG
+The CPU loader initializes the pinned runtime's lazy semantic-encoder and DiT
+adapters before seeding, including when resuming from a cached reference.
+Their QKV fusion constructs Linear layers and consumes CPU RNG
 before copying trained weights; leaving this until after the first patch would
 make the first request's noise differ from later requests. This preparation
 keeps the same model math and retains exact canonical waveform verification.
@@ -113,7 +114,11 @@ no nonfinite samples and no generation-cap truncation. The observed working set
 during generation was about 12 GiB. CPU Whisper and the existing WER/CER scorer
 also ran locally; both clips had zero WER/CER under the current normalizer.
 
-The software suite passed **181 tests**, with three optional tests skipped
+Replaying the cached reference in a fresh process also produced the exact same
+17-patch waveform SHA-256. This checks the cold-process resume path separately
+from the first-process collection check.
+
+The software suite passed **182 tests**, with three optional tests skipped
 (one external embedding-model test and two separate scorer integrations in the
 small training environment). Collection and scoring used separate environments.
 

@@ -43,3 +43,61 @@ def test_cpu_metadata_never_queries_a_cuda_device():
 def test_invalid_cpu_thread_count_is_rejected():
     with pytest.raises(ValueError, match='cpu-threads'):
         collector().execution_settings('cpu', None, 0)
+
+
+def test_cold_cpu_loader_replays_cached_reference_without_rng_initialization_drift(monkeypatch):
+    import hashlib
+    import sys
+    import types
+    import torch
+
+    module = collector()
+    revision = 'a' * 40
+    events = []
+
+    class Model:
+        encoder_ready = False
+        dit_ready = False
+
+        def _get_patch_encoder_inference(self):
+            if not self.encoder_ready:
+                torch.nn.Linear(4, 4)
+                self.encoder_ready = True
+                events.append('encoder')
+
+    class Executor:
+        def __init__(self, model):
+            if not model.dit_ready:
+                torch.nn.Linear(4, 4)
+                model.dit_ready = True
+                events.append('dit')
+
+    class Runtime:
+        @classmethod
+        def from_pretrained(cls, *args, **kwargs):
+            return SimpleNamespace(pretrained_path=Path('/snapshots') / revision,
+                                   device='cpu', model=Model())
+
+    def canonical(runtime, **kwargs):
+        Executor(runtime.model)
+        runtime.model._get_patch_encoder_inference()
+        return SimpleNamespace(output={'audio': torch.randn(16), 'sample_rate': 16}, nfe_per_patch=[32])
+
+    package = types.ModuleType('adaptive_nfe')
+    package.__path__ = []
+    package.generate_fixed_nfe = canonical
+    executor = types.ModuleType('adaptive_nfe.executor')
+    executor.Executor = Executor
+    monkeypatch.setitem(sys.modules, 'adaptive_nfe', package)
+    monkeypatch.setitem(sys.modules, 'adaptive_nfe.executor', executor)
+    torch.manual_seed(42)
+    audio = torch.randn(16).numpy()
+    reference = {'audio_sha256': hashlib.sha256(audio.tobytes()).hexdigest(),
+                 'sample_rate': 16, 'nfe_per_patch': [32]}
+    runtime = module.load_pinned_runtime(Runtime, model='unit/test', checkpoint_id='unit/test@' + revision,
+                                          precision='float32', max_generate_length=100)
+    assert events == ['encoder', 'dit']
+    result = module.verify_reference_equivalence(runtime, reference, seed=42, text='Test',
+                                                reference_nfe=32, ref_audio=None,
+                                                guidance_scale=1.2, speaker_scale=1.5)
+    assert result['passed'] and events == ['encoder', 'dit']
