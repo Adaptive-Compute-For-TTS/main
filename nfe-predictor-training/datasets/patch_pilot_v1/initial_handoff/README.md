@@ -68,7 +68,10 @@ ready and do not establish which NFE budgets reliably preserve quality.
 
 ## Audio and provenance
 
-Audio and trained weights are excluded from this commit. Dataset paths such as
+Audio is excluded from this dataset handoff. Rababb's separate
+[model/research branch](https://github.com/Adaptive-Compute-For-TTS/main/blob/rababb/feature/nfe-predictor-training/nfe-predictor-training/RABABB_HANDOFF.md)
+contains the small frozen model package and completed diagnostic reports.
+Dataset paths such as
 `audio/p001/...` resolve against the portable
 `WATai_Patch_Pilot_Review_2026-11-29` review folder, held locally by Rababb; they
 are not included in this Git checkout. Independently listening requires that

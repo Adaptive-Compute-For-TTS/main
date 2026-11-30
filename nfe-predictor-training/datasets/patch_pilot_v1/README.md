@@ -71,7 +71,9 @@ those outputs still require the paired review and approval steps below.
 
 Real training then uses the existing
 [experiment command](../../docs/training_experiments.md#run-with-reviewed-data)
-with that exported JSONL and the exact approved protocol. All later model runs,
-checkpoints, preprocessing exports, prediction CSVs and evaluation reports stay
-local as requested. The explicitly shared partial handoff above includes review
-evidence and collection identity, but excludes audio and model artifacts.
+with that exported JSONL and the exact approved protocol. Large raw runs and
+audio remain local. Rababb's frozen model package, feature experiments and
+audio-quality reports are published separately on
+[`rababb/feature/nfe-predictor-training`](https://github.com/Adaptive-Compute-For-TTS/main/tree/rababb/feature/nfe-predictor-training/nfe-predictor-training).
+The shared partial dataset handoff includes review evidence and collection
+identity; the separate model branch preserves Shivani's own model workflow.

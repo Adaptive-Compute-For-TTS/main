@@ -2,6 +2,10 @@
 
 Training, evaluation, and experimentation code for the adaptive NFE predictor.
 
+Shivani: start with the [shared CPU/data handoff](SHIVANI_HANDOFF.md).
+Your model workflow stays on `feature/nfe-predictor-training`; Rababb's new
+saved model and audio-quality research are linked from a separate branch.
+
 The current baseline predicts NFE pass probabilities per audio patch. The
 [initial handoff for Shivani](datasets/patch_pilot_v1/initial_handoff/README.md)
 includes actual partial listening reviews and a reproducible CPU training smoke
