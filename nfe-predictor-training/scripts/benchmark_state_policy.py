@@ -3,13 +3,40 @@ from __future__ import annotations
 
 import argparse
 import hashlib
+import inspect
 import json
 from pathlib import Path
 import statistics
+import subprocess
 import time
 
 
 def write(path,value):Path(path).write_bytes((json.dumps(value,indent=2,allow_nan=False)+'\n').encode())
+
+
+def summarize_trials(trials,cases,repeats,*,quality_only=False):
+    """Do not turn a single audio comparison into timing/repeatability evidence."""
+    if (quality_only and repeats!=1) or (not quality_only and repeats<2):
+        raise ValueError('Quality-only needs one pair; timing needs at least two repeats')
+    summary=[]
+    for pid,seed in cases:
+        ref=[r for r in trials if (r['prompt_id'],r['seed'],r['mode'])==(pid,seed,'fixed_32')]
+        if len(ref)!=repeats:raise ValueError('Incomplete reference trials')
+        for mode in ('fixed_32','adaptive'):
+            group=[r for r in trials if (r['prompt_id'],r['seed'],r['mode'])==(pid,seed,mode)]
+            if len(group)!=repeats:raise ValueError('Incomplete policy trials')
+            if len({r['audio_sha256'] for r in group})!=1 or any(r['nfe_per_patch']!=group[0]['nfe_per_patch'] for r in group):
+                raise RuntimeError('Same-seed policy replay was not exact')
+            if mode=='adaptive' and all(n==32 for n in group[0]['nfe_per_patch']) and group[0]['audio_sha256']!=ref[0]['audio_sha256']:
+                raise RuntimeError('All-reference adaptive execution changed the canonical waveform')
+            median=statistics.median(r['wall_s'] for r in group)
+            summary.append({**group[0],'wall_s_median':None if quality_only else median,
+                'wall_s_min':None if quality_only else min(r['wall_s'] for r in group),
+                'wall_s_max':None if quality_only else max(r['wall_s'] for r in group),
+                'repeated_waveform_hash_exact':None if quality_only else True,'repeatability_checked':not quality_only,
+                'time_saved_fraction':None if quality_only else 1-median/statistics.median(r['wall_s'] for r in ref),
+                'emitted_nfe_saved_fraction':1-group[0]['emitted_nfe']/ref[0]['emitted_nfe']})
+    return summary
 
 
 def main():
@@ -19,9 +46,13 @@ def main():
     p.add_argument('--predictor-kind',choices=('state','solver'),default='state')
     p.add_argument('--cases',default='p001:42,p037:44,p038:45')
     p.add_argument('--prompt-manifest',type=Path,help='Frozen new prompt/seed cases; must not overlap source prompt IDs or exact texts')
-    p.add_argument('--repeats',type=int,default=2)
+    p.add_argument('--repeats',type=int,default=2,help='Timed repeats; new-prompt audio comparisons use one pair unless --time-new-prompts')
+    p.add_argument('--time-new-prompts',action='store_true',help='Also warm up and repeat each new-manifest case for timing; default is audio diagnostics only')
     a=p.parse_args()
-    if a.output.exists() or a.repeats<2 or not 0<a.threshold<=1:p.error('Use a new output, >=2 repeats and valid explicit cutoff')
+    requested_repeats=a.repeats
+    quality_only=bool(a.prompt_manifest and not a.time_new_prompts)
+    if quality_only:a.repeats=1
+    if a.output.exists() or (a.repeats<2 and not quality_only) or not 0<a.threshold<=1:p.error('Use a new output, >=2 timed repeats and valid explicit cutoff')
     import torch
     import soundfile as sf
     from dots_tts.runtime import DotsTtsRuntime
@@ -55,6 +86,14 @@ def main():
               'timing_scope':'Synchronized generate wall time; one fixed32 warmup per case, alternating repeated order',
               'old_single_patch_labels_reused':False,'quality_pass':None}
     identity['predictor_kind']=a.predictor_kind
+    identity.update(source_commit=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip(),
+                    source_dirty=bool(subprocess.check_output(['git','status','--porcelain'],text=True).strip()),
+                    execution_source_sha256={name:hashlib.sha256(Path(path).read_bytes()).hexdigest()
+                        for name,path in [('benchmark',__file__),('predictor',inspect.getsourcefile(StatePredictor)),
+                                          ('state_adapter',inspect.getsourcefile(generate_state_policy)),
+                                          ('executor',inspect.getsourcefile(Executor))]})
+    identity.update(quality_only=quality_only,requested_timing_repeats=requested_repeats)
+    if quality_only:identity['timing_scope']='Audio diagnostics only: one fixed/adaptive pair per new prompt, no warmup, repetition or timing comparison'
     if a.prompt_manifest:
         identity.update(prompt_manifest_sha256=hashlib.sha256(a.prompt_manifest.read_bytes()).hexdigest(),
                         evaluation_scope='Frozen new prompts and seeds; human policy outcomes still unreviewed')
@@ -91,26 +130,13 @@ def main():
         return record
     try:
         for pid,seed in cases:
-            warmups.append(generate(pid,seed,'fixed_32','warmup'))
+            if not quality_only:warmups.append(generate(pid,seed,'fixed_32','warmup'))
             for repeat in range(a.repeats):
                 order=('fixed_32','adaptive') if repeat%2==0 else ('adaptive','fixed_32')
                 for mode in order:
                     trials.append(generate(pid,seed,mode,f'repeat-{repeat+1}'))
                     write(a.output/'partial_trials.json',trials)
-        summary=[]
-        for pid,seed in cases:
-            ref=[r for r in trials if r['prompt_id']==pid and r['seed']==seed and r['mode']=='fixed_32']
-            for mode in ('fixed_32','adaptive'):
-                group=[r for r in trials if r['prompt_id']==pid and r['seed']==seed and r['mode']==mode]
-                if len({r['audio_sha256'] for r in group})!=1 or any(r['nfe_per_patch']!=group[0]['nfe_per_patch'] for r in group):
-                    raise RuntimeError('Same-seed policy replay was not exact')
-                if mode=='adaptive' and all(n==32 for n in group[0]['nfe_per_patch']) and group[0]['audio_sha256']!=ref[0]['audio_sha256']:
-                    raise RuntimeError('All-reference adaptive execution changed the canonical waveform')
-                median=statistics.median(r['wall_s'] for r in group)
-                summary.append({**group[0],'wall_s_median':median,'wall_s_min':min(r['wall_s'] for r in group),
-                    'wall_s_max':max(r['wall_s'] for r in group),'repeated_waveform_hash_exact':True,
-                    'time_saved_fraction':1-median/statistics.median(r['wall_s'] for r in ref),
-                    'emitted_nfe_saved_fraction':1-group[0]['emitted_nfe']/ref[0]['emitted_nfe']})
+        summary=summarize_trials(trials,cases,a.repeats,quality_only=quality_only)
         identity['status']='complete';write(a.output/'job.json',identity)
         write(a.output/'report.json',{'identity':identity,'warmups':warmups,'trials':trials,'summary':summary,
             'limitations':['New full-policy trajectories are unreviewed; old patch labels do not certify quality.',

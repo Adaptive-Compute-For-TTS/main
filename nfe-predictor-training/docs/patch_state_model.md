@@ -126,3 +126,9 @@ budget choice. CPU hidden summarization adds approximately 0.106–0.109 ms.
 GPU transfer and generation are excluded. Actual synchronized generation
 timing, emitted NFE counts, switching and unreviewed new audio are reported
 separately in the demo results; software timing is not a quality guarantee.
+
+`scripts/benchmark_state_policy.py` uses a warmup and repeated alternating
+order for training-prompt timing cases. With `--prompt-manifest`, it defaults
+to one fixed/adaptive audio pair per new prompt: audio diagnostics, not a timing
+benchmark or repeatability check. Add `--time-new-prompts` to request full
+warmup/repeated timing there too. The run identity records the actual mode.
