@@ -91,6 +91,15 @@ Teacher: `dots-studio/dots.tts-soar@2f9b3e18d70d670d4c701da2dc55ded5755815ce`.
 The existing model/cache and driver were reused. No CUDA requirement was added
 to CPU training, and no paid service was used.
 
+The GPU runtime emitted missing-Triton and MIOpen grouped-convolution fallback
+warnings. Windows PowerShell reported the redirected native stderr as an error
+status, although the benchmark wrote its completion marker and all 27 outputs
+passed the artifact checks. A separate zero-exit stderr fixture reproduced
+PowerShell's false success flag. The original process's native exit code was
+not separately captured; the output checks, completed scoring and exact hashes
+are the evidence for this run. These runtime warnings do not affect the CPU
+training environment.
+
 For each of three prompt/seed pairs, each of three policies had one excluded
 warmup and two timed repeats, with alternating order. Times synchronize the GPU
 around `generate`; loading, warmup, scoring and WAV writing are excluded.

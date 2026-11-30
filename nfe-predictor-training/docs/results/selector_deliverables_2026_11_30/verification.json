@@ -63,5 +63,20 @@
     "scripts/stress_selector.py": "350d6e87b11c480cb599b92237eb11fd28f6b718b107d8e0989d6e1116434076",
     "quality_audit/score_benchmark.py": "8f3b7bdc8be1203117abc401421911396c2336a1a5ff1d45e36b2dae9b90440d",
     "quality_audit/render_deliverables.py": "d7d96b1f2f990ead3e52d7a6f6b2d0ffa7c7a4fb692320391e99ef4c7affa99c"
+  },
+  "gpu_runtime_diagnostics": {
+    "warnings": [
+      "Triton missing; no Triton flop counting",
+      "MIOpen grouped-convolution CK library missing; fallback used"
+    ],
+    "powershell_wrapper_exit_code": 1,
+    "original_native_exit_code_separately_captured": false,
+    "completion_marker": "complete",
+    "all_27_outputs_and_scoring_verified": true,
+    "stderr_fixture": {
+      "native_exit_code": 0,
+      "powershell_success_flag": false
+    },
+    "note": "Native stderr warning status reproduced independently; no generation traceback found."
   }
 }
