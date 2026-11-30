@@ -1,0 +1,10 @@
+{
+  "report": "C:\\Users\\Rababb\\Downloads\\WATai_Native_Default_Comparison_2026-11-30",
+  "zip": "C:\\Users\\Rababb\\Downloads\\WATai_Native_Default_Comparison_2026-11-30.zip",
+  "zip_sha256": "757b64d6e2b3cde01c0327ff3d4f97c181e943a78728b4475eccc9c6ac33f7d9",
+  "zip_bytes": 7056552,
+  "matched_cases": 2,
+  "comparison_rows": 8,
+  "new_human_labels": 0,
+  "deployment_ready": false
+}

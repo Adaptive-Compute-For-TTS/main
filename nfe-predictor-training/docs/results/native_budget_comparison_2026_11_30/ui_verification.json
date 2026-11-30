@@ -1,0 +1,57 @@
+{
+  "files_verified": 15,
+  "physical_nfe_checks": true,
+  "decoded": {
+    "title": "Native dots.tts comparison",
+    "cases": 2,
+    "media": [
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Native_Default_Comparison_2026-11-30/audio/cc7e529bf26a3179304a0d956f34773047066711b60a1471e0da5a10395d0527.wav",
+        "duration": 3.52,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Native_Default_Comparison_2026-11-30/audio/039bbf10505744b6d281973725dd309ce846726e907e76db4e26474eacf36415.wav",
+        "duration": 3.36,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Native_Default_Comparison_2026-11-30/audio/cf06de152f61a171199813279194bbaef5c4d939f7fda26326a81af22bc36122.wav",
+        "duration": 3.52,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Native_Default_Comparison_2026-11-30/audio/4a4314bed6f370aeeb69b9f3ff04ecfd2c120fd60604b34b066143ebacca7f81.wav",
+        "duration": 3.52,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Native_Default_Comparison_2026-11-30/audio/90f959baba0857997b2d15914e01801b8b22e80ac0c4aae0fa45221952c884fe.wav",
+        "duration": 6.4,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Native_Default_Comparison_2026-11-30/audio/db92ad523c10a1e6280ae645880584b31468b2886a91831792a7e3765ca01aee.wav",
+        "duration": 6.4,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Native_Default_Comparison_2026-11-30/audio/eb93c840159cd873f77d361064ff254ba0d7bf84fd9c99b5f52d5bba3c9d61e0.wav",
+        "duration": 6.24,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Native_Default_Comparison_2026-11-30/audio/57b6d9cc3c6420e4a751ace5b056b2f765be421b8d33a2c128da94f745fc9540.wav",
+        "duration": 6.08,
+        "error": null
+      }
+    ],
+    "links": [
+      "NATIVE_COMPARISON.pdf",
+      "native_comparison.csv",
+      "https://huggingface.co/dots-studio/dots.tts-soar"
+    ]
+  },
+  "human_labels_created": 0,
+  "scope": "Muted metadata and physical-count verification; no listening"
+}

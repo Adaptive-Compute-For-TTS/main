@@ -18,6 +18,11 @@ exists. The current32-relative savings do not establish that this predictor
 beats either native default10 or fixed4. Native controls are evaluated
 separately; see the [baseline scope](../../docs/patch_state_model.md#open-the-demo).
 
+The [completed four-way comparison](WATai_Native_Default_Comparison_2026-11-30.zip)
+adds native default10 and explicit fixed4 to two cases. Extract it and open
+`START_HERE.html` for all eight players. The [exact results](../../docs/results/native_budget_comparison_2026_11_30/native_comparison.csv)
+include physical NFEs and automatic audio diagnostics; human verdicts are absent.
+
 ```bash
 python predict.py --input example_input.json --experimental --threshold .95
 ```

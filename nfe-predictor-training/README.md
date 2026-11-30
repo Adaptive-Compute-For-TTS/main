@@ -18,6 +18,9 @@ The [compact playable demo](model_artifacts/v3_patch_state_ensemble/WATai_Patch_
 shows actual learned budget switches, and the
 [scientific report](docs/results/patch_state_demo_2026_11_30/DEMO_REPORT.pdf)
 contains feature comparisons, quality/cost measurements and failure analysis.
+The [four-way audio comparison](model_artifacts/v3_patch_state_ensemble/WATai_Native_Default_Comparison_2026-11-30.zip)
+also includes native default10 and explicit fixed4 on the same SOAR checkpoint.
+Its two selected cases have automatic diagnostics and unreviewed listening quality.
 
 These are initial research experiments under two preserved protocol identifiers.
 The [protocol-unification proposal](docs/protocol_unification_proposal.md) needs

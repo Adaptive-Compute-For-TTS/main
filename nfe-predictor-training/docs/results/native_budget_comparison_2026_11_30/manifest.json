@@ -1,0 +1,14 @@
+{
+  "files": {
+    "native_comparison.csv": "59e05eb557795ac9d15acd0f53ffc265b760d5d18602b0523143bf86f98f78ad",
+    "NATIVE_COMPARISON.pdf": "63374a5316355b9db079f373df3a21fbdb0c7a605d075ba39c0a6855e7159f8c",
+    "release.json": "dc804fcf21034bc77e5482b88d1dd15681a3fbe7daa890f2dae5a4400a63e409",
+    "ui_verification.json": "2d3705aa921b3d1dcb56a613c59df6bcb494f7374425b16bbe34aeae193eb931",
+    "evidence/acoustics.json": "4e1e86a6c83daacf9a7fd3a593a417fffb6b8fd522c0e9930fd9a50a5f87f4e6",
+    "evidence/asr.json": "97867e4b09415090cc6d9f7583498000f5c065db557f9397c9d8249a8e4fb1b7",
+    "evidence/comparison.json": "a099c246fa006292114a3f456adf08ff91d813f7de61f20729d096d8d4920012",
+    "evidence/native_benchmark.json": "3d5dbb2b7473b37fa6b674be4d46668d4e8a03304f1e2ccceee372f67088632f"
+  },
+  "new_human_quality_labels": 0,
+  "scope": "2 selected matched cases"
+}

@@ -1,0 +1,461 @@
+{
+  "experiment_unit": "full_policy_trajectory",
+  "backend": "asr",
+  "generated_cases": 8,
+  "unique_waveforms": 8,
+  "new_human_reviews": 0,
+  "old_single_patch_labels_reused": false,
+  "provenance": {
+    "asr_settings": {
+      "model": "small",
+      "device": "cpu",
+      "compute_type": "int8",
+      "language": "en",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "condition_on_previous_text": false
+    },
+    "asr_source_sha256": "c19db7b9788f5639fd00079834dffbcb7f2bfdfb1311b980a0dbe0589e2476cc",
+    "scoring_script_sha256": "fb8525709e8683ce4d7b7a72eb4177eeadee0e9cba075d0caa5f14cb77606e5f"
+  },
+  "results": [
+    {
+      "prompt_id": "p010",
+      "seed": 42,
+      "mode": "fixed_32",
+      "audio_sha256": "cc7e529bf26a3179304a0d956f34773047066711b60a1471e0da5a10395d0527",
+      "validation": {
+        "ok": true,
+        "flags": [],
+        "signal_ok": true,
+        "checks": {
+          "duration_s": 3.52,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak": 0.8586593866348267,
+          "rms": 0.14577416232634796,
+          "non_finite_samples": 0,
+          "clipped_samples": 0,
+          "leading_silence_s": 0.04,
+          "trailing_silence_s": 0.16,
+          "longest_gap_s": 0.06,
+          "num_patches": 22,
+          "max_generate_length": 100,
+          "cap_s": 16.0,
+          "at_cap": false,
+          "cap_source": "patches"
+        },
+        "thresholds": {
+          "min_seconds": 0.5,
+          "min_peak": 0.01,
+          "min_rms": 0.0001,
+          "max_peak": 0.95,
+          "clip_level": 0.999,
+          "max_leading_silence_s": 0.5,
+          "min_trailing_silence_s": 0.05,
+          "max_internal_gap_s": 1.0,
+          "frame_s": 0.02,
+          "silence_below_peak_db": 40.0,
+          "patch_seconds": 0.16,
+          "cap_tolerance_s": 0.01
+        },
+        "version": "0.1.0"
+      },
+      "asr": {
+        "scored": true,
+        "sim_ref": null,
+        "wer": 0.0,
+        "cer": 0.0,
+        "transcript": "Your total comes to $42.75.",
+        "sim_model": null,
+        "asr_model": "faster-whisper-small",
+        "errors": []
+      },
+      "quality_pass": null
+    },
+    {
+      "prompt_id": "p010",
+      "seed": 42,
+      "mode": "adaptive",
+      "audio_sha256": "039bbf10505744b6d281973725dd309ce846726e907e76db4e26474eacf36415",
+      "validation": {
+        "ok": true,
+        "flags": [
+          "abrupt_end"
+        ],
+        "signal_ok": false,
+        "checks": {
+          "duration_s": 3.36,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak": 0.7523214817047119,
+          "rms": 0.14950930563671158,
+          "non_finite_samples": 0,
+          "clipped_samples": 0,
+          "leading_silence_s": 0.04,
+          "trailing_silence_s": 0.04,
+          "longest_gap_s": 0.06,
+          "num_patches": 21,
+          "max_generate_length": 100,
+          "cap_s": 16.0,
+          "at_cap": false,
+          "cap_source": "patches"
+        },
+        "thresholds": {
+          "min_seconds": 0.5,
+          "min_peak": 0.01,
+          "min_rms": 0.0001,
+          "max_peak": 0.95,
+          "clip_level": 0.999,
+          "max_leading_silence_s": 0.5,
+          "min_trailing_silence_s": 0.05,
+          "max_internal_gap_s": 1.0,
+          "frame_s": 0.02,
+          "silence_below_peak_db": 40.0,
+          "patch_seconds": 0.16,
+          "cap_tolerance_s": 0.01
+        },
+        "version": "0.1.0"
+      },
+      "asr": {
+        "scored": true,
+        "sim_ref": null,
+        "wer": 0.0,
+        "cer": 0.0,
+        "transcript": "Your total comes to $42.75.",
+        "sim_model": null,
+        "asr_model": "faster-whisper-small",
+        "errors": []
+      },
+      "quality_pass": null
+    },
+    {
+      "prompt_id": "p004",
+      "seed": 42,
+      "mode": "fixed_32",
+      "audio_sha256": "90f959baba0857997b2d15914e01801b8b22e80ac0c4aae0fa45221952c884fe",
+      "validation": {
+        "ok": true,
+        "flags": [
+          "too_loud"
+        ],
+        "signal_ok": false,
+        "checks": {
+          "duration_s": 6.4,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak": 0.9851548671722412,
+          "rms": 0.14603524087568834,
+          "non_finite_samples": 0,
+          "clipped_samples": 0,
+          "leading_silence_s": 0.04,
+          "trailing_silence_s": 0.22,
+          "longest_gap_s": 0.2,
+          "num_patches": 40,
+          "max_generate_length": 100,
+          "cap_s": 16.0,
+          "at_cap": false,
+          "cap_source": "patches"
+        },
+        "thresholds": {
+          "min_seconds": 0.5,
+          "min_peak": 0.01,
+          "min_rms": 0.0001,
+          "max_peak": 0.95,
+          "clip_level": 0.999,
+          "max_leading_silence_s": 0.5,
+          "min_trailing_silence_s": 0.05,
+          "max_internal_gap_s": 1.0,
+          "frame_s": 0.02,
+          "silence_below_peak_db": 40.0,
+          "patch_seconds": 0.16,
+          "cap_tolerance_s": 0.01
+        },
+        "version": "0.1.0"
+      },
+      "asr": {
+        "scored": true,
+        "sim_ref": null,
+        "wer": 0.0,
+        "cer": 0.0,
+        "transcript": "After the meeting ended, she packed her notes into a canvas bag and caught the last bus downtown.",
+        "sim_model": null,
+        "asr_model": "faster-whisper-small",
+        "errors": []
+      },
+      "quality_pass": null
+    },
+    {
+      "prompt_id": "p004",
+      "seed": 42,
+      "mode": "adaptive",
+      "audio_sha256": "db92ad523c10a1e6280ae645880584b31468b2886a91831792a7e3765ca01aee",
+      "validation": {
+        "ok": true,
+        "flags": [],
+        "signal_ok": true,
+        "checks": {
+          "duration_s": 6.4,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak": 0.9419100284576416,
+          "rms": 0.10435561632679939,
+          "non_finite_samples": 0,
+          "clipped_samples": 0,
+          "leading_silence_s": 0.04,
+          "trailing_silence_s": 0.24,
+          "longest_gap_s": 0.36,
+          "num_patches": 40,
+          "max_generate_length": 100,
+          "cap_s": 16.0,
+          "at_cap": false,
+          "cap_source": "patches"
+        },
+        "thresholds": {
+          "min_seconds": 0.5,
+          "min_peak": 0.01,
+          "min_rms": 0.0001,
+          "max_peak": 0.95,
+          "clip_level": 0.999,
+          "max_leading_silence_s": 0.5,
+          "min_trailing_silence_s": 0.05,
+          "max_internal_gap_s": 1.0,
+          "frame_s": 0.02,
+          "silence_below_peak_db": 40.0,
+          "patch_seconds": 0.16,
+          "cap_tolerance_s": 0.01
+        },
+        "version": "0.1.0"
+      },
+      "asr": {
+        "scored": true,
+        "sim_ref": null,
+        "wer": 0.0,
+        "cer": 0.0,
+        "transcript": "After the meeting ended, she packed her notes into a canvas bag and caught the last bus downtown.",
+        "sim_model": null,
+        "asr_model": "faster-whisper-small",
+        "errors": []
+      },
+      "quality_pass": null
+    },
+    {
+      "prompt_id": "p010",
+      "seed": 42,
+      "mode": "native_default_10",
+      "audio_sha256": "cf06de152f61a171199813279194bbaef5c4d939f7fda26326a81af22bc36122",
+      "validation": {
+        "ok": true,
+        "flags": [],
+        "signal_ok": true,
+        "checks": {
+          "duration_s": 3.52,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak": 0.6939458250999451,
+          "rms": 0.11916701804672972,
+          "non_finite_samples": 0,
+          "clipped_samples": 0,
+          "leading_silence_s": 0.04,
+          "trailing_silence_s": 0.12,
+          "longest_gap_s": 0.08,
+          "num_patches": 22,
+          "max_generate_length": 100,
+          "cap_s": 16.0,
+          "at_cap": false,
+          "cap_source": "patches"
+        },
+        "thresholds": {
+          "min_seconds": 0.5,
+          "min_peak": 0.01,
+          "min_rms": 0.0001,
+          "max_peak": 0.95,
+          "clip_level": 0.999,
+          "max_leading_silence_s": 0.5,
+          "min_trailing_silence_s": 0.05,
+          "max_internal_gap_s": 1.0,
+          "frame_s": 0.02,
+          "silence_below_peak_db": 40.0,
+          "patch_seconds": 0.16,
+          "cap_tolerance_s": 0.01
+        },
+        "version": "0.1.0"
+      },
+      "asr": {
+        "scored": true,
+        "sim_ref": null,
+        "wer": 0.0,
+        "cer": 0.0,
+        "transcript": "Your total comes to $42.75.",
+        "sim_model": null,
+        "asr_model": "faster-whisper-small",
+        "errors": []
+      },
+      "quality_pass": null
+    },
+    {
+      "prompt_id": "p010",
+      "seed": 42,
+      "mode": "fixed_4",
+      "audio_sha256": "4a4314bed6f370aeeb69b9f3ff04ecfd2c120fd60604b34b066143ebacca7f81",
+      "validation": {
+        "ok": true,
+        "flags": [
+          "abrupt_end"
+        ],
+        "signal_ok": false,
+        "checks": {
+          "duration_s": 3.52,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak": 0.6091808080673218,
+          "rms": 0.09880696018151877,
+          "non_finite_samples": 0,
+          "clipped_samples": 0,
+          "leading_silence_s": 0.04,
+          "trailing_silence_s": 0.04,
+          "longest_gap_s": 0.08,
+          "num_patches": 22,
+          "max_generate_length": 100,
+          "cap_s": 16.0,
+          "at_cap": false,
+          "cap_source": "patches"
+        },
+        "thresholds": {
+          "min_seconds": 0.5,
+          "min_peak": 0.01,
+          "min_rms": 0.0001,
+          "max_peak": 0.95,
+          "clip_level": 0.999,
+          "max_leading_silence_s": 0.5,
+          "min_trailing_silence_s": 0.05,
+          "max_internal_gap_s": 1.0,
+          "frame_s": 0.02,
+          "silence_below_peak_db": 40.0,
+          "patch_seconds": 0.16,
+          "cap_tolerance_s": 0.01
+        },
+        "version": "0.1.0"
+      },
+      "asr": {
+        "scored": true,
+        "sim_ref": null,
+        "wer": 0.0,
+        "cer": 0.0,
+        "transcript": "Your total comes to $42.75.",
+        "sim_model": null,
+        "asr_model": "faster-whisper-small",
+        "errors": []
+      },
+      "quality_pass": null
+    },
+    {
+      "prompt_id": "p004",
+      "seed": 42,
+      "mode": "native_default_10",
+      "audio_sha256": "eb93c840159cd873f77d361064ff254ba0d7bf84fd9c99b5f52d5bba3c9d61e0",
+      "validation": {
+        "ok": true,
+        "flags": [],
+        "signal_ok": true,
+        "checks": {
+          "duration_s": 6.24,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak": 0.923217236995697,
+          "rms": 0.10579870973430539,
+          "non_finite_samples": 0,
+          "clipped_samples": 0,
+          "leading_silence_s": 0.04,
+          "trailing_silence_s": 0.28,
+          "longest_gap_s": 0.42,
+          "num_patches": 39,
+          "max_generate_length": 100,
+          "cap_s": 16.0,
+          "at_cap": false,
+          "cap_source": "patches"
+        },
+        "thresholds": {
+          "min_seconds": 0.5,
+          "min_peak": 0.01,
+          "min_rms": 0.0001,
+          "max_peak": 0.95,
+          "clip_level": 0.999,
+          "max_leading_silence_s": 0.5,
+          "min_trailing_silence_s": 0.05,
+          "max_internal_gap_s": 1.0,
+          "frame_s": 0.02,
+          "silence_below_peak_db": 40.0,
+          "patch_seconds": 0.16,
+          "cap_tolerance_s": 0.01
+        },
+        "version": "0.1.0"
+      },
+      "asr": {
+        "scored": true,
+        "sim_ref": null,
+        "wer": 0.0,
+        "cer": 0.0,
+        "transcript": "After the meeting ended, she packed her notes into a canvas bag and caught the last bus downtown.",
+        "sim_model": null,
+        "asr_model": "faster-whisper-small",
+        "errors": []
+      },
+      "quality_pass": null
+    },
+    {
+      "prompt_id": "p004",
+      "seed": 42,
+      "mode": "fixed_4",
+      "audio_sha256": "57b6d9cc3c6420e4a751ace5b056b2f765be421b8d33a2c128da94f745fc9540",
+      "validation": {
+        "ok": true,
+        "flags": [],
+        "signal_ok": true,
+        "checks": {
+          "duration_s": 6.08,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak": 0.7053917646408081,
+          "rms": 0.07753869541400876,
+          "non_finite_samples": 0,
+          "clipped_samples": 0,
+          "leading_silence_s": 0.04,
+          "trailing_silence_s": 0.32,
+          "longest_gap_s": 0.3,
+          "num_patches": 38,
+          "max_generate_length": 100,
+          "cap_s": 16.0,
+          "at_cap": false,
+          "cap_source": "patches"
+        },
+        "thresholds": {
+          "min_seconds": 0.5,
+          "min_peak": 0.01,
+          "min_rms": 0.0001,
+          "max_peak": 0.95,
+          "clip_level": 0.999,
+          "max_leading_silence_s": 0.5,
+          "min_trailing_silence_s": 0.05,
+          "max_internal_gap_s": 1.0,
+          "frame_s": 0.02,
+          "silence_below_peak_db": 40.0,
+          "patch_seconds": 0.16,
+          "cap_tolerance_s": 0.01
+        },
+        "version": "0.1.0"
+      },
+      "asr": {
+        "scored": true,
+        "sim_ref": null,
+        "wer": 0.0,
+        "cer": 0.0,
+        "transcript": "After the meeting ended, she packed her notes into a canvas bag and caught the last bus downtown.",
+        "sim_model": null,
+        "asr_model": "faster-whisper-small",
+        "errors": []
+      },
+      "quality_pass": null
+    }
+  ]
+}

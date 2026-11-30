@@ -26,9 +26,8 @@ reviewed contexts and five families. CSV-10 and Focused-2 protocol IDs remain
 separate. [Protocol agreement and adjudication](docs/protocol_unification_proposal.md)
 are pending; no initial research run creates team approval.
 
-Shivani's setup/data branch is **eature/nfe-predictor-training**; Rababb's
-model/experiment branch is **
-ababb/feature/nfe-predictor-training**. The
+Shivani's setup/data branch is **`feature/nfe-predictor-training`**; Rababb's
+model/experiment branch is **`rababb/feature/nfe-predictor-training`**. The
 [audio-review package](docs/listening_review_handoff.md) contains both original
 collection folders and current reviews. It is available locally to upload/share;
 it has not been sent to anyone automatically.
@@ -36,7 +35,7 @@ it has not been sent to anyone automatically.
 | Deliverable | Current artifact |
 | --- | --- |
 | Reproducible training and saved model | [Three-seed model ZIP, weights, checkpoint, normalization/PCA and exact captured inputs](model_artifacts/v3_patch_state_ensemble/README.md); 18 fresh CPU fits reproduced all weights exactly. |
-| Shared extractor and patch-level inference | eatures/, 	raining/state_dataset.py, 	raining/state_predictor.py; the explicit ten-input live adapter is 	raining/state_policy_generation.py. |
+| Shared extractor and patch-level inference | `features/`, `training/state_dataset.py`, `training/state_predictor.py`; the explicit ten-input live adapter is `training/state_policy_generation.py`. |
 | Feature/method experiments | 540 neural and 180 tree/forest fits compare text, pooled/PCA hidden and solver features. [Development results](docs/patch_state_model.md#development-results) distinguish probability quality from budget choice. |
 | Quality failures versus compute | Development cutoff .95 selects 18 Pass, 0 Fail, 1 unknown, saving 1.24% actual total NFEs in isolated interventions. This is not a new full-policy speedup or final quality validation. |
 | Failure and overhead analysis | All 18 actual failures retain human notes; waveform, pitch, spectrum, voicing and ending diagnostics do not create labels. Three-seed NumPy inference takes about .26 ms median locally, excluding GPU transfer/TTS. |

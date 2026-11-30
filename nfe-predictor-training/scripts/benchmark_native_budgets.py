@@ -117,7 +117,7 @@ def main():
         summary=[{**r,'emitted_nfe_saved_fraction':1-r['emitted_nfe']/references[r['prompt_id'],r['seed']]['emitted_nfe']} for r in trials]
         identity['status']='complete';write(a.output/'job.json',identity)
         write(a.output/'report.json',{'identity':identity,'warmups':[],'trials':trials,'summary':summary,
-            'limitations':['Two selected training-prompt cases, not population validation.','New default/fixed4 outcomes have no human listening labels.','No timing/repeatability claim.','Separate distilled four-NFE model is not tested.']})
+            'limitations':[f'{len(cases)} selected matched cases, not population validation.','New default/fixed4 outcomes have no human listening labels.','No timing/repeatability claim.','Separate distilled four-NFE model is not tested.']})
     except BaseException as exc:
         identity.update(status='failed',error=repr(exc));write(a.output/'job.json',identity);raise
     finally:

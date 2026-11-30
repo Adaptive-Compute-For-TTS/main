@@ -15,7 +15,13 @@ speaker scale 1.5**; it does not contain our learned budget chooser. The
 against32 does not prove an advantage over default10 or fixed4. Those native
 controls are being measured separately; the distinct distilled checkpoint is
 not part of this experiment. Do not describe the current result as faster than
-default dots.tts.
+default dots.tts. The completed [two-case four-way audio comparison](../model_artifacts/v3_patch_state_ensemble/WATai_Native_Default_Comparison_2026-11-30.zip)
+and [exact results](results/native_budget_comparison_2026_11_30/native_comparison.csv)
+now include native default10 and explicit fixed4. The price example costs
+408 adaptive NFEs versus 220 at default10, with automatic naturalness
+3.847 versus 4.015. The longer sentence costs 376 versus 390, with scores
+4.097 versus 3.621. All eight clips have zero ASR WER; none has a human
+full-policy verdict. These two selected cases do not establish a winner.
 
 [Download the compact live demo](../model_artifacts/v3_patch_state_ensemble/WATai_Patch_Adaptive_Live_Demo_2026-11-30.zip),
 extract it, and open `START_HERE.html`. No Python is required for playback.
