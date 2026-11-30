@@ -51,7 +51,7 @@ def seed_all(seed: int) -> None:
 
 
 def build_pilot_hooks(model: Any, reference_nfe: int, target_patch: int | None,
-                      target_nfe: int | None, *, state_observer=None):
+                      target_nfe: int | None, *, state_observer=None, solver_observer=None):
     """Return (scheduler, executor) using the installed patched dots.tts components."""
     try:
         from adaptive_nfe.scheduler import Scheduler, PatchInfo
@@ -108,7 +108,19 @@ def build_pilot_hooks(model: Any, reference_nfe: int, target_patch: int | None,
                     t, z, input_sequence=inp, cfg_sequence=cfg_inp,
                     attn_mask=mask, pos_ids=pos, g_cond=g_cond, guidance_scale=guidance)
 
-            patch = euler_integrate(velocity, noise, nfe)
+            physical=None
+            if solver_observer is None:
+                patch = euler_integrate(velocity, noise, nfe)
+            else:
+                from training.solver_probe import probe_and_integrate
+                from types import SimpleNamespace
+                def observe(initial_noise,initial_velocity):
+                    return solver_observer(SimpleNamespace(patch_index=patch_index,noise=initial_noise,
+                        initial_velocity=initial_velocity,anchor_state_hash=anchor_hash,
+                        noise_hash=tensor_sha256(initial_noise),
+                        llm_hidden_hash=scheduler.llm_hidden_by_patch.get(patch_index)))
+                patch,nfe,physical=probe_and_integrate(velocity,noise,nfe,euler_integrate,observe)
+                scheduler.history[-1]['nfe']=nfe
             self.patches.append({
                 'patch_index': patch_index,
                 'nfe': nfe,
@@ -117,6 +129,8 @@ def build_pilot_hooks(model: Any, reference_nfe: int, target_patch: int | None,
                 'patch_output_hash': tensor_sha256(patch),
                 'llm_hidden_hash': scheduler.llm_hidden_by_patch.get(patch_index),
             })
+            if physical is not None:
+                self.patches[-1].update(physical_function_evaluations=physical,initial_velocity_reused=True)
             return patch
 
     return scheduler, RecordingExecutor(model)
@@ -125,7 +139,7 @@ def build_pilot_hooks(model: Any, reference_nfe: int, target_patch: int | None,
 def generate_with_hooks(runtime: Any, *, text: str, seed: int, reference_nfe: int,
                         target_patch: int | None, target_nfe: int | None,
                         prompt_audio_path: str | None, speaker_scale: float,
-                        guidance_scale: float, state_observer=None) -> dict[str, Any]:
+                        guidance_scale: float, state_observer=None, solver_observer=None) -> dict[str, Any]:
     """Return waveform and per-patch hashes; always restore installed hooks."""
     if getattr(runtime.model, '_optimize_enabled', False):
         raise ValueError('Pilot requires optimize=False; optimized path has variable-NFE cache overhead')
@@ -139,7 +153,7 @@ def generate_with_hooks(runtime: Any, *, text: str, seed: int, reference_nfe: in
     if prepare_encoder is not None:
         prepare_encoder()
     scheduler, executor = build_pilot_hooks(runtime.model, reference_nfe, target_patch, target_nfe,
-                                           state_observer=state_observer)
+                                           state_observer=state_observer,solver_observer=solver_observer)
     ode, steps, cfg = runtime.resolve_sampling_options(
         ode_method='euler', num_steps=reference_nfe, guidance_scale=guidance_scale)
     if ode != 'euler' or int(steps) != reference_nfe:
