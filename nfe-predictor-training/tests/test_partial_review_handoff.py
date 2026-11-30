@@ -62,10 +62,11 @@ def test_partial_labels_match_actual_reviews_and_keep_unknown_masks():
                 row['candidate_quality'], row['reference_quality'], policy,
                 listening_pass=manual['listening_pass'])
             assert row['quality_pass'] is outcome
-    assert sum(r['quality_pass'] is True for r in rows) == 16
+    coverage = json.loads((HANDOFF / 'handoff_manifest.json').read_text())['coverage']
+    assert sum(r['quality_pass'] is True for r in rows) == coverage['pass']
     assert sum(r['quality_pass'] is False for r in rows) == 2
     examples = build_targets(rows)
-    assert sum(sum(e.mask) for e in examples) == 18
+    assert sum(sum(e.mask) for e in examples) == coverage['pass'] + coverage['fail']
     for example in examples:
         for row in example.observations:
             i = CANDIDATE_NFES.index(row['nfe'])
@@ -88,7 +89,8 @@ def test_cpu_smoke_reproduces_weights_without_claiming_validation(tmp_path):
             cwd=tmp_path, capture_output=True, text=True, timeout=120)
         assert completed.returncode == 0, completed.stderr
         report = json.loads((output / 'report.json').read_text())
-        assert report['observed_labels'] == 18
+        coverage = json.loads((HANDOFF / 'handoff_manifest.json').read_text())['coverage']
+        assert report['observed_labels'] == coverage['pass'] + coverage['fail']
         assert report['unknown_logits_have_zero_loss_gradient']
         assert report['checkpoint_roundtrip_exact']
         assert not report['validation_evaluated'] and not report['test_evaluated']

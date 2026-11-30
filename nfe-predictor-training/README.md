@@ -5,7 +5,7 @@ Training, evaluation, and experimentation code for the adaptive NFE predictor.
 The current baseline predicts NFE pass probabilities per audio patch. The
 [initial handoff for Shivani](datasets/patch_pilot_v1/initial_handoff/README.md)
 includes actual partial listening reviews and a reproducible CPU training smoke
-command. It has 16 passes, two failures and 270 unknown outcomes; final protocol
+command. It has 27 passes, two failures and 259 unknown outcomes; final protocol
 approval and broader reviewed coverage remain necessary for quality validation.
 The 54-prompt full-utterance sweep is a legacy reference.
 
@@ -89,6 +89,12 @@ The optional `context` argument is reserved for future speaker metadata or
 embedding features. Basic extraction does not currently use it.
 
 ## Feature ablation
+
+The [initial human-review experiment report](docs/partial_review_experiments.md)
+records the actual partial-label fits, feature comparisons, failure analysis,
+measured CPU overhead and emitted-NFE counts. Its two-family holdouts are
+exploratory; they do not select a final quality model. The report includes the
+CPU commands for repeating these initial experiments without GPU dependencies.
 
 For a repeatable CPU run that also saves models, frozen features, validation/test
 predictions, failure audits, and prediction timings, follow

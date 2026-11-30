@@ -13,12 +13,12 @@ recorded in [quality_protocol.initial_testing.json](quality_protocol.initial_tes
 | Canonical reference equivalence | Exact reference audio hash and schedule match; see [executor_equivalence.json](executor_equivalence.json). |
 | Matching state/noise and audio integrity | All 288 observations checked against their original traces and 240 unique WAVs. Per-row hashes are retained in the dataset. |
 | Larger pilot | 12 prompts, two seeds, three target positions, NFE 4/8/16/32: 288 observations. |
-| Paired listening | Rababb reviewed 19 rows: **16 Pass, 2 Fail, 1 Unknown**, from two prompt families. Another 269 rows remain unreviewed. |
-| Partial export | [observations.training_v2.jsonl](observations.training_v2.jsonl): 16 true, 2 false, **270 null** outcomes. |
+| Paired listening | Rababb reviewed 30 rows: **27 Pass, 2 Fail, 1 Unknown**, from two prompt families. Another 258 rows remain unreviewed. |
+| Partial export | [observations.training_v2.jsonl](observations.training_v2.jsonl): 27 true, 2 false, **259 null** outcomes. |
 | Protocol approval | User authorized small initial testing. Final quality-team approval has **not** been recorded. |
 
 [human_review_evidence.csv](human_review_evidence.csv) preserves the latest
-`listening_reviews (3).csv` exactly, including the failure notes. The explicit
+`listening_reviews (5).csv` exactly, including the failure notes. The explicit
 Unknown and every unreviewed outcome remain null. Automatic ASR checks do not
 replace listening: both human failures remain failures even though automatic
 intelligibility screening passed. No outcomes are inferred at untested budgets.
@@ -53,7 +53,7 @@ six-input/nine-output MLP, feature extractor, normalizer, seeded loader, masked
 BCE and Adam. It trains for 20 epochs with seed 42 and saves `checkpoint.pt`,
 `model.npz`, `metadata.json`, `preprocessing.json` and `report.json` locally.
 Unknown labels contribute zero loss gradient. Windows training loss decreased
-from 0.693033 to 0.563576; same-machine repeated training produced identical
+from 0.697439 to 0.539242; same-machine repeated training produced identical
 weights. Training loss is not a held-out quality result. macOS compatibility was
 reviewed; this run was **not executed on a Mac**, and cross-platform results may
 not be bit-for-bit identical.
@@ -79,3 +79,7 @@ do not rewrite it because the experiment identity binds that configuration.
 The manifest hashes preserve exact source bytes on Windows and macOS through
 the included `.gitattributes`. The protocol remains explicitly initial-testing
 only until the quality team records actual approval.
+
+The [initial model and feature experiment report](../../../docs/partial_review_experiments.md)
+contains the follow-on CPU fits, failure/compute analysis and Tony numerical
+integration checks. It preserves this dataset's partial-review scope.

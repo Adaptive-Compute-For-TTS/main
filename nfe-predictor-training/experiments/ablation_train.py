@@ -39,7 +39,11 @@ def fit_standardizer(x_train: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
     """Population mean/std on training rows; constant columns get scale 1."""
     mean = x_train.mean(axis=0)
     std = x_train.std(axis=0)
-    return mean, np.where(std == 0, 1.0, std)
+    # Repeated noninteger values can acquire a tiny nonzero std from mean
+    # rounding. Dividing a new prompt by that scale causes huge extrapolation.
+    # Check exact column constancy in the original training rows as well.
+    constant = np.all(x_train == x_train[0], axis=0)
+    return mean, np.where(constant | (std == 0), 1.0, std)
 
 
 def _mean_loss(model, arrays: SplitArrays) -> float:

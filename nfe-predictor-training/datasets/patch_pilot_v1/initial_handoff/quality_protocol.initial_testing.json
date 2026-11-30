@@ -1,10 +1,10 @@
 {
   "authorization": "User requested using the latest CSV for small initial testing and automated checks for the remainder",
   "final_perceptual_quality_protocol_approved": false,
-  "human_judgments_source": "listening_reviews (3).csv",
+  "human_judgments_source": "listening_reviews (5).csv",
   "protocol_version": "rababb-human-listening-initial-test-v1",
   "quality_team_approved": false,
-  "review_csv_sha256": "f6429f982c4ae2e411c72f7746ee2c2cfe40fe1b4f7fbe0d4595d55e9fc0c42b",
+  "review_csv_sha256": "552f4ea605cea9a87bc3a56894bfec54fc9ef95c368993e2dc3dc97a0c7be20a",
   "scoring_policy": {
     "max_absolute_cer": 0.1,
     "max_absolute_wer": 0.1,

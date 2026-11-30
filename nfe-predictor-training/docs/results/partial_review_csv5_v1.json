@@ -1,0 +1,623 @@
+{
+  "code_sha256": {
+    "experiments/ablation_train.py": "af5f954d218e57d24e675876e358f8aaef58e7459b9b009b937f5cb4a7886cff",
+    "experiments/feature_bundle.py": "426218a02c00d8da48db6e801ddf2fcf8ab64d431ac2c04debb7e21b032f486d",
+    "experiments/feature_sets.py": "062cb666784b96068e4f20b6c9c15788a146baaf945c2e68d203334d1984f808",
+    "experiments/partial_review.py": "c256276ddad76202b5e4787ad8b5bd0ee20308b5d5c14cbec4789b2dfd433e8b",
+    "experiments/train_predictor.py": "5e8cf94bb1ba150280d37ca2044c5c9130d06924538839ab9152b1bd196f03a1",
+    "features/embeddings.py": "edecfc114b42c5b93956fd1eb1bb66b3b81b6f2afd90ac436028c0965f267bf9",
+    "models/mlp.py": "7fcd67304e90dbfcdfe86cd456916742993beb5f9deeefeb11f6a5bf8e44af7c",
+    "training/contracts.py": "3bee8bdb9999fb8432d0ce919e3e702a4e6d6870b202b78c244710375943f7c7",
+    "training/targets.py": "c19bfdd9dc4b07975b2399749f870031700bbcff52b71a6a8e974ea79f873b13",
+    "training/train.py": "c085090e19a5346dc315af8c8981e161624e81bab30bc953cd054a741a7677cd"
+  },
+  "collection_audit": {
+    "actual_human_failures": [
+      {
+        "automatic_screen_outcome": true,
+        "automatic_screen_reason": "provisional_pass",
+        "candidate_collection_time_s": 25.250800848007202,
+        "candidate_emitted_nfe": 424,
+        "candidate_patches": 14,
+        "candidate_signal": {
+          "clipped_fraction": 0.0,
+          "duration_s": 2.24,
+          "max_adjacent_20ms_rms_change": 0.14904886363843492,
+          "peak_absolute": 0.7317522764205933,
+          "rms": 0.11137332814399868,
+          "scope": "Signal measurements only, not pronunciation/intonation/naturalness judgments",
+          "tail_160ms_rms": 7.19253053644437e-05,
+          "zero_fraction": 0.0
+        },
+        "comparison_id": "patch-cf65abef0588e3337355",
+        "human_notes": "Weird sound",
+        "human_review_status": "fail",
+        "nfe": 8,
+        "patch_index": 0,
+        "prompt_id": "p001",
+        "quality_pass": false,
+        "reference_collection_time_s": 17.04455018043518,
+        "reference_emitted_nfe": 480,
+        "reference_patches": 15,
+        "reference_signal": {
+          "clipped_fraction": 0.0,
+          "duration_s": 2.4,
+          "max_adjacent_20ms_rms_change": 0.201831311674723,
+          "peak_absolute": 0.6962650418281555,
+          "rms": 0.14805595682358055,
+          "scope": "Signal measurements only, not pronunciation/intonation/naturalness judgments",
+          "tail_160ms_rms": 0.004971696436903411,
+          "zero_fraction": 0.0
+        },
+        "seed": 43,
+        "used_to_fill_human_label": false
+      },
+      {
+        "automatic_screen_outcome": true,
+        "automatic_screen_reason": "provisional_pass",
+        "candidate_collection_time_s": 15.986836433410645,
+        "candidate_emitted_nfe": 464,
+        "candidate_patches": 15,
+        "candidate_signal": {
+          "clipped_fraction": 0.0,
+          "duration_s": 2.4,
+          "max_adjacent_20ms_rms_change": 0.20784764632735736,
+          "peak_absolute": 0.8701717853546143,
+          "rms": 0.15952817767841526,
+          "scope": "Signal measurements only, not pronunciation/intonation/naturalness judgments",
+          "tail_160ms_rms": 0.005184495181733968,
+          "zero_fraction": 0.0
+        },
+        "comparison_id": "patch-cf65abef0588e3337355",
+        "human_notes": "Bad ending",
+        "human_review_status": "fail",
+        "nfe": 16,
+        "patch_index": 0,
+        "prompt_id": "p001",
+        "quality_pass": false,
+        "reference_collection_time_s": 17.04455018043518,
+        "reference_emitted_nfe": 480,
+        "reference_patches": 15,
+        "reference_signal": {
+          "clipped_fraction": 0.0,
+          "duration_s": 2.4,
+          "max_adjacent_20ms_rms_change": 0.201831311674723,
+          "peak_absolute": 0.6962650418281555,
+          "rms": 0.14805595682358055,
+          "scope": "Signal measurements only, not pronunciation/intonation/naturalness judgments",
+          "tail_160ms_rms": 0.004971696436903411,
+          "zero_fraction": 0.0
+        },
+        "seed": 43,
+        "used_to_fill_human_label": false
+      }
+    ],
+    "audio_sample_hashes_verified": true,
+    "automatic_misses_of_known_human_failures": 2,
+    "automatic_screen": {
+      "fail": 0,
+      "pass": 264,
+      "unknown": 24
+    },
+    "cost_by_budget": {
+      "16": {
+        "aggregate_emitted_nfe_saved_fraction": 0.02590420332355814,
+        "human_fail": 1,
+        "human_pass": 5,
+        "human_unknown": 66,
+        "observations": 72,
+        "scope": "Actual emitted NFE counts for isolated interventions, not full adaptive-policy speedup",
+        "summed_candidate_emitted_nfe": 63776,
+        "summed_reference_emitted_nfe": 65472,
+        "target_patch_budget_saved_fraction": 0.5
+      },
+      "32": {
+        "aggregate_emitted_nfe_saved_fraction": 0.0,
+        "human_fail": 0,
+        "human_pass": 7,
+        "human_unknown": 65,
+        "observations": 72,
+        "scope": "Actual emitted NFE counts for isolated interventions, not full adaptive-policy speedup",
+        "summed_candidate_emitted_nfe": 65472,
+        "summed_reference_emitted_nfe": 65472,
+        "target_patch_budget_saved_fraction": 0.0
+      },
+      "4": {
+        "aggregate_emitted_nfe_saved_fraction": 0.03421309872922773,
+        "human_fail": 0,
+        "human_pass": 9,
+        "human_unknown": 63,
+        "observations": 72,
+        "scope": "Actual emitted NFE counts for isolated interventions, not full adaptive-policy speedup",
+        "summed_candidate_emitted_nfe": 63232,
+        "summed_reference_emitted_nfe": 65472,
+        "target_patch_budget_saved_fraction": 0.875
+      },
+      "8": {
+        "aggregate_emitted_nfe_saved_fraction": 0.03567937438905178,
+        "human_fail": 1,
+        "human_pass": 6,
+        "human_unknown": 65,
+        "observations": 72,
+        "scope": "Actual emitted NFE counts for isolated interventions, not full adaptive-policy speedup",
+        "summed_candidate_emitted_nfe": 63136,
+        "summed_reference_emitted_nfe": 65472,
+        "target_patch_budget_saved_fraction": 0.75
+      }
+    },
+    "human_listening_performed_by_automation": false,
+    "limitations": [
+      "Automatic ASR and signal validity do not establish perceptual quality.",
+      "Collection wall times include compilation/caching and are not controlled speed benchmarks.",
+      "The measured interventions do not validate chaining adaptive choices across patches."
+    ],
+    "matched_state_noise_and_prefix_verified": true,
+    "observations": 288,
+    "quality_pass_labels_changed": 0,
+    "source_sha256": "1e830f2283088687ebc9f1691463ab8396cd42b7eb372484932966c1ed9f541f",
+    "unique_audio_files_verified": 240
+  },
+  "constant_always_pass_brier_on_reviewed_labels": 0.06896551724137931,
+  "cpu": {
+    "machine": "AMD64",
+    "system": "Windows",
+    "torch_threads": 1
+  },
+  "deployment_ready": false,
+  "embedding_sources": {
+    "potion8m": {
+      "files": {
+        "config.json": "2a6ac0e9aaa356a68a5688070db78fc3a464fefe85d2f06a1905ce3718687553",
+        "model.safetensors": "f65d0f325faadc1e121c319e2faa41170d3fa07d8c89abd48ca5358d9a223de2",
+        "tokenizer.json": "e67e803f624fb4d67dea1c730d06e1067e1b14d830e2c2202569e3ef0f70bb50"
+      },
+      "license": "mit",
+      "model": "minishlab/potion-base-8M",
+      "revision": "bf8b056651a2c21b8d2565580b8569da283cab23"
+    }
+  },
+  "epoch_selection": "lowest_training_loss_only",
+  "feature_collision_audit": {
+    "conflicts": [
+      {
+        "comparison_ids": [
+          "patch-71b57205253780135d31",
+          "patch-cf65abef0588e3337355"
+        ],
+        "nfe": 16,
+        "outcomes": [
+          1,
+          0
+        ],
+        "patch_index": 0,
+        "text": "The kettle is already on the stove."
+      }
+    ],
+    "observed_label_brier_lower_bound": 0.017241379310344827,
+    "observed_label_classification_accuracy_upper_bound": 0.9655172413793104,
+    "scope": "Empirical limits on this reviewed sample for deterministic text/patch inputs; not population bounds"
+  },
+  "feature_comparison": [
+    {
+      "exploratory_family_holdout_per_seed": [
+        {
+          "baseline_brier": 0.1005328798185941,
+          "brier": 0.06937287436195305,
+          "failures_predicted_pass_at_0_5": 2,
+          "observed_labels": 29,
+          "seed": 42
+        },
+        {
+          "baseline_brier": 0.1005328798185941,
+          "brier": 0.06398205751878953,
+          "failures_predicted_pass_at_0_5": 2,
+          "observed_labels": 29,
+          "seed": 43
+        },
+        {
+          "baseline_brier": 0.1005328798185941,
+          "brier": 0.07836671355409014,
+          "failures_predicted_pass_at_0_5": 2,
+          "observed_labels": 29,
+          "seed": 44
+        }
+      ],
+      "mean_brier": 0.07057388181161091,
+      "seed_std_brier": 0.005933599047462834,
+      "spec": "text5"
+    },
+    {
+      "exploratory_family_holdout_per_seed": [
+        {
+          "baseline_brier": 0.1005328798185941,
+          "brier": 0.20689660001274063,
+          "failures_predicted_pass_at_0_5": 2,
+          "observed_labels": 29,
+          "seed": 42
+        },
+        {
+          "baseline_brier": 0.1005328798185941,
+          "brier": 0.22583303829776386,
+          "failures_predicted_pass_at_0_5": 1,
+          "observed_labels": 29,
+          "seed": 43
+        },
+        {
+          "baseline_brier": 0.1005328798185941,
+          "brier": 0.23725488857459345,
+          "failures_predicted_pass_at_0_5": 1,
+          "observed_labels": 29,
+          "seed": 44
+        }
+      ],
+      "mean_brier": 0.22332817562836596,
+      "seed_std_brier": 0.012519642536046795,
+      "spec": "rich"
+    },
+    {
+      "exploratory_family_holdout_per_seed": [
+        {
+          "baseline_brier": 0.1005328798185941,
+          "brier": 0.08897579376345632,
+          "failures_predicted_pass_at_0_5": 2,
+          "observed_labels": 29,
+          "seed": 42
+        },
+        {
+          "baseline_brier": 0.1005328798185941,
+          "brier": 0.1351058424528226,
+          "failures_predicted_pass_at_0_5": 1,
+          "observed_labels": 29,
+          "seed": 43
+        },
+        {
+          "baseline_brier": 0.1005328798185941,
+          "brier": 0.07353761950613592,
+          "failures_predicted_pass_at_0_5": 2,
+          "observed_labels": 29,
+          "seed": 44
+        }
+      ],
+      "mean_brier": 0.09920641857413827,
+      "seed_std_brier": 0.02615544280152711,
+      "spec": "text5+rich"
+    },
+    {
+      "exploratory_family_holdout_per_seed": [],
+      "mean_brier": null,
+      "seed_std_brier": null,
+      "spec": "pca1(text5+rich)"
+    },
+    {
+      "exploratory_family_holdout_per_seed": [
+        {
+          "baseline_brier": 0.1005328798185941,
+          "brier": 0.20734853324108837,
+          "failures_predicted_pass_at_0_5": 2,
+          "observed_labels": 29,
+          "seed": 42
+        },
+        {
+          "baseline_brier": 0.1005328798185941,
+          "brier": 0.2451097253626167,
+          "failures_predicted_pass_at_0_5": 1,
+          "observed_labels": 29,
+          "seed": 43
+        },
+        {
+          "baseline_brier": 0.1005328798185941,
+          "brier": 0.23842575899898877,
+          "failures_predicted_pass_at_0_5": 2,
+          "observed_labels": 29,
+          "seed": 44
+        }
+      ],
+      "mean_brier": 0.23029467253423128,
+      "seed_std_brier": 0.016453223249215027,
+      "spec": "potion8m"
+    },
+    {
+      "exploratory_family_holdout_per_seed": [],
+      "mean_brier": null,
+      "seed_std_brier": null,
+      "spec": "pca1(potion8m.raw)"
+    }
+  ],
+  "final_model_selected": false,
+  "final_validation_test_complete": false,
+  "known_comparisons": 9,
+  "known_fail": 2,
+  "known_pass": 27,
+  "label_protocol": "rababb-human-listening-initial-test-v1",
+  "limitations": [
+    "User-authorized initial testing, not final quality-team protocol approval.",
+    "This exploratory run does not create independent train/validation/test partitions.",
+    "Exploratory leave-one-family-out results are not an untouched final benchmark.",
+    "Preset threshold diagnostics do not calibrate a deployable selection policy.",
+    "NFE proxy reductions are not measured end-to-end adaptive speech speedups.",
+    "Text-only features cannot distinguish identical text/patch inputs with different random outcomes.",
+    "Only Windows CPU execution is tested; no Mac execution is claimed."
+  ],
+  "observations": 288,
+  "overhead": [
+    {
+      "frozen_feature_bytes": 272,
+      "input_dimensions": 6,
+      "model_parameter_count": 2825,
+      "spec": "text5",
+      "timings": {
+        "feature_extraction": {
+          "median_ms": 0.0138,
+          "p95_ms": 0.0164,
+          "repeats": 1000
+        },
+        "numpy_cached_text_plus_normalization": {
+          "median_ms": 0.0158,
+          "p95_ms": 0.017904999999999994,
+          "repeats": 1000
+        },
+        "numpy_features_normalization_forward": {
+          "median_ms": 0.041749999999999995,
+          "p95_ms": 0.049905,
+          "repeats": 1000
+        },
+        "numpy_forward": {
+          "median_ms": 0.0182,
+          "p95_ms": 0.0214,
+          "repeats": 1000
+        },
+        "torch_forward": {
+          "median_ms": 0.0412,
+          "p95_ms": 0.051605,
+          "repeats": 1000
+        }
+      },
+      "weights_npz_bytes": 12738
+    },
+    {
+      "frozen_feature_bytes": 417,
+      "input_dimensions": 11,
+      "model_parameter_count": 3145,
+      "spec": "rich",
+      "timings": {
+        "feature_extraction": {
+          "median_ms": 0.035449999999999995,
+          "p95_ms": 0.044,
+          "repeats": 1000
+        },
+        "numpy_cached_text_plus_normalization": {
+          "median_ms": 0.0166,
+          "p95_ms": 0.0179,
+          "repeats": 1000
+        },
+        "numpy_features_normalization_forward": {
+          "median_ms": 0.0644,
+          "p95_ms": 0.0748,
+          "repeats": 1000
+        },
+        "numpy_forward": {
+          "median_ms": 0.0188,
+          "p95_ms": 0.0203,
+          "repeats": 1000
+        },
+        "torch_forward": {
+          "median_ms": 0.0413,
+          "p95_ms": 0.050405,
+          "repeats": 1000
+        }
+      },
+      "weights_npz_bytes": 14018
+    },
+    {
+      "frozen_feature_bytes": 652,
+      "input_dimensions": 16,
+      "model_parameter_count": 3465,
+      "spec": "text5+rich",
+      "timings": {
+        "feature_extraction": {
+          "median_ms": 0.0481,
+          "p95_ms": 0.0599,
+          "repeats": 1000
+        },
+        "numpy_cached_text_plus_normalization": {
+          "median_ms": 0.0162,
+          "p95_ms": 0.017204999999999995,
+          "repeats": 1000
+        },
+        "numpy_features_normalization_forward": {
+          "median_ms": 0.08215,
+          "p95_ms": 0.099505,
+          "repeats": 1000
+        },
+        "numpy_forward": {
+          "median_ms": 0.0185,
+          "p95_ms": 0.021604999999999996,
+          "repeats": 1000
+        },
+        "torch_forward": {
+          "median_ms": 0.0408,
+          "p95_ms": 0.052774999999999926,
+          "repeats": 1000
+        }
+      },
+      "weights_npz_bytes": 15298
+    },
+    {
+      "frozen_feature_bytes": 1617,
+      "input_dimensions": 2,
+      "model_parameter_count": 2569,
+      "spec": "pca1(text5+rich)",
+      "timings": {
+        "feature_extraction": {
+          "median_ms": 0.0528,
+          "p95_ms": 0.10143999999999996,
+          "repeats": 1000
+        },
+        "numpy_cached_text_plus_normalization": {
+          "median_ms": 0.016,
+          "p95_ms": 0.0162,
+          "repeats": 1000
+        },
+        "numpy_features_normalization_forward": {
+          "median_ms": 0.0825,
+          "p95_ms": 0.09620499999999998,
+          "repeats": 1000
+        },
+        "numpy_forward": {
+          "median_ms": 0.0177,
+          "p95_ms": 0.0185,
+          "repeats": 1000
+        },
+        "torch_forward": {
+          "median_ms": 0.041,
+          "p95_ms": 0.0963,
+          "repeats": 1000
+        }
+      },
+      "weights_npz_bytes": 11714
+    },
+    {
+      "frozen_feature_bytes": 61257557,
+      "input_dimensions": 257,
+      "model_parameter_count": 18889,
+      "spec": "potion8m",
+      "timings": {
+        "feature_extraction": {
+          "median_ms": 0.10625000000000001,
+          "p95_ms": 0.1572,
+          "repeats": 1000
+        },
+        "numpy_cached_text_plus_normalization": {
+          "median_ms": 0.0258,
+          "p95_ms": 0.0266,
+          "repeats": 1000
+        },
+        "numpy_features_normalization_forward": {
+          "median_ms": 0.152,
+          "p95_ms": 0.204605,
+          "repeats": 1000
+        },
+        "numpy_forward": {
+          "median_ms": 0.02835,
+          "p95_ms": 0.0291,
+          "repeats": 1000
+        },
+        "torch_forward": {
+          "median_ms": 0.0423,
+          "p95_ms": 0.0439,
+          "repeats": 1000
+        }
+      },
+      "weights_npz_bytes": 76994
+    },
+    {
+      "frozen_feature_bytes": 1013171,
+      "input_dimensions": 2,
+      "model_parameter_count": 2569,
+      "spec": "pca1(potion8m.raw)",
+      "timings": {
+        "feature_extraction": {
+          "median_ms": 0.1014,
+          "p95_ms": 0.1526,
+          "repeats": 1000
+        },
+        "numpy_cached_text_plus_normalization": {
+          "median_ms": 0.0159,
+          "p95_ms": 0.018704999999999996,
+          "repeats": 1000
+        },
+        "numpy_features_normalization_forward": {
+          "median_ms": 0.1359,
+          "p95_ms": 0.188805,
+          "repeats": 1000
+        },
+        "numpy_forward": {
+          "median_ms": 0.0178,
+          "p95_ms": 0.018904999999999995,
+          "repeats": 1000
+        },
+        "torch_forward": {
+          "median_ms": 0.0409,
+          "p95_ms": 0.05190999999999999,
+          "repeats": 1000
+        }
+      },
+      "weights_npz_bytes": 11714
+    }
+  ],
+  "quality_team_protocol_approved": false,
+  "repository_base_commit": "542e9ed1192d7c5ed9b5a6b7d6cc011b9d3b933a",
+  "review_csv_sha256": "552f4ea605cea9a87bc3a56894bfec54fc9ef95c368993e2dc3dc97a0c7be20a",
+  "reviewed_prompt_families": [
+    "p001",
+    "p004"
+  ],
+  "saved_models": 42,
+  "schema_version": 1,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "skipped": [
+    {
+      "fold": "heldout-0",
+      "reason": "One distinct training text has no centered text variance",
+      "spec": "pca1(text5+rich)"
+    },
+    {
+      "fold": "heldout-0",
+      "reason": "One distinct training text has no centered text variance",
+      "spec": "pca1(potion8m.raw)"
+    },
+    {
+      "fold": "heldout-1",
+      "reason": "One distinct training text has no centered text variance",
+      "spec": "pca1(text5+rich)"
+    },
+    {
+      "fold": "heldout-1",
+      "reason": "One distinct training text has no centered text variance",
+      "spec": "pca1(potion8m.raw)"
+    }
+  ],
+  "source_sha256": "1e830f2283088687ebc9f1691463ab8396cd42b7eb372484932966c1ed9f541f",
+  "test_status": {
+    "failed": 0,
+    "passed": 194,
+    "scope": "Windows pinned CPU training environment; optional external integrations skipped",
+    "skipped": 3
+  },
+  "threshold_selection": "none_presets_only",
+  "tony_numerical_parity": {
+    "cases": 288,
+    "deployment_ready": false,
+    "feature_parity_exact": true,
+    "final_model_selected": false,
+    "inference_revision": "876d3d66eb47570f996d36d54e7d121973d39dc6",
+    "live_worker_integrated": false,
+    "max_probability_difference": 1.918839662717886e-07,
+    "same_machine_baseline_repeat_bitwise_equal": true,
+    "scope": "Numerical integration candidate only; initial human labels, not approved final model selection.",
+    "source_sha256": {
+      "features.py": "fe39bc13ece12625760c109a42bcbb96c8a7b6d37bf62bbe7cb2ea65a764af26",
+      "models.py": "4d3abfd700ef4e6cee9d2899ae28101980f7201772972f89382888d873bfd076"
+    }
+  },
+  "training_config": {
+    "batch_size": 32,
+    "epochs": 20,
+    "learning_rate": 0.001,
+    "num_workers": 0,
+    "seed": 42,
+    "weight_decay": 0.0
+  },
+  "unknown": 259,
+  "versions": {
+    "numpy": "2.2.6",
+    "pytest": "8.4.2",
+    "python": "3.11.0",
+    "soundfile": "0.13.1",
+    "torch": "2.8.0+cpu"
+  }
+}

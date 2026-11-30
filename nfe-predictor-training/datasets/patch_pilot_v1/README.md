@@ -2,7 +2,7 @@
 
 This directory contains the original collection plan, the proposed protocol,
 and a [partial human-reviewed initial handoff](initial_handoff/README.md).
-The handoff contains 16 reviewed passes, two failures and 270 unknown outcomes;
+The handoff contains 27 reviewed passes, two failures and 259 unknown outcomes;
 it is authorized for initial testing, not a final team-approved quality dataset.
 
 The original planning files contain zero measured training labels. Every outcome in

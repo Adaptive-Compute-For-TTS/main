@@ -7,29 +7,29 @@
   },
   "coverage": {
     "fail": 2,
-    "human_reviewed": 19,
+    "human_reviewed": 30,
     "observations": 288,
-    "pass": 16,
+    "pass": 27,
     "reviewed_prompt_families": [
       "p001",
       "p004"
     ],
-    "unknown": 270,
-    "unreviewed": 269
+    "unknown": 259,
+    "unreviewed": 258
   },
   "deployment_ready": false,
   "files": {
     "collection_identity.json": "a299e6727c720c38a6d82bbbf81f136a464672325ad25b01429e40f452051a23",
     "executor_equivalence.json": "ec67e426a6337e3e26f53a9ebb9ea6bf75edaf9495c28252c41b8fd05e43b343",
-    "human_review_evidence.csv": "f6429f982c4ae2e411c72f7746ee2c2cfe40fe1b4f7fbe0d4595d55e9fc0c42b",
-    "observations.training_v2.jsonl": "93b3e7bb58f70cc45f986e57d37f603f9971ad60e8f7fe04b1d6f1f34b78a060",
-    "quality_protocol.initial_testing.json": "de035ee2be8e83177ad7c80f0314a78284d71a05de7a0705bdf7bab411bbcf71",
+    "human_review_evidence.csv": "552f4ea605cea9a87bc3a56894bfec54fc9ef95c368993e2dc3dc97a0c7be20a",
+    "observations.training_v2.jsonl": "1e830f2283088687ebc9f1691463ab8396cd42b7eb372484932966c1ed9f541f",
+    "quality_protocol.initial_testing.json": "dd29fbd37da6ae5925fb56af0f6d567991bb6b404c96bd76250b53b73b413a0d",
     "rocm_runtime.json": "3c799f93b667c0199c0c731cdcb652e33f6eb022f56949eeacc390aa0f814b06"
   },
   "independent_train_validation_test_ready": false,
   "protocol_version": "rababb-human-listening-initial-test-v1",
   "quality_team_protocol_approved": false,
   "schema_version": 1,
-  "source_review_filename": "listening_reviews (3).csv",
+  "source_review_filename": "listening_reviews (5).csv",
   "status": "partial_user_authorized_initial_testing"
 }
