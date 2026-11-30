@@ -3,7 +3,8 @@
 On dots.tts's optimized path the DiT KV cache holds one K/V copy per ODE step for one NFE, so
 changing NFE between patches rebuilds it (about 8x a normal patch; see
 gpu-executor/docs/design/mixed-nfe-kv-cache.md on nfe-predictor-inference). A predictor that saves
-NFE but switches often can be slower than fixed NFE 32. Here each request's patches are chosen in
+NFE but switches often can be slower than fixed NFE 32. The opt-in slot cache (PR #22) makes going
+down free and going up cost only a catch-up of the skipped slots, but runs only NFEs dividing 32. Here each request's patches are chosen in
 order by a policy, and the request is priced with a cost model.
 
 Caveat: reviewed patch labels come from one fixed anchor state per patch, not from the trajectory an
@@ -26,14 +27,22 @@ from models.mlp import choose_budget
 @dataclass(frozen=True)
 class CostModel:
     name: str
-    patch_ms: Callable[[int], float]   # a patch at this NFE when the previous patch used the same NFE
-    switch_ms: Callable[[int], float]  # a patch at this NFE right after a change of NFE
+    patch_ms: Callable[[int], float]        # a patch at this NFE when the previous patch used the same NFE
+    switch_ms: Callable[[int, int], float]  # (previous NFE, this NFE): a patch right after a change of NFE
     source: str
     measured_nfes: tuple[int, ...] | None = None  # None: exact for every NFE; else others are estimated
+    supported_nfes: tuple[int, ...] | None = None  # None: any NFE runs; else others run at the next one up
 
     def request_ms(self, nfes: Sequence[int]) -> float:
-        return sum(self.patch_ms(n) if i == 0 or n == nfes[i - 1] else self.switch_ms(n)
+        return sum(self.patch_ms(n) if i == 0 or n == nfes[i - 1] else self.switch_ms(nfes[i - 1], n)
                    for i, n in enumerate(nfes))
+
+    def runnable(self, nfe: int) -> int:
+        """The NFE that actually runs: the smallest supported one at or above `nfe` (quality first)."""
+        if self.supported_nfes is None or nfe in self.supported_nfes:
+            return nfe
+        above = [n for n in self.supported_nfes if n >= nfe]
+        return min(above) if above else max(self.supported_nfes)
 
 
 def _measured(points: dict[int, float]) -> Callable[[int], float]:
@@ -48,18 +57,43 @@ def _measured(points: dict[int, float]) -> Callable[[int], float]:
     return cost
 
 
+# Slot cache (PR #22, gpu-executor/results/slot_cache/optimized_soar_rtx5060.json): steady ms per
+# patch at NFE 4/8/16/32. Going down reuses slots already filled; going up catches up the slots the
+# lower NFE skipped (hi - lo of them on nested power-of-two grids). Alternating runs, one skipped
+# patch per switch, give ~273 ms extra for 8->32 (24 slots) and ~158 ms for 4->16 (12 slots), so
+# ~12 ms per lagging slot. A long block before going up looked no dearer (blocks_8_16), so this is
+# a per-switch cost, not per skipped patch.
+SLOT_STEADY_MS = {4: 14.9, 8: 28.7, 16: 57.7, 32: 114.0}
+SLOT_CATCH_UP_MS_PER_SLOT = 12.0
+
+
+def _slot_switch(prev: int, nfe: int) -> float:
+    steady = SLOT_STEADY_MS[nfe]
+    return steady if nfe < prev else steady + SLOT_CATCH_UP_MS_PER_SLOT * (nfe - prev)
+
+
+def _ignore_prev(cost: Callable[[int], float]) -> Callable[[int, int], float]:
+    return lambda prev, nfe: cost(nfe)
+
+
 COST_MODELS = {
-    "nfe": CostModel("nfe", float, float, "cost = NFE, no switch cost (the plain mean-NFE proxy)"),
+    "nfe": CostModel("nfe", float, _ignore_prev(float), "cost = NFE, no switch cost (the plain mean-NFE proxy)"),
     "eager-rtx5060": CostModel(
-        "eager-rtx5060", lambda n: 16.0 * n, lambda n: 16.0 * n,
+        "eager-rtx5060", lambda n: 16.0 * n, lambda prev, n: 16.0 * n,
         "eager path, ~16 ms per DiT step, switching free; RTX 5060 laptop, dots.tts-soar bf16, 2026-11-26",
         (8, 16, 32)),
     "optimized-rtx5060": CostModel(
         "optimized-rtx5060", _measured({8: 49.0, 16: 124.0, 32: 307.0}),
-        _measured({8: 445.0, 16: 970.0, 32: 1900.0}),
+        _ignore_prev(_measured({8: 445.0, 16: 970.0, 32: 1900.0})),
         "optimized path (KV cache + CUDA graphs) DiT ms per patch, same NFE vs after a switch; "
         "RTX 5060 laptop, dots.tts-soar bf16, one 7.4 s sentence, 2026-11-26; measured at NFE 8/16/32, "
         "interpolated between and proportional to NFE below 8", (8, 16, 32)),
+    "slots-rtx5060": CostModel(
+        "slots-rtx5060", SLOT_STEADY_MS.__getitem__, _slot_switch,
+        "optimized path with the opt-in 32-slot KV cache (PR #22, not merged): steady DiT ms per patch at "
+        "NFE 4/8/16/32; going down free, going up ~12 ms per lagging slot; RTX 5060 laptop, dots.tts-soar, "
+        "2026-11-30. Runs only NFE 4/8/16/32; other choices run at the next one up",
+        (4, 8, 16, 32), (4, 8, 16, 32)),
 }
 
 
@@ -154,7 +188,7 @@ def evaluate_policy(
     apply = policy(policy_name)
     rows, run_nfes = [], []
     for seq in sequences:
-        choices = [choose_budget(p[r], budgets, threshold, fallback_nfe) for r in seq]
+        choices = [cost.runnable(choose_budget(p[r], budgets, threshold, fallback_nfe)) for r in seq]
         rows.extend(seq)
         run_nfes.extend(apply(choices))
     return run_schedule(run_nfes, rows, y, m, budgets, sequences, cost, fixed_nfe=fixed_nfe)

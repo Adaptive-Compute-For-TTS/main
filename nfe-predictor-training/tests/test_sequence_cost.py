@@ -94,3 +94,39 @@ def test_ablation_reports_switch_aware_selection(synthetic_examples):
     assert "switch cost" in to_markdown(report)
     with pytest.raises(ValueError, match="unknown policy"):
         run_ablation(data, ["text5"], seeds=(0,), fixed_nfe=8, fallback_nfe=8, policies=("nope",))
+
+
+SLOTS = COST_MODELS["slots-rtx5060"]
+
+
+@pytest.mark.parametrize("schedule, measured_ms", [
+    ([32] * 46, 5249.2),                  # fixed32, slots
+    ([8] * 47, 1383.8),                   # fixed8
+    ([32] * 3 + [8] * 44, 1597.5),        # high_then_8: one switch down, no catch-up
+    ([8, 32] * 23, 9566.5),               # alternate_8_32: every other switch catches up 24 slots
+    ([4, 16] * 22, 5078.3),               # alternate_4_16: 12 slots
+])
+def test_slot_cache_model_reproduces_tonys_measurements(schedule, measured_ms):
+    # gpu-executor/results/slot_cache/optimized_soar_rtx5060.json (PR #22), DiT ms per request.
+    assert SLOTS.request_ms(schedule) == pytest.approx(measured_ms, rel=0.10)
+
+
+def test_slot_cache_down_is_free_up_catches_up():
+    assert SLOTS.request_ms([32, 8]) == 114.0 + 28.7
+    assert SLOTS.request_ms([8, 32]) == pytest.approx(28.7 + 114.0 + 12.0 * 24)
+    # Switching up still costs: alternating every patch loses to fixed 32 even with slots (as in
+    # Tony's runs, 10.9 s vs 6.6 s), but is several times cheaper than rebuilding the cache.
+    assert SLOTS.request_ms([32] * 20) < SLOTS.request_ms([8, 32] * 10) < OPT.request_ms([8, 32] * 10) / 4
+    # Dropping once and staying low is where slots pay: no catch-up at all.
+    assert SLOTS.request_ms([32] * 2 + [8] * 18) < 0.4 * SLOTS.request_ms([32] * 20)
+
+
+def test_slot_cache_runs_unsupported_nfes_at_the_next_one_up():
+    assert [SLOTS.runnable(n) for n in (4, 6, 10, 12, 20, 24, 32)] == [4, 8, 16, 16, 32, 32, 32]
+    assert OPT.runnable(12) == 12
+    # The predictor picks 12 (first budget over threshold); the slot cache runs 16 and is scored at 16.
+    budgets = (4, 12, 16, 32)
+    y = np.array([[0.0, 1.0, 0.0, 1.0]])  # 16 fails here, so rounding up must show up in the pass rate
+    r = evaluate_policy(torch.tensor([[0.1, 0.9, 0.9, 0.9]]), y, np.ones_like(y), ("a",), (0,), budgets,
+                        policy_name="per_patch", threshold=0.5, fallback_nfe=32, cost=SLOTS, fixed_nfe=32)
+    assert r["mean_nfe"] == 16 and r["pass_rate"] == 0.0

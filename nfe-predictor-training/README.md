@@ -152,7 +152,10 @@ also prices each request's patches in order (`experiments/sequence_cost.py`):
 
 - `--cost-models`: `nfe` (plain mean NFE), `optimized-rtx5060` and
   `eager-rtx5060` (measured per patch and per switch; other NFEs are estimated
-  and marked `*`).
+  and marked `*`), and `slots-rtx5060` for the opt-in slot KV cache (PR #22).
+  With slots, going down is free and going up costs about 12 ms per lagging
+  slot. Only NFE 4/8/16/32 run, so other choices run at the next one up and are
+  scored there.
 - `--policies`: `per_patch`, `min_runR` (switch up at once, down only after R
   patches) and `request_max` (one NFE per request, no switches).
 
