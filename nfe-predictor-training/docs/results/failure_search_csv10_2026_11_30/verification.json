@@ -26,7 +26,7 @@
   "final_quality_protocol_approved": false,
   "automatic_checks_are_not_listening": true,
   "new_discovery_human_reviews": 0,
-  "new_discovery_status": "Collection in progress; the four-budget preview is complete and scored",
+  "new_discovery_status": "Complete: 36 matched, scored observations; all human outcomes unknown; excluded from training",
   "gpu_attempts": [
     "Initial reference-equivalence mismatch: stopped and excluded",
     "Second incomplete attempt stopped before collection; retained diagnostics",
@@ -47,5 +47,36 @@
     "nfe-predictor-training\\artifacts\\failure-search-2026-11-30\\early-context-1\\acoustic\\diagnostics.jsonl": "f47c987e0a3d4275350b391cc1aa0a290abe28b53aec0abf3e4b673c6bcc9df0",
     "nfe-predictor-training\\artifacts\\failure-search-2026-11-30\\early-context-1\\observations.scored.jsonl": "af938e03dd48563bcfcd7f28be4fbc6beccb81ac06e1dacea8fd799791e8b679",
     ".local\\predictor-handoff\\team_branch_data_audit.json": "adbfcdb75aa08a382b9431cfe0db74dd9d36451783cf5e9d1ce1bc2a2969d134"
+  },
+  "new_discovery": {
+    "observations": 36,
+    "comparison_contexts": 9,
+    "matched_contexts": 36,
+    "audio_integrity_verified": 36,
+    "native_exit_code": 0,
+    "reference_equivalence": true,
+    "human_labels": 0,
+    "outcomes_remain_unknown": true,
+    "included_in_training": false,
+    "source_sha256": "9b590432a8d579185515122802c7e2eb2bcfe1f5380082e8c1077281ab867299",
+    "files": {
+      "new_discovery_observations.jsonl": "b4f869f50cf3409f7bf389249fcfc710cc5934961bbb5f1105192c12c719566a",
+      "new_discovery_acoustics.jsonl": "3533d5cec8ebf30470ccf41e0001b48f627deb2bfa8e7263499a5d48d6aa57ee",
+      "new_discovery_acoustic_provenance.json": "487ce533a23a32c20579f3bd142c1160aa15d5abf0ae8f8e76698b1a6de61eb1",
+      "new_discovery_findings.jsonl": "db5ae49f499390f5be6d622bd89b5cf1a9f41c4ecfe6ec52c7c4ec137d62e0c4",
+      "new_discovery_summary.json": "d19d284fa2149ca86a49e00badb2b6adc1c1b809ca19efa27f652715ab4e07f6",
+      "new_discovery_equivalence.json": "40e8311bc7674311445281f4b5370bc6a48cd4109b66d0e81439cdb641aa4bac",
+      "new_discovery_runtime.json": "f48c4227ec3de3ecc83e0bdeb236dc6202086d9e00e733280cb53e7f1446130e",
+      "new_discovery_experiment.json": "6575b12d47cd69e6206c77f835681048bc53956d8440372a187ddd6ea0bee6e1"
+    },
+    "signal_invalid_reference_rows": 0,
+    "automatic_reference_problem_rows": 12,
+    "reference_problem_reason": "Tongue-twister reference WER exceeds the exploratory .1 cutoff; not an attested listening failure."
+  },
+  "selector_diagnosis_sha256": "25b449deac143c2a22644b690b742ab17e198658cd1eff3c205903abff5557d0",
+  "post_report_targeted_suite": {
+    "passed": 21,
+    "failed": 0,
+    "seconds": 6.55
   }
 }

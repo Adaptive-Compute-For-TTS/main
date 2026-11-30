@@ -1,0 +1,57 @@
+{
+  "schema_version": "patch-nfe-v1",
+  "identity": {
+    "model": "dots-studio/dots.tts-soar",
+    "checkpoint_id": "dots-studio/dots.tts-soar@2f9b3e18d70d670d4c701da2dc55ded5755815ce",
+    "precision": "float16",
+    "device": "cuda",
+    "cpu_threads": null,
+    "optimize": false,
+    "ode_method": "euler",
+    "ref_audio_sha256": null,
+    "conditioning_id": "6cb0071cb4bfe3ceb778206f175b3e57575802c5ae1d013cc1f325d8fa5da913",
+    "speaker_id": "single_voice_pilot",
+    "budgets": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "reference_nfe": 32,
+    "seeds": [
+      44
+    ],
+    "target_patches": 3,
+    "prompt_ids": [
+      "p010",
+      "p037",
+      "p047"
+    ],
+    "guidance_scale": 1.2,
+    "speaker_scale": 1.5,
+    "max_generate_length": 100,
+    "collector_sha256": {
+      "training/pilot.py": "e5d7750022fe15839f674f930d93eada38e5b32ff80acd2bc9a37b9852a43045",
+      "training/pilot_capture.py": "029fede3e2057c0f9bdc3a7df8b7cdc94fb3701cd30ce3a6a10d8a34759ca24c",
+      "scripts/generate_patch_pilot.py": "7aae2494b4acdb40ea4ecb6d9f48e50bbecce4405f1274bc9a64d473306ec357"
+    },
+    "prompt_manifest_sha256": "6aa93f2aae563cdfd45fc725be23ef0c08ede5a044ad18a412d6be065a0de475",
+    "config_file_sha256": "acdd8c61e8a64ad0f88582f442593e0a7826143ccdf5326273eff69636faaff4",
+    "torch_version": "2.11.0+rocm10.0.0",
+    "cuda_version": null,
+    "gpu": "AMD Radeon RX 6650 XT",
+    "cpu": null,
+    "resolved_snapshot": "C:\\Users\\Rababb\\OneDrive\\Desktop\\wataiBIGREPO\\main\\.local\\cpu-collection\\model-cache\\models--dots-studio--dots.tts-soar\\snapshots\\2f9b3e18d70d670d4c701da2dc55ded5755815ce",
+    "deterministic_algorithms": true,
+    "max_sequence_length": 2048,
+    "vocoder_merge_steps": 4,
+    "runtime_code_sha256": "185f2cb2bc9033c82b2867160fe342fa749aaff9280a1904d38a65215dc1f58e",
+    "model_code_sha256": "007108443791f1cfc6927328f2cc20a46eee72dfda5d8e0ce1047000a6d039f8",
+    "executor_code_sha256": "fca02cb66b75d7b932a8cc64a10c27800c3009792c402ea628fdd98b821bce3b",
+    "ode_code_sha256": "c4f8a0a5b3401703b4fe7435658ca5b5d9b625d4885b61367f1dc989e3eb5c78"
+  },
+  "torch": "2.11.0+rocm10.0.0",
+  "cuda": null,
+  "gpu": "AMD Radeon RX 6650 XT",
+  "device": "cuda"
+}

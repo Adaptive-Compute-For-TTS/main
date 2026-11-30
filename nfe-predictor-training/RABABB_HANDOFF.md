@@ -4,6 +4,11 @@
 has 37 Pass, 9 Fail and 242 unknown outcomes, including five NFE-4 failures.
 Several earlier Pass decisions were corrected. The [updated research model](model_artifacts/v2_csv10_research/README.md)
 and [new feature/failure/cost report](docs/failure_search.md) use these labels.
+The [printable report](docs/results/failure_search_csv10_2026_11_30/NFE_RESEARCH_REPORT.pdf)
+includes paired diagnostics for all nine failures and explains why the selector
+falls back to 32. The additional 36-observation GPU run completed with exact
+reference equivalence and matching state/noise; its unreviewed outcomes remain
+separate from the training dataset.
 The original v1/v1.1 packages below remain immutable historical artifacts; the
 old v1.1 experimental policy selects four reviewed failures on CSV 10.
 

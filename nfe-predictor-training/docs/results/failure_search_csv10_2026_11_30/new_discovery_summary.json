@@ -1,0 +1,112 @@
+{
+  "schema": "nfe-failure-discovery-v1",
+  "source_sha256": "9b590432a8d579185515122802c7e2eb2bcfe1f5380082e8c1077281ab867299",
+  "diagnostics_sha256": "05b13640fa3763c333accc8f799110229b73de7f7e7edcc037552b913b0251ab",
+  "by_budget": {
+    "4": {
+      "observations": 9,
+      "automatic_status_counts": {
+        "flagged_for_listening": 3,
+        "no_issue_detected": 3,
+        "reference_problem": 3
+      },
+      "human_pass": 0,
+      "human_fail": 0,
+      "human_unknown": 9,
+      "known_passes_flagged": 0,
+      "known_failures_flagged": 0
+    },
+    "8": {
+      "observations": 9,
+      "automatic_status_counts": {
+        "flagged_for_listening": 2,
+        "no_issue_detected": 4,
+        "reference_problem": 3
+      },
+      "human_pass": 0,
+      "human_fail": 0,
+      "human_unknown": 9,
+      "known_passes_flagged": 0,
+      "known_failures_flagged": 0
+    },
+    "16": {
+      "observations": 9,
+      "automatic_status_counts": {
+        "no_issue_detected": 6,
+        "reference_problem": 3
+      },
+      "human_pass": 0,
+      "human_fail": 0,
+      "human_unknown": 9,
+      "known_passes_flagged": 0,
+      "known_failures_flagged": 0
+    },
+    "32": {
+      "observations": 9,
+      "automatic_status_counts": {
+        "no_issue_detected": 6,
+        "reference_problem": 3
+      },
+      "human_pass": 0,
+      "human_fail": 0,
+      "human_unknown": 9,
+      "known_passes_flagged": 0,
+      "known_failures_flagged": 0
+    }
+  },
+  "possible_low_budget_recoveries": [
+    {
+      "comparison_id": "patch-007ef2336597e8ec6f55",
+      "prompt_id": "p037",
+      "seed": 44,
+      "patch_index": 0,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        8,
+        16
+      ],
+      "search_priority": 2.2276650428771974,
+      "human_confirmed_recovery": false
+    },
+    {
+      "comparison_id": "patch-a8577f5aabdd4c3c080c",
+      "prompt_id": "p037",
+      "seed": 44,
+      "patch_index": 4,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        16
+      ],
+      "search_priority": 1.644400691986084,
+      "human_confirmed_recovery": false
+    },
+    {
+      "comparison_id": "patch-825390667f0ae907f286",
+      "prompt_id": "p010",
+      "seed": 44,
+      "patch_index": 0,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        16
+      ],
+      "search_priority": 1.2921512126922607,
+      "human_confirmed_recovery": false
+    }
+  ],
+  "actual_reviewed_low_budget_recoveries": [],
+  "actual_human_failure_cases": [],
+  "review_queue_contexts": 6,
+  "review_queue_rows": 24,
+  "human_labels_created": 0,
+  "quality_team_protocol_approved": false,
+  "purpose": "Exploratory case discovery; not representative evaluation or training labels",
+  "automatic_thresholds": {
+    "wer_absolute": 0.1,
+    "cer_absolute": 0.1,
+    "naturalness_drop": 0.5,
+    "spectral_difference_db": 6.0,
+    "ending_difference_db": 6.0
+  },
+  "thresholds_calibrated": false,
+  "human_listening_performed_by_agent": false
+}

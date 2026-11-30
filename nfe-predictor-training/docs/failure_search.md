@@ -37,6 +37,69 @@ The exact initial-testing protocol remains `rababb-human-listening-initial-test-
 Rababb confirmed that natural intonation variation is acceptable and unnatural
 or meaning-changing intonation fails. Final quality-team approval is not recorded.
 
+## What each listening label means
+
+Every play button plays a whole utterance containing multiple approximately
+160-ms audio patches. A review row changes only its specified target patch to
+the candidate budget; the other patches use 32. The whole-clip decision judges
+the effect of that controlled patch intervention, including downstream effects.
+It is not copied to every patch in the phrase, and it is not a label for a
+whole utterance generated uniformly at that candidate budget.
+
+The separate adaptive benchmark calls the model before each patch. Its shown
+kettle examples chose 4 throughout and its unseen control chose 32 throughout.
+That exercised the per-patch execution hook but did not demonstrate budget
+switching within a phrase. The updated CSV-10 model also falls back to 32 at
+the preset cutoff. Prompt text statistics are constant within an utterance;
+patch index is the only current model input that changes between its patches.
+No useful learned within-phrase adaptation has yet been established.
+
+### Why the corrected selector returns 32
+
+Default inference explicitly uses reference NFE 32 until experimental selection
+is enabled. With experimental selection enabled at the preset .95 cutoff,
+48 of 72 pilot contexts are outside the training feature ranges and the other
+24 have no qualifying score. This is a fallback decision, not a learned claim
+that NFE 32 is optimal or has a 95% probability of passing.
+
+Rababb's within-phrase differences are present in the labels. For the kettle
+prompt at seed 42, NFE 4 failed at patches 0 and 8 and passed at patch 15.
+The corrected model's respective NFE-4 scores are .5542, .5774 and .5974.
+It weakly separates those examples, but all fall short of .95. These are
+in-sample scores, not evidence of generalization. The cutoff is a preset and
+has not been calibrated to actual quality risk.
+
+The feature limitation is observable too: p004, patch 0, NFE 4 passed at seed
+42 and failed at seed 43. Both receive exactly the same six model inputs and
+therefore exactly the same scores. A text-plus-index model can estimate an
+average risk but cannot distinguish those two states. Merely training longer
+did not resolve the held-out failures; the development study here records
+the actual epoch and feature comparisons.
+
+The next model experiment should capture compact **pre-patch** semantic/LLM
+hidden-state summaries and available conditioning/progress features alongside
+the current baseline. Existing records store hidden-state hashes for identity,
+not the tensors needed to train that variant; new state-feature collection is
+required. A seed identifier alone would be a poor shortcut. Target-patch audio
+and its waveform scores must remain diagnostics, since they are unavailable
+when choosing that patch's NFE.
+
+Broader reviewed prompts, positions and seeds should then support comparisons
+against the same baseline, calibration on separate data, and an untouched test
+of quality failures versus compute. Finally, the selected policy needs new
+end-to-end rollouts with its own earlier NFE choices: these labels currently
+describe interventions following an NFE-32 prefix. Lowering the cutoff alone
+would not validate those changed trajectories.
+
+[Exact scores and fallback reasons](results/failure_search_csv10_2026_11_30/selector_fallback_diagnosis.json)
+are reproduced with `python -m scripts.explain_selector_fallback --bundle <bundle>
+--observations <CSV-10 JSONL> --output <new JSON file>`.
+
+The 46 known outcome rows represent 38 unique candidate waveforms. In particular,
+the 12 known NFE-32 rows reuse four reference recordings across target positions.
+They are not 12 independent reference utterances. Shared prompts, seeds,
+prefixes and reference audio make the reviewed sample correlated.
+
 ## How automatic review was used
 
 `quality_audit.search_failures` inspects all budgets, flags signal/ASR problems,
@@ -130,10 +193,19 @@ slightly better naturalness estimate than its reference but a substantial
 spectral difference; it remains unreviewed. This is a useful contrast with the
 older seed-43 naturalness flag, not a declared perceptual success.
 
-The remaining collection is separate work in progress and will be published
-as a later measured update. Its observations have no human labels and are not
-used to train this candidate. No paid service, driver change or GPU dependency
-was added to the CPU training environment.
+The complete run now contains **36 observations in nine comparison contexts**.
+The native GPU process exited zero, reference equivalence is exact, and all
+36 recorded state/noise/audio matches passed. Automatic screening flags three
+NFE-4 cases and two NFE-8 cases for listening; it finds no issue in three,
+four and six candidates at NFEs 4, 8 and 16 respectively. Each budget also has
+three rows with a reference problem, which must be investigated separately.
+These are diagnostic categories, not Pass/Fail labels. All 36 outcomes remain
+unknown and are excluded from model training.
+
+The [completed collection evidence](results/failure_search_csv10_2026_11_30/new_discovery_verification.json)
+and [printable report](results/failure_search_csv10_2026_11_30/NFE_RESEARCH_REPORT.pdf)
+accompany the portable listening package in Downloads. No paid service, driver
+change or GPU dependency was added to the CPU training environment.
 
 ## Reproduce and verify
 

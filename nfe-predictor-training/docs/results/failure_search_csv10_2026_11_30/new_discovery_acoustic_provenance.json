@@ -1,0 +1,31 @@
+{
+  "source_sha256": "9b590432a8d579185515122802c7e2eb2bcfe1f5380082e8c1077281ab867299",
+  "observations": 36,
+  "unique_waveforms": 30,
+  "human_labels_created": 0,
+  "schema": "nfe-failure-discovery-acoustics-v1",
+  "nisqa_provenance": {
+    "source_revision": "fe84f0f252abec382b24367d5b22498a7ce34dbb",
+    "code_sha256_lf_normalized": {
+      "nisqa/NISQA_model.py": "8f0addde02bb009ea4b890fa73df0e00263dd21a44f7c4ad6cee1efa84854dd0",
+      "nisqa/NISQA_lib.py": "f3ace1c00e21ae06e5d0fed9710f4e988c13685b2316a3b3ded46607fb25b71e"
+    },
+    "weights_sha256": {
+      "nisqa_tts.tar": "c556a954cd9536360b4fe6f524ad432816509cd22f436f345b281a7851360656",
+      "nisqa.tar": "7ec4cf937514dd3f8860b21e66fabd8ca87a168572675ef8d979c4c4ad2e805c"
+    },
+    "code_license": "MIT",
+    "weights_license": "CC-BY-NC-SA-4.0",
+    "device": "cpu",
+    "threads": 6,
+    "batch_size": 4,
+    "unique_wavs": 30,
+    "elapsed_s": {
+      "tts_naturalness": 2.840044099953957,
+      "transmitted_speech_dimensions": 1.1910572000779212
+    },
+    "human_listening_performed": false,
+    "training_labels_changed": 0,
+    "domain_note": "NISQA-TTS is synthetic-speech naturalness; NISQA dimensions are auxiliary transmitted-speech evidence."
+  }
+}
