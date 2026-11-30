@@ -1,11 +1,12 @@
 {
-  "generated_at": "2026-11-29T23:59:30+00:00",
+  "generated_at": "2026-11-30T00:13:29+00:00",
   "policy": {
     "max_wer": 0.1,
     "max_cer": 0.1,
     "max_delta_wer": 0.05,
     "max_delta_cer": 0.03,
     "reference_nfe": 32,
+    "truncation_length_ratio": 0.75,
     "protocol_version": "request-intelligibility-unapproved-v1",
     "team_approved": false
   },
@@ -143,5 +144,6 @@
   },
   "non_monotone_rate_of_targets": 0.25,
   "lowest_budget_passes_rate_of_targets": 0.9167,
-  "requests_with_no_known_label": 17
+  "requests_with_no_known_label": 17,
+  "requests_too_long_to_evaluate": 17
 }

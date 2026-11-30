@@ -199,6 +199,37 @@ def test_single_asr_truncation_is_unknown_unless_it_fails_anyway():
     assert jud("the kettle is already on") == (False, "fails_truncation")
 
 
+def test_short_audio_confirms_a_single_asr_truncation():
+    c, r = entry("the kettle is", 8), entry(KETTLE, 32)
+    ca, ra = attribute(KETTLE, "the kettle is"), attribute(KETTLE, KETTLE)
+    one = dict(confirm_truncation=False)
+    assert judge(c, ca, r, ra, P, **one, length_ratio=0.5) == (False, "fails_truncation_short_audio")
+    assert judge(c, ca, r, ra, P, **one, length_ratio=0.8) == (None, "truncation_unconfirmed")   # natural spread
+    assert judge(c, ca, r, ra, P, **one, length_ratio=None) == (None, "truncation_unconfirmed")  # no usable reference
+    with pytest.raises(ValueError):
+        Policy(truncation_length_ratio=1.5)
+
+
+def test_build_length_rule_needs_a_complete_nfe32_and_long_prompts_get_a_note():
+    cut = {**scores_for({n: KETTLE for n in CANDIDATE_NFES}), ("r", "p001", None, None, 4): entry("the kettle is", 4, duration=1.5)}
+    # NFE 32 heard stopping early too: it is no length reference, so NFE 4 stays unknown
+    bad_ref = {**cut, ("r", "p001", None, None, 32): entry("the kettle is already on", 32)}
+    for scores, want in ((cut, (False, "fails_truncation_short_audio")), (bad_ref, (None, "truncation_unconfirmed"))):
+        clips, _, _ = build({"small": scores}, {"r": 80})
+        row = next(r for r in clips if r["nfe"] == 4)
+        assert (row["quality_pass"], row["label_reason"]) == want and row["duration_ratio_to_nfe32"] == 0.5
+    # every clip at the cap (3 patches = 0.48 s) -> the request is noted as too long
+    capped = scores_for({n: "the kettle is" for n in CANDIDATE_NFES}, duration=0.48)
+    # p003: NFE 4 finishes under the cap, but its NFE-32 reference is cut (p008 in the sweep) -> also too long
+    p003 = {**scores_for({32: "the kettle is"}, prompt="p003", duration=0.48), **scores_for({4: "the kettle"}, prompt="p003")}
+    s = {**capped, **scores_for({4: KETTLE, 32: KETTLE}, prompt="p002"), **p003}
+    _, requests, rep = build({"small": s}, {"r": 3})
+    notes = {r["prompt_id"]: r["note"] for r in requests}
+    too_long = "prompt length too long to evaluate"
+    assert notes == {"p001": too_long, "p002": None, "p003": too_long}
+    assert rep["requests_too_long_to_evaluate"] == 2
+
+
 def test_misheard_word_failure_is_unknown_but_other_errors_still_fail():
     """Listening check p020: the voice says 'pass', Whisper hears 'past' at every NFE."""
     text = "Pass the quinoa and the gnocchi."
