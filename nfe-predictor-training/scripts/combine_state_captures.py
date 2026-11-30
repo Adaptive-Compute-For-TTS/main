@@ -43,7 +43,14 @@ def combine(observations,captures,output):
             path=(source/relative).resolve()
             if not path.is_relative_to(source.resolve()):raise ValueError('Hidden path escapes capture')
             destination=folder/relative;destination.parent.mkdir(parents=True,exist_ok=True)
-            if relative not in copied:shutil.copyfile(path,destination);copied.add(relative)
+            if relative not in copied:
+                shutil.copyfile(path,destination);copied.add(relative)
+                for name in ('trace.json','equivalence.json','captured_features.json'):
+                    evidence=path.with_name(name)
+                    if evidence.is_file():
+                        member=evidence.relative_to(source.resolve()).as_posix()
+                        if member not in manifest:raise ValueError('Replay proof missing from source manifest')
+                        shutil.copyfile(evidence,destination.with_name(name))
             record['raw_hidden_file']=destination.relative_to(output).as_posix()
             record['source_capture_manifest_sha256']=sha(source/'SHA256.json')
             records.append(record)
