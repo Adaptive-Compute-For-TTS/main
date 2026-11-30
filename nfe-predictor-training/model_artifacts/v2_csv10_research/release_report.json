@@ -1,0 +1,171 @@
+{
+  "archive": "C:\\Users\\Rababb\\OneDrive\\Desktop\\wataiBIGREPO\\main\\nfe-predictor-training\\artifacts\\nfe-predictor-csv10-research-release\\WATai_NFE_Predictor_v2-csv10-research_Candidate.zip",
+  "archive_sha256": "5860ee2b4191a900422a6716ff24d3f94a57563f98f8f21cc814a411c18faf14",
+  "deployment_ready": false,
+  "selected_epoch_budget": 20,
+  "selected_seed": 42,
+  "validation": {
+    "builder_sha256": "931ee981fff255177fe58f3cae41b121fdd310a19c01000a4da9b1f69c26511e",
+    "candidate_selected": true,
+    "code_base_commit": "80e2850f474e8a22e3d99df1f311bab85ba81e27",
+    "deployment_ready": false,
+    "development_comparisons": [
+      {
+        "directory": "development-epochs-20",
+        "epochs": 20,
+        "mean_development_brier": 0.1859782981474114,
+        "per_seed": [
+          {
+            "baseline_brier": 0.20007923157185578,
+            "brier": 0.14477138329795472,
+            "failures_predicted_pass_at_0_5": 9,
+            "observed_labels": 46,
+            "seed": 42
+          },
+          {
+            "baseline_brier": 0.20007923157185578,
+            "brier": 0.17189132747131328,
+            "failures_predicted_pass_at_0_5": 9,
+            "observed_labels": 46,
+            "seed": 43
+          },
+          {
+            "baseline_brier": 0.20007923157185578,
+            "brier": 0.24127218367296627,
+            "failures_predicted_pass_at_0_5": 8,
+            "observed_labels": 46,
+            "seed": 44
+          }
+        ],
+        "seed_std_development_brier": 0.04063605275594891
+      },
+      {
+        "directory": "development-epochs-100",
+        "epochs": 100,
+        "mean_development_brier": 0.30818174729406483,
+        "per_seed": [
+          {
+            "baseline_brier": 0.20007923157185578,
+            "brier": 0.2452097196501364,
+            "failures_predicted_pass_at_0_5": 8,
+            "observed_labels": 46,
+            "seed": 42
+          },
+          {
+            "baseline_brier": 0.20007923157185578,
+            "brier": 0.3014233351227165,
+            "failures_predicted_pass_at_0_5": 8,
+            "observed_labels": 46,
+            "seed": 43
+          },
+          {
+            "baseline_brier": 0.20007923157185578,
+            "brier": 0.37791218710934155,
+            "failures_predicted_pass_at_0_5": 8,
+            "observed_labels": 46,
+            "seed": 44
+          }
+        ],
+        "seed_std_development_brier": 0.05438592537748911
+      },
+      {
+        "directory": "development-epochs-300",
+        "epochs": 300,
+        "mean_development_brier": 0.3234156676390852,
+        "per_seed": [
+          {
+            "baseline_brier": 0.20007923157185578,
+            "brier": 0.2898449574094489,
+            "failures_predicted_pass_at_0_5": 8,
+            "observed_labels": 46,
+            "seed": 42
+          },
+          {
+            "baseline_brier": 0.20007923157185578,
+            "brier": 0.29873559847121844,
+            "failures_predicted_pass_at_0_5": 8,
+            "observed_labels": 46,
+            "seed": 43
+          },
+          {
+            "baseline_brier": 0.20007923157185578,
+            "brier": 0.3816664470365882,
+            "failures_predicted_pass_at_0_5": 8,
+            "observed_labels": 46,
+            "seed": 44
+          }
+        ],
+        "seed_std_development_brier": 0.041349130179764985
+      }
+    ],
+    "development_folds_used_for_selection": true,
+    "export_verification": {
+      "cases": 72,
+      "max_probability_difference": 1.2599195386986395e-07
+    },
+    "final_test_evaluated": false,
+    "known_fail": 9,
+    "known_pass": 37,
+    "mac_execution_claimed": false,
+    "overhead": {
+      "frozen_feature_bytes": 272,
+      "input_dimensions": 6,
+      "model_parameter_count": 2825,
+      "spec": "text5",
+      "timings": {
+        "feature_extraction": {
+          "median_ms": 0.0138,
+          "p95_ms": 0.0266,
+          "repeats": 1000
+        },
+        "numpy_cached_text_plus_normalization": {
+          "median_ms": 0.0161,
+          "p95_ms": 0.0175,
+          "repeats": 1000
+        },
+        "numpy_features_normalization_forward": {
+          "median_ms": 0.0417,
+          "p95_ms": 0.04960999999999999,
+          "repeats": 1000
+        },
+        "numpy_forward": {
+          "median_ms": 0.0183,
+          "p95_ms": 0.0206,
+          "repeats": 1000
+        },
+        "torch_forward": {
+          "median_ms": 0.041,
+          "p95_ms": 0.051824999999999975,
+          "repeats": 1000
+        }
+      },
+      "weights_npz_bytes": 12738
+    },
+    "quality_gate": {
+      "passed": false,
+      "reasons": [
+        "No independent final held-out evaluation has been performed.",
+        "Final quality-team protocol approval is not recorded for this candidate.",
+        "Development family holdouts used for candidate selection cannot be reported as a final test."
+      ]
+    },
+    "quality_team_protocol_approved": false,
+    "reviewed_prompt_families": [
+      "p001",
+      "p004",
+      "p010"
+    ],
+    "selected_epoch_budget": 20,
+    "selected_seed": 42,
+    "source_sha256": "1d492c25fc01d8fa32016026b1909571bcde57cd5d887fa8adcc38d6ba351517",
+    "status": "research_candidate_not_final_quality_validation",
+    "unknown": 242,
+    "versions": {
+      "numpy": "2.2.6",
+      "pytest": "8.4.2",
+      "python": "3.11.0",
+      "soundfile": "0.13.1",
+      "torch": "2.8.0+cpu"
+    }
+  }
+}

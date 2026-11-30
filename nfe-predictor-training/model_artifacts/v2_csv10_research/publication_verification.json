@@ -1,0 +1,11 @@
+{
+  "source_commit": "80e2850f474e8a22e3d99df1f311bab85ba81e27",
+  "same_arrays_as_evaluated_candidate": true,
+  "manifest_verified": true,
+  "zip_verified": true,
+  "standalone_no_torch_import": true,
+  "archive_sha256": "5860ee2b4191a900422a6716ff24d3f94a57563f98f8f21cc814a411c18faf14",
+  "model_npz_sha256": "5ff0fb1a0e2ebfb5480c7eae17a603466a3823090f7629064baa4e27c2dcff1a",
+  "new_source_sha256": "1d492c25fc01d8fa32016026b1909571bcde57cd5d887fa8adcc38d6ba351517",
+  "deployment_ready": false
+}
