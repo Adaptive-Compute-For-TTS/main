@@ -1,40 +1,34 @@
 # Rababb: predictor, features and audio-quality handoff
 
-**Latest review update:** [CSV 10](datasets/patch_pilot_v1/review_updates/2026-11-30_csv10/README.md)
-has 37 Pass, 9 Fail and 242 unknown outcomes, including five NFE-4 failures.
-Several earlier Pass decisions were corrected. The [updated research model](model_artifacts/v2_csv10_research/README.md)
-and [new feature/failure/cost report](docs/failure_search.md) use these labels.
-The [printable report](docs/results/failure_search_csv10_2026_11_30/NFE_RESEARCH_REPORT.pdf)
-includes paired diagnostics for all nine failures and explains why the selector
-falls back to 32. The additional 36-observation GPU run completed with exact
-reference equivalence and matching state/noise; its unreviewed outcomes remain
-separate from the training dataset.
-The original v1/v1.1 packages below remain immutable historical artifacts; the
-old v1.1 experimental policy selects four reviewed failures on CSV 10.
+The latest research candidate is the [patch-state ensemble](model_artifacts/v3_patch_state_ensemble/README.md).
+It uses causal LLM hidden state, text and patch index, with three independent
+MLPs and shared training/inference preprocessing. The [model/experiment guide](docs/patch_state_model.md)
+contains CPU reproduction, development results, overhead and Tony's live adapter.
 
-Shivani's shared dataset/setup branch is **`feature/nfe-predictor-training`**.
-This model/research branch is **`rababb/feature/nfe-predictor-training`**.
-The two branches share the same exact partial human-review dataset. Our new
-model files and analysis do not need to be merged into her model branch.
+The latest initial snapshot has **52 Pass, 18 Fail, 254 unknown**, across 19
+reviewed contexts and five families. CSV-10 and Focused-2 protocol IDs remain
+separate. [Protocol agreement and adjudication](docs/protocol_unification_proposal.md)
+are pending; no initial research run creates team approval.
 
-## Deliverables
+Shivani's setup/data branch is **eature/nfe-predictor-training**; Rababb's
+model/experiment branch is **
+ababb/feature/nfe-predictor-training**. The
+[audio-review package](docs/listening_review_handoff.md) contains both original
+collection folders and current reviews. It is available locally to upload/share;
+it has not been sent to anyone automatically.
 
-The [complete selector evaluation](docs/selector_deliverables.md) adds a printable
-report, raw comparisons and an actual per-patch GPU benchmark. Two training-prompt
-runs save about 70%/83% generation time but have lower automatic naturalness scores;
-new full-utterance listening labels are absent. The model matches always-4 there.
-An unseen-family control falls back to 32 with reference-identical audio.
-
-| Requested deliverable | Artifact and verification |
+| Deliverable | Current artifact |
 | --- | --- |
-| Reproducible training code | Existing MLP/trainer, masked loss, seeded loaders and train-only normalization; [candidate build command](model_artifacts/v1_candidate/README.md#reproduce-the-frozen-candidate). |
-| Saved model and preprocessing | [CSV-10 corrected research package](model_artifacts/v2_csv10_research/README.md), with actual retrained weights, frozen preprocessing and extractor. Older packages remain historical. |
-| Quality failures versus compute | [Corrected-label policy audit](docs/failure_search.md#corrected-policy-versus-cost), including unknown coverage and actual emitted NFE. The new .95 policy falls back to 32; no quality-safe speedup is established. |
-| Model handoff for Tony | [Updated model card](model_artifacts/v2_csv10_research/README.md) and [current numerical parity/overhead](docs/results/failure_search_csv10_2026_11_30/tony_parity.json). All 72 new-weight cases matched his pinned adapter exactly; live worker integration remains separate. |
-| Shared training/inference extractor | The canonical `features/` source is copied into the standalone bundle and verified against the input schema. No generated-audio features enter this pre-generation model. |
-| Feature ablations | [Updated six-recipe study](docs/failure_search.md#repeated-model-and-feature-experiments): 72 CSV-10 fits, plus 108 feature/seed/scope/cutoff policy summaries. |
-| Failure analysis | [Nine actual failures and paired diagnostics](docs/failure_search.md), with source waveform, log-mel, pitch, voicing and ending evidence; all nine failures have zero WER. |
-| Overhead and configuration choice | Canonical six-input model selected for numerical integration; [three-batch CPU benchmark](model_artifacts/v1_candidate/standalone_benchmark_and_tony_parity.json). No configuration has demonstrated reliable final quality detection. |
+| Reproducible training and saved model | [Three-seed model ZIP, weights, checkpoint, normalization/PCA and exact captured inputs](model_artifacts/v3_patch_state_ensemble/README.md); 18 fresh CPU fits reproduced all weights exactly. |
+| Shared extractor and patch-level inference | eatures/, 	raining/state_dataset.py, 	raining/state_predictor.py; the explicit ten-input live adapter is 	raining/state_policy_generation.py. |
+| Feature/method experiments | 540 neural and 180 tree/forest fits compare text, pooled/PCA hidden and solver features. [Development results](docs/patch_state_model.md#development-results) distinguish probability quality from budget choice. |
+| Quality failures versus compute | Development cutoff .95 selects 18 Pass, 0 Fail, 1 unknown, saving 1.24% actual total NFEs in isolated interventions. This is not a new full-policy speedup or final quality validation. |
+| Failure and overhead analysis | All 18 actual failures retain human notes; waveform, pitch, spectrum, voicing and ending diagnostics do not create labels. Three-seed NumPy inference takes about .26 ms median locally, excluding GPU transfer/TTS. |
+| Tony handoff | [Explicit state adapter and reproduction](docs/patch_state_model.md#live-integration-for-tony). The old six-input adapter cannot silently consume these weights. No automatic external message was sent. |
+
+Older [CSV-10 results](docs/failure_search.md), [six-input selector report](docs/selector_deliverables.md)
+and candidates below remain historical. New full-policy GPU recordings require
+their own listening review; old single-patch labels cannot certify them.
 
 ## Original CSV-5 candidate and inference (historical)
 

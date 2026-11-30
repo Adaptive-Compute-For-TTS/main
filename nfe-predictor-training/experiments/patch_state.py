@@ -236,7 +236,9 @@ def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
                 'epoch_selection':'lowest training loss, preset epoch limits; no held-out threshold selection',
                 'thresholds_calibrated':False,'final_model_selected':False,'deployment_ready':False,
                 'quality_team_protocol_approved':False,'human_labels_created':0,
-                'state_features_available_before_target_solver':True,'target_noise_used_as_input':False}
+                'state_features_available_before_target_solver':True,
+                'target_noise_used_as_input':any(recipe.endswith('+probe') for recipe in recipes),
+                'probe_feature_stage':'After common t=0 evaluation, before first integration update; evaluation reused'}
         write(output/'report.json',report)
         (output/'predictions.jsonl').write_bytes(''.join(json.dumps(r,allow_nan=False)+'\n' for r in predictions).encode())
         shutil.copyfile(capture/'state_features.jsonl',output/'state_features.jsonl')

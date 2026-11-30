@@ -1,0 +1,54 @@
+# Patch-state ensemble: saved research model
+
+[Download the model ZIP](WATai_Patch_State_v1_Research_Candidate.zip).
+Extract it, then open its README. The archive includes actual weights,
+`checkpoint.pt`, frozen normalization/PCA, shared NumPy inference code,
+a recorded example input, labels and compact replay-verified training states.
+It requires NumPy 2.2.6 for inference; audio playback needs no Python.
+
+```bash
+python predict.py --input example_input.json --experimental --threshold .95
+```
+
+This scores a recorded pre-patch example, not new audio. Without
+`--experimental`, selection returns reference NFE 32.
+
+The model averages pass probabilities from three independently trained
+10 → 64 → 32 → 9 MLPs (seeds 42, 43, 44; 9,243 total parameters).
+Inputs are five text counts, patch index and four PCA components of the current
+1536-dimensional causal LLM hidden state. Each patch receives its own choice.
+The smallest supported budget reaching the preset .95 cutoff is used; otherwise
+selection falls back to 32. Only 4/8/16/32 have reviewed labels. Other heads are
+hidden and cannot be selected. The experimental policy exposes feature-range
+violations without a hard range veto. This permits uncertain extrapolation.
+
+The saved preprocessing must accompany the weights. Tony's older six-input
+adapter cannot load this ten-input schema without the explicit state adapter.
+See [integration and reproduction](../../docs/patch_state_model.md).
+
+Training uses the existing masked BCE/Adam implementation, 100 preset epochs,
+lowest training-loss checkpoint, and train-only normalization/PCA. The combined
+initial data has 70 known labels, 19 contexts and five families. Both original
+protocol identifiers remain preserved; final joint quality approval is absent.
+
+The five-family development ensemble Brier is 0.175995; at score cutoff .5 it
+misses 5 of 18 failures. With budget cutoff .95, selected outcomes are 18 known
+Pass, zero known Fail and one unknown. Total emitted NFEs for those isolated
+one-patch interventions fall by 1.235955%. These inspected development folds
+do not establish a quality-safe final model or a full-policy speedup. Forest
+baselines have better development Brier; the ensemble is a causal-state demo
+candidate, not a proven best configuration. Actual full-policy evaluation is
+reported separately.
+
+Provenance:
+
+- Original member training source: `a500002da2399c3b5049a73ed93b65c80737b545`.
+- Ensemble/export source: `3347889639bfcc549936b2e45264a6dbe03f42c1`.
+- Dataset SHA-256: `861a96543b208e23b29b27c736c6e9fbfd295cc7b4ba4069951dc6e508e22dab`.
+- Model NPZ SHA-256: `9c40f2e57c2e3cf7beecfab1fdc2deae6fa74bf56ca82d8c033c085aae50a9db`.
+- ZIP SHA-256: `d8545a8a1a09bf6a3a5db0009580d91efc10b078c936cd07ee6bd54fa8cc6164`.
+
+The archive is immutable. `release_report.json` records reload/integrity checks.
+The expanded model was tested on Windows. Shivani reported 194 tests passed on
+her Mac for the shared CPU branch; this expanded suite has not been run there
+by this agent. Cross-platform model bits may differ.

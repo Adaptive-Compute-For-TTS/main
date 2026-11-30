@@ -1,0 +1,128 @@
+# Patch-state model, experiments and demo
+
+The latest [saved model](../model_artifacts/v3_patch_state_ensemble/README.md)
+uses text, patch position and causal LLM hidden state to choose an NFE separately
+for each audio patch. It is an experimental three-seed MLP ensemble. Final
+quality approval, calibration and independent listening validation are pending.
+
+## What changed
+
+The original six-input baseline could not distinguish different acoustic states
+at the same text/patch position. We captured the actual 1536-dimensional LLM
+state immediately before each target patch and fitted four PCA components on
+each training fold only. The resulting input has ten values: five text counts,
+zero-based patch index and four projected hidden values.
+
+The shared feature code is `features/` plus `training/state_dataset.py`.
+`training/state_predictor.py` serves the same schema with NumPy only. The
+canonical six-input MLP/training API remains available. This version reuses the
+same MLP, seeded training, masked BCE, Adam and checkpoint/export utilities.
+
+There are 324 controlled observations: 52 Pass, 18 Fail, 254 unknown. Only 70
+known outcomes at 19 contexts across five families train the model. Each old
+audio comparison changed one target patch with a fixed32 prefix/rest. Those
+labels do not certify a new mixed-budget trajectory.
+
+CSV-10 and Focused-2 retain their two initial protocol identifiers. Eight
+focused outcomes conflict with the earlier ASR reference screen. The
+[protocol proposal](protocol_unification_proposal.md) documents adjudication;
+joint agreement is not inferred from a research training run. Unknown labels
+remain masked. Neither whole-utterance benchmarks nor invented reviews enter
+the targets.
+
+## Development results
+
+All five family folds are exploratory development: they have been inspected
+repeatedly. PCA, normalization and model fitting see only the training families.
+Seed 42/43/44 members are averaged rather than selecting the most favorable
+seed. The .95 cutoff is preset and uncalibrated.
+
+| Configuration | Mean development Brier | Failures missed at .5, of 18 |
+| --- | ---: | --- |
+| Text + patch, MLP, 20 epochs | 0.201706 | See raw per-seed comparison |
+| Text + PCA4 hidden, MLP, 100 epochs | 0.193113 | 9 / 5 / 3 |
+| Text + PCA4 hidden, mean of three MLPs | 0.175995 | 5 |
+| Text + patch, shallow forest | 0.137434 | 7 / 9 / 9 |
+| Text + initial noise/velocity, MLP, 20 epochs | 0.214570 | See raw per-seed comparison |
+
+Lower Brier is better probability prediction, not automatically better budget
+selection. The forest has better Brier; the MLP ensemble is selected as the
+small causal-state demo candidate, not as a proven quality–speed winner.
+Initial-noise/velocity features did not improve held-out prediction. Their first
+denoiser evaluation is cached and reused, so the probe adds zero physical NFEs.
+
+| Ensemble budget cutoff | Known Pass choices | Known Fail choices | Unknown choices | Mean target NFE | Isolated total NFEs saved |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| .50 | 13 | 4 | 2 | 11.37 | 3.88% |
+| .75 | 16 | 2 | 1 | 18.74 | 2.67% |
+| .95 | 18 | 0 | 1 | 24.42 | 1.24% |
+
+These total costs include all fixed32 patches around the one changed target.
+They are not new full-policy speedups. At .95, target-budget reduction alone is
+23.68%; that number must not be presented as a measured generation speedup.
+The experimental ensemble exposes feature-range violations without a hard box
+fallback. The old hard range veto rejected almost every unseen-family state.
+Removing that veto enables extrapolation and adds uncertainty; .95 does not
+mean a validated 95% probability of acceptable speech.
+
+## Reproduce CPU training
+
+Use Python 3.11 and [CPU_SETUP.md](../CPU_SETUP.md). Unzip the model package into
+a separate folder. From the repository's `nfe-predictor-training/`, replace
+`BUNDLE` below with the extracted bundle directory:
+
+```bash
+python -m pytest tests -q
+python -m experiments.patch_state --observations BUNDLE/data/observations.training_v2.jsonl --capture BUNDLE/data/capture --output artifacts/reproduced-members --recipes text+hidden-pca4 --methods mlp --epochs 100 --seeds 42,43,44
+python -m experiments.assemble_state_ensemble --study artifacts/reproduced-members --output artifacts/reproduced-ensemble
+```
+
+All 18 selected-recipe fits were rerun on Windows and recovered every saved
+weight exactly. PyTorch reload and standalone NumPy parity were checked.
+Cross-platform bits need not match. Shivani reported 194 shared-branch tests
+passed on her Mac; this expanded research suite was tested on Windows only.
+Optional tree comparisons use `requirements-state-research.txt`, separate from
+the minimal CPU environment and from GPU/dots.tts dependencies.
+
+## Live integration for Tony
+
+```python
+from training.state_predictor import StatePredictor
+from training.state_policy_generation import generate_state_policy
+
+predictor = StatePredictor("BUNDLE")
+result = generate_state_policy(
+    runtime, predictor, text="The kettle is already on the stove.",
+    threshold=.95, ode_method="euler", guidance_scale=1.2, speaker_scale=1.5,
+    prompt_audio_path=None, prompt_text=None,
+)
+print(result["nfe_per_patch"])
+```
+
+`runtime` belongs to the separate functioning GPU environment. Use the pinned
+`dots-studio/dots.tts-soar@2f9b3e18d70d670d4c701da2dc55ded5755815ce`,
+float16 and eager generation. The adapter checks teacher/precision, obtains
+each current hidden through the scheduler, resets history per utterance and
+checks that chosen budgets equal the existing executor's actual calls.
+Never feed generated target audio into this pre-generation predictor.
+
+Default standalone `recommend()` returns 32; live research generation explicitly
+enables experimental selection. No hardcoded alternation creates the schedule.
+The old six-input Tony adapter cannot silently load ten-input weights. No
+message or file has been sent to Tony automatically.
+
+## Failure analysis and timing
+
+The demo report audits all 18 human failures using paired waveforms, log-mel
+spectra, voicing, pitch and ending energy, alongside the actual listening notes.
+These are post-generation diagnostics; natural prosody differences can be
+acceptable, and automatic scores cannot replace listening labels. In one
+context the same LLM hidden input produces Pass and Fail across noise seeds,
+which limits deterministic prediction from those inputs alone.
+
+Three 1,000-call Windows CPU batches measured approximately 0.260–0.264 ms
+median for text extraction, frozen PCA, normalization, three NumPy forwards and
+budget choice. CPU hidden summarization adds approximately 0.106–0.109 ms.
+GPU transfer and generation are excluded. Actual synchronized generation
+timing, emitted NFE counts, switching and unreviewed new audio are reported
+separately in the demo results; software timing is not a quality guarantee.

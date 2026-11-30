@@ -1,5 +1,7 @@
 # Patch-level predictor: model, experiments and measured tradeoffs
 
+Historical six-input model report. See the newer [patch-state model](patch_state_model.md) for causal hidden features, the combined initial reviews and current candidate.
+
 The trained model, frozen preprocessing, shared extractor, feature experiments,
 failure analysis and experimental patch executor are implemented. **The current
 labels do not establish a quality-safe final model.** This report adds an actual

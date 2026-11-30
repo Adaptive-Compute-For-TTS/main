@@ -53,6 +53,7 @@ def test_state_experiment_has_train_only_normalization_and_exact_export(tmp_path
     assert report['saved_models']==60 and report['known_labels']==46
     assert not report['deployment_ready'] and not report['final_model_selected']
     assert report['human_labels_created']==0
+    assert report['target_noise_used_as_input']
     for result in report['models']:
         assert not set(result['train_families']) & set(result['heldout_families'])
         assert result['max_numpy_torch_probability_difference']<1e-6

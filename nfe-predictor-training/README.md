@@ -8,30 +8,25 @@ model ZIP, reproducible training, feature experiments, waveform analysis and
 Tony's numerical integration checks. The shared data/setup branch for Shivani
 remains `feature/nfe-predictor-training`.
 
-See the [complete model and experiment deliverables](docs/selector_deliverables.md)
-for the printable report, feature comparisons, coverage-aware quality/cost audit
-and actual full-policy GPU timing. The model recommends an NFE before each patch;
-its inputs are prompt text statistics and patch index, without hidden TTS states.
+The latest [patch-state model and experiment guide](docs/patch_state_model.md)
+uses the final CSV-10 reviews plus Focused-2: **52 Pass, 18 Fail and 254 unknown**
+outcomes across five reviewed prompt families. The new model uses causal LLM
+hidden state as well as text counts and patch index. Its three seeded MLPs
+estimate quality separately for each supported NFE, before each audio patch.
+See the [saved model and preprocessing](model_artifacts/v3_patch_state_ensemble/README.md).
 
-The [final-for-tonight CSV-10 snapshot](datasets/patch_pilot_v1/review_updates/2026-11-30_csv10/README.md)
-contains 37 Pass, 9 Fail and 242 unknown outcomes, including five NFE-4 failures.
-It supersedes several earlier Pass decisions. The frozen v1.1 model uses the
-earlier CSV-5 snapshot and selects four reviewed failures against CSV 10; its
-older zero-failure audit is historical. The snapshots and model versions are separate.
-The [corrected-label model, features and failure report](docs/failure_search.md)
-includes the latest trained research candidate and all six feature recipes.
-See the [team dataset audit](docs/team_dataset_reuse.md) for what can be reused
-from other organization repositories and branches.
+These are initial research experiments under two preserved protocol identifiers.
+The [protocol-unification proposal](docs/protocol_unification_proposal.md) needs
+joint agreement and adjudication; combining them for research does not record
+that agreement. Unknown labels remain masked. New full-policy recordings need
+their own listening evaluation.
 
-The current baseline predicts NFE pass probabilities per audio patch. The
-[initial handoff for Shivani](datasets/patch_pilot_v1/initial_handoff/README.md)
-includes actual partial listening reviews and a reproducible CPU training smoke
-command. It has 27 passes, two failures and 259 unknown outcomes; final protocol
-approval and broader reviewed coverage remain necessary for quality validation.
-The 54-prompt full-utterance sweep is a legacy reference.
-
-See [the proposed collection schema and training utilities](docs/patch_dataset.md)
-and [the inference compatibility review](docs/inference_compatibility.md).
+Earlier [CSV-10 experiments](docs/failure_search.md) and
+[original selector deliverables](docs/selector_deliverables.md) are historical.
+Their six-input model has no LLM hidden features. See the
+[team dataset audit](docs/team_dataset_reuse.md) for which organization datasets
+can be reused, and [patch dataset documentation](docs/patch_dataset.md) for
+collection/label contracts. Whole-utterance labels are not patch targets.
 
 ## CPU setup
 
