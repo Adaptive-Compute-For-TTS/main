@@ -32,6 +32,9 @@ def export(study,model_directory,observations,capture,output,selection_note):
     if meta['heldout_families'] or meta['source_sha256']!=sha(observations):raise ValueError('Export an all-reviewed research fit from the matching labels')
     if meta['capture_sidecar_sha256']!=sha(capture/'state_features.jsonl'):raise ValueError('Capture source mismatch')
     if study_report['source_dirty']:raise ValueError('Build research fits from committed source before publication')
+    current=subprocess.check_output(['git','rev-parse','HEAD'],text=True).strip()
+    if current!=study_report['source_commit'] or subprocess.check_output(['git','status','--porcelain'],text=True).strip():
+        raise ValueError('Export from the same clean source commit as the fitted study')
     original=StatePredictor(source)
     directory=output/'WATai_Patch_State_v1_Research_Candidate';directory.mkdir(parents=True)
     for name in ('model.npz','metadata.json','preprocessing.json','history.json','checkpoint.pt'):
