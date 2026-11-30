@@ -5,6 +5,14 @@ It uses causal LLM hidden state, text and patch index, with three independent
 MLPs and shared training/inference preprocessing. The [model/experiment guide](docs/patch_state_model.md)
 contains CPU reproduction, development results, overhead and Tony's live adapter.
 
+The [compact audio demo](model_artifacts/v3_patch_state_ensemble/WATai_Patch_Adaptive_Live_Demo_2026-11-30.zip)
+and [scientific PDF](docs/results/patch_state_demo_2026_11_30/DEMO_REPORT.pdf)
+show real per-patch switching. The completed dollar-amount case executes
+32/16/8 with six switches and 42.05% fewer NFEs; its two adaptive repeats match
+exactly. Its median wall time is 2.37% slower over two variable samples and its
+listening quality is unreviewed. The full CPU suite passes 279 tests, with six
+optional skips; three optional quality integrations pass separately.
+
 The latest initial snapshot has **52 Pass, 18 Fail, 254 unknown**, across 19
 reviewed contexts and five families. CSV-10 and Focused-2 protocol IDs remain
 separate. [Protocol agreement and adjudication](docs/protocol_unification_proposal.md)

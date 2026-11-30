@@ -5,6 +5,32 @@ uses text, patch position and causal LLM hidden state to choose an NFE separatel
 for each audio patch. It is an experimental three-seed MLP ensemble. Final
 quality approval, calibration and independent listening validation are pending.
 
+## Open the demo
+
+[Download the compact live demo](../model_artifacts/v3_patch_state_ensemble/WATai_Patch_Adaptive_Live_Demo_2026-11-30.zip),
+extract it, and open `START_HERE.html`. No Python is required for playback.
+The [scientific PDF](results/patch_state_demo_2026_11_30/DEMO_REPORT.pdf),
+[feature comparisons](results/patch_state_demo_2026_11_30/feature_ablations.csv),
+[actual GPU results](results/patch_state_demo_2026_11_30/actual_gpu_comparisons.csv)
+and [verification](results/patch_state_demo_2026_11_30/verification.json) are
+available separately.
+
+In the completed dollar-amount case, the model executed 32/16/8 with six actual
+within-utterance switches. It used 408 NFEs versus 704 for fixed32 (42.05% fewer).
+Both timed adaptive repetitions reproduced the exact same waveform. ASR WER
+was zero for both recordings; NISQA-TTS changed from 3.886 to 3.847. Human
+full-policy listening verdicts are absent. Across two highly variable timing
+samples, adaptive median wall time was 2.37% slower, so compute reduction must
+not be presented as a measured speedup. Two short controls stayed at 32 and
+matched their reference waveforms exactly.
+
+The first published snapshot includes those three completed case/seed pairs.
+The longer p004 comparison and six frozen new prompts are a separate extension;
+pending or stopped attempts are not counted as completed tests. See
+`live_demo_release.json` and the raw evidence for each published snapshot's scope.
+The CPU suite passed 279 tests with six optional skips; three optional quality
+integrations passed separately. The model remains an initial research candidate.
+
 ## What changed
 
 The original six-input baseline could not distinguish different acoustic states

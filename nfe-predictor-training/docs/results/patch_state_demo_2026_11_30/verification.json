@@ -1,0 +1,82 @@
+{
+  "cpu_suite": {
+    "passed": 279,
+    "failed": 0,
+    "skipped": 6,
+    "seconds": 40.77,
+    "command": "python -m pytest tests -q -rs"
+  },
+  "versions": {
+    "python": "3.11.0",
+    "numpy": "2.2.6",
+    "torch": "2.8.0+cpu",
+    "pytest": "8.4.2",
+    "soundfile": "0.13.1"
+  },
+  "optional_integrations": {
+    "passed": 3,
+    "failed": 0,
+    "scope": "Separate quality environment: tree, waveform/pitch, NISQA"
+  },
+  "mac": "Shivani reported shared-branch194passed; expanded suite agent-tested on Windows only",
+  "source_test_log_sha256": "dc5e2cd56e10c3e3d1c2649ad74a34377f94ca8b26f6f9b672ee642a4eb94d10",
+  "ui_verification": {
+    "inventory_files_verified": 18,
+    "initial": {
+      "cases": 3,
+      "results": 6,
+      "decisionsReady": true,
+      "title": "WatAI patch-adaptive demo",
+      "links": [
+        "https://github.com/Adaptive-Compute-For-TTS/main/blob/rababb/feature/nfe-predictor-training/nfe-predictor-training/docs/results/patch_state_demo_2026_11_30/DEMO_REPORT.pdf",
+        "WATai_Patch_State_v1_Research_Candidate.zip",
+        "feature_ablations.csv",
+        "actual_gpu_comparisons.csv",
+        "audio/7d7e891412dba699a97cf1a0fb911c346d483679e51fc95607ad15216e0f25bd.wav",
+        "audio/7d7e891412dba699a97cf1a0fb911c346d483679e51fc95607ad15216e0f25bd.wav",
+        "audio/eeb0a885a479399d6a27968727e501a89597c76a22eef97131b2e477c35c155f.wav",
+        "audio/eeb0a885a479399d6a27968727e501a89597c76a22eef97131b2e477c35c155f.wav",
+        "audio/cc7e529bf26a3179304a0d956f34773047066711b60a1471e0da5a10395d0527.wav",
+        "audio/039bbf10505744b6d281973725dd309ce846726e907e76db4e26474eacf36415.wav"
+      ]
+    },
+    "checks": {
+      "decoded": [
+        {
+          "duration": 3.52,
+          "error": null
+        },
+        {
+          "duration": 3.36,
+          "error": null
+        }
+      ],
+      "patch3": "Patch 3: executed NFE 16.\nUncalibrated pass estimates: 4: 0.2322 | 8: 0.8432 | 16: 0.9531 | 32: 0.9833\nNFE 16 is the smallest supported budget with pass estimate 0.9531 >= preset 0.9500; this is uncalibrated research selection.\nOutside training ranges: false. State hash: 0953b6502a8ab0d5d9cc48920db7b2a75b2dd33dd63d53b75c9b93da8e5a0118",
+      "finalPatch": "Patch 20: executed NFE 8.\nUncalibrated pass estimates: 4: 0.8689 | 8: 0.9742 | 16: 0.9856 | 32: 0.9890\nNFE 8 is the smallest supported budget with pass estimate 0.9742 >= preset 0.9500; this is uncalibrated research selection.\nOutside training ranges: false. State hash: 05ea134a58793daa8eac102dc2bd20b92dfa0275cd37d783366233417e295b9a",
+      "selected": 1,
+      "actualBlocks": 21
+    },
+    "human_labels_created": 0,
+    "scope": "Muted WAV metadata decoding and recorded-decision UI interactions; no listening judgment"
+  },
+  "portable_release": {
+    "report": "C:\\Users\\Rababb\\Downloads\\WATai_Patch_Adaptive_Demo_2026-11-30",
+    "archive": "C:\\Users\\Rababb\\Downloads\\WATai_Patch_Adaptive_Demo_2026-11-30.zip",
+    "archive_bytes": 27021460,
+    "archive_sha256": "1047e84f3cd1f0ebd232b2fa854fb915ed5464edcc98e8bc3b30573e5baaf6a8",
+    "actual_cases": 3,
+    "adaptive_cases": 3,
+    "actual_budget_switches": 6,
+    "human_failures_audited": 18,
+    "new_policy_quality_labels": 0,
+    "deployment_ready": false,
+    "live_demo": "C:\\Users\\Rababb\\Downloads\\WATai_Patch_Adaptive_Demo_2026-11-30_Live_Demo",
+    "live_archive": "C:\\Users\\Rababb\\Downloads\\WATai_Patch_Adaptive_Demo_2026-11-30_Live_Demo.zip",
+    "live_archive_bytes": 3193301,
+    "live_archive_sha256": "542c4b930339e65b8279ff0628570efac8b0a793f6315e572a02c3798bfad65e"
+  },
+  "model_weights_sha256": "9c40f2e57c2e3cf7beecfab1fdc2deae6fa74bf56ca82d8c033c085aae50a9db",
+  "new_policy_human_labels": 0,
+  "deployment_ready": false,
+  "audio_in_git": "Only inside compact live-demo ZIP, not loose WAVs"
+}

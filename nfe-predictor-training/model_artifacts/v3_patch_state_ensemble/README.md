@@ -6,6 +6,12 @@ Extract it, then open its README. The archive includes actual weights,
 a recorded example input, labels and compact replay-verified training states.
 It requires NumPy 2.2.6 for inference; audio playback needs no Python.
 
+[Download the live audio demo](WATai_Patch_Adaptive_Live_Demo_2026-11-30.zip),
+extract the whole ZIP, then open `START_HERE.html`. The compact package includes
+playable audio, actual per-patch budget decisions, the model ZIP and experiment
+tables. The [full scientific report](../../docs/results/patch_state_demo_2026_11_30/DEMO_REPORT.pdf)
+includes all 18 reviewed-failure waveform/pitch analyses.
+
 ```bash
 python predict.py --input example_input.json --experimental --threshold .95
 ```

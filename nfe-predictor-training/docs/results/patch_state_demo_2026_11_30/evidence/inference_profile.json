@@ -1,0 +1,40 @@
+{
+  "schema": "patch-state-cpu-profile-v1",
+  "python": "3.11.0",
+  "numpy": "2.2.6",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "processor": "AMD64 Family 25 Model 33 Stepping 2, AuthenticAMD",
+  "load_ms_including_integrity_checks": 50.8786,
+  "model_sha256": "9c40f2e57c2e3cf7beecfab1fdc2deae6fa74bf56ca82d8c033c085aae50a9db",
+  "parameter_count": 9243,
+  "batches": [
+    {
+      "batch": 1,
+      "calls": 1000,
+      "predict_median_ms": 0.2634,
+      "predict_p95_ms": 0.3483899999999999,
+      "predict_p99_ms": 0.4517279999999999,
+      "cpu_hidden_summary_median_ms": 0.1085
+    },
+    {
+      "batch": 2,
+      "calls": 1000,
+      "predict_median_ms": 0.2598,
+      "predict_p95_ms": 0.30702999999999997,
+      "predict_p99_ms": 0.39766999999999997,
+      "cpu_hidden_summary_median_ms": 0.1057
+    },
+    {
+      "batch": 3,
+      "calls": 1000,
+      "predict_median_ms": 0.26385000000000003,
+      "predict_p95_ms": 0.3744449999999994,
+      "predict_p99_ms": 0.506276,
+      "cpu_hidden_summary_median_ms": 0.1073
+    }
+  ],
+  "repeat_prediction_exact": true,
+  "scope": "Warm single-input text extraction + frozen PCA + normalization + three MLP forwards + budget choice. CPU hidden summary reported separately. Excludes GPU transfer and TTS.",
+  "quality_validation": false,
+  "cross_machine_latency_guarantee": false
+}

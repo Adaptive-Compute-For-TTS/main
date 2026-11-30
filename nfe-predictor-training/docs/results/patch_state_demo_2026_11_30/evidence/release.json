@@ -1,0 +1,16 @@
+{
+  "selected_model": "models/all-reviewed-train-only/text+hidden-pca4-mlp-ensemble-epochs100",
+  "selection_note": "Three predeclared seeds averaged; PCA4 MLP chosen on repeatedly inspected development folds; preset .95 threshold and diagnostic-only range flag. Unknown outcomes remain unknown. Actual mixed-policy quality not yet reviewed.",
+  "source_commit": "3347889639bfcc549936b2e45264a6dbe03f42c1",
+  "source_sha256": "861a96543b208e23b29b27c736c6e9fbfd295cc7b4ba4069951dc6e508e22dab",
+  "capture_sidecar_sha256": "45fb6b13372219432342d90c82ad39b5f3cce53cef14380ea96cc66d44d822c3",
+  "scope": "Research candidate selected using previously inspected development folds; not an untouched final test",
+  "threshold_calibrated": false,
+  "deployment_ready": false,
+  "quality_team_protocol_approved": false,
+  "archive_sha256": "d8545a8a1a09bf6a3a5db0009580d91efc10b078c936cd07ee6bd54fa8cc6164",
+  "model_sha256": "9c40f2e57c2e3cf7beecfab1fdc2deae6fa74bf56ca82d8c033c085aae50a9db",
+  "numpy_reload_exact": true,
+  "standalone_no_torch_import": true,
+  "archive": "artifacts\\patch-state-ensemble-release-v1\\WATai_Patch_State_v1_Research_Candidate.zip"
+}

@@ -1,0 +1,29 @@
+[
+  {
+    "prompt_id": "p001",
+    "seed": 42,
+    "patch_decisions": 32,
+    "capture_median_ms": 0.819,
+    "prediction_median_ms": 0.35675,
+    "combined_median_ms": 1.1911,
+    "combined_p95_ms": 1.672065
+  },
+  {
+    "prompt_id": "p037",
+    "seed": 44,
+    "patch_decisions": 18,
+    "capture_median_ms": 0.8048,
+    "prediction_median_ms": 0.36955,
+    "combined_median_ms": 1.1704,
+    "combined_p95_ms": 1.6464349999999999
+  },
+  {
+    "prompt_id": "p010",
+    "seed": 42,
+    "patch_decisions": 42,
+    "capture_median_ms": 0.9803999999999999,
+    "prediction_median_ms": 0.5142500000000001,
+    "combined_median_ms": 1.4548,
+    "combined_p95_ms": 2.0614549999999996
+  }
+]

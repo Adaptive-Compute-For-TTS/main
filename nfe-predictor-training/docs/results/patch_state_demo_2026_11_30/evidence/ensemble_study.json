@@ -1,0 +1,401 @@
+{
+  "schema": "patch-state-experiment-v1",
+  "state_feature_schema": "prepatch-llm-pool16-delta-v1",
+  "source_sha256": "861a96543b208e23b29b27c736c6e9fbfd295cc7b4ba4069951dc6e508e22dab",
+  "capture_sidecar_sha256": "45fb6b13372219432342d90c82ad39b5f3cce53cef14380ea96cc66d44d822c3",
+  "source_commit": "3347889639bfcc549936b2e45264a6dbe03f42c1",
+  "source_dirty": false,
+  "known_contexts": 19,
+  "known_labels": 70,
+  "families": [
+    "p001",
+    "p004",
+    "p010",
+    "p037",
+    "p047"
+  ],
+  "saved_models": 6,
+  "comparison": [],
+  "models": [
+    {
+      "directory": "models/all-reviewed-train-only/text+hidden-pca4-mlp-ensemble-epochs100",
+      "fold": "all-reviewed-train-only",
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "seed": "ensemble42-43-44",
+      "epochs": 100,
+      "input_dim": 10,
+      "train_families": [
+        "p001",
+        "p004",
+        "p010",
+        "p037",
+        "p047"
+      ],
+      "heldout_families": [],
+      "normalizer_fit_ids": [
+        "patch-007ef2336597e8ec6f55",
+        "patch-028ff2516a90337513e8",
+        "patch-03bacc15bd8a00a8c105",
+        "patch-08fa201485decd6c0831",
+        "patch-106447468fd52bf23e6e",
+        "patch-30b38caddcf8e8b5b252",
+        "patch-37ddab283602fc2d1e14",
+        "patch-59718a41867638665343",
+        "patch-5a6bc5580eb909656da8",
+        "patch-705010090d56077f0cbc",
+        "patch-71b57205253780135d31",
+        "patch-825390667f0ae907f286",
+        "patch-93d196e637cc2fdccab1",
+        "patch-a8577f5aabdd4c3c080c",
+        "patch-cf65abef0588e3337355",
+        "patch-d72d42f8dd56c9deccb5",
+        "patch-dc0d98b543b96f93a5bf",
+        "patch-dc9439c0812fc08aee40",
+        "patch-ec5b77a94d5a0c11b56b"
+      ],
+      "evaluation_metrics": {
+        "observed": 70,
+        "brier": 0.03541768478955301,
+        "failures_predicted_pass_at_0_5": 1,
+        "passes_predicted_fail_at_0_5": 1
+      },
+      "train_fitted_baseline_metrics": {
+        "observed": 70,
+        "pass": 52,
+        "fail": 18,
+        "brier": 0.15750503685916464,
+        "failures_predicted_pass_at_0_5": 18,
+        "passes_predicted_fail_at_0_5": 0
+      },
+      "checkpoint_reload_exact": true,
+      "max_numpy_torch_probability_difference": 1.2506024305025676e-07,
+      "ensemble_seeds": [
+        42,
+        43,
+        44
+      ],
+      "range_guard": false
+    },
+    {
+      "directory": "models/heldout-p001/text+hidden-pca4-mlp-ensemble-epochs100",
+      "fold": "heldout-p001",
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "seed": "ensemble42-43-44",
+      "epochs": 100,
+      "input_dim": 10,
+      "train_families": [
+        "p004",
+        "p010",
+        "p037",
+        "p047"
+      ],
+      "heldout_families": [
+        "p001"
+      ],
+      "normalizer_fit_ids": [
+        "patch-007ef2336597e8ec6f55",
+        "patch-028ff2516a90337513e8",
+        "patch-03bacc15bd8a00a8c105",
+        "patch-08fa201485decd6c0831",
+        "patch-106447468fd52bf23e6e",
+        "patch-37ddab283602fc2d1e14",
+        "patch-59718a41867638665343",
+        "patch-705010090d56077f0cbc",
+        "patch-825390667f0ae907f286",
+        "patch-a8577f5aabdd4c3c080c",
+        "patch-d72d42f8dd56c9deccb5",
+        "patch-dc9439c0812fc08aee40",
+        "patch-ec5b77a94d5a0c11b56b"
+      ],
+      "evaluation_metrics": {
+        "observed": 22,
+        "brier": 0.11899558394279298,
+        "failures_predicted_pass_at_0_5": 2,
+        "passes_predicted_fail_at_0_5": 1
+      },
+      "train_fitted_baseline_metrics": {
+        "observed": 22,
+        "pass": 15,
+        "fail": 7,
+        "brier": 0.1802508297563243,
+        "failures_predicted_pass_at_0_5": 7,
+        "passes_predicted_fail_at_0_5": 0
+      },
+      "checkpoint_reload_exact": true,
+      "max_numpy_torch_probability_difference": 1.5694963639845128e-07,
+      "ensemble_seeds": [
+        42,
+        43,
+        44
+      ],
+      "range_guard": false
+    },
+    {
+      "directory": "models/heldout-p004/text+hidden-pca4-mlp-ensemble-epochs100",
+      "fold": "heldout-p004",
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "seed": "ensemble42-43-44",
+      "epochs": 100,
+      "input_dim": 10,
+      "train_families": [
+        "p001",
+        "p010",
+        "p037",
+        "p047"
+      ],
+      "heldout_families": [
+        "p004"
+      ],
+      "normalizer_fit_ids": [
+        "patch-007ef2336597e8ec6f55",
+        "patch-03bacc15bd8a00a8c105",
+        "patch-08fa201485decd6c0831",
+        "patch-30b38caddcf8e8b5b252",
+        "patch-37ddab283602fc2d1e14",
+        "patch-5a6bc5580eb909656da8",
+        "patch-71b57205253780135d31",
+        "patch-825390667f0ae907f286",
+        "patch-93d196e637cc2fdccab1",
+        "patch-a8577f5aabdd4c3c080c",
+        "patch-cf65abef0588e3337355",
+        "patch-dc0d98b543b96f93a5bf",
+        "patch-dc9439c0812fc08aee40"
+      ],
+      "evaluation_metrics": {
+        "observed": 23,
+        "brier": 0.20688919679407636,
+        "failures_predicted_pass_at_0_5": 0,
+        "passes_predicted_fail_at_0_5": 6
+      },
+      "train_fitted_baseline_metrics": {
+        "observed": 23,
+        "pass": 22,
+        "fail": 1,
+        "brier": 0.1742766836603435,
+        "failures_predicted_pass_at_0_5": 0,
+        "passes_predicted_fail_at_0_5": 10
+      },
+      "checkpoint_reload_exact": true,
+      "max_numpy_torch_probability_difference": 1.3456182779147952e-07,
+      "ensemble_seeds": [
+        42,
+        43,
+        44
+      ],
+      "range_guard": false
+    },
+    {
+      "directory": "models/heldout-p010/text+hidden-pca4-mlp-ensemble-epochs100",
+      "fold": "heldout-p010",
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "seed": "ensemble42-43-44",
+      "epochs": 100,
+      "input_dim": 10,
+      "train_families": [
+        "p001",
+        "p004",
+        "p037",
+        "p047"
+      ],
+      "heldout_families": [
+        "p010"
+      ],
+      "normalizer_fit_ids": [
+        "patch-007ef2336597e8ec6f55",
+        "patch-028ff2516a90337513e8",
+        "patch-106447468fd52bf23e6e",
+        "patch-30b38caddcf8e8b5b252",
+        "patch-37ddab283602fc2d1e14",
+        "patch-59718a41867638665343",
+        "patch-5a6bc5580eb909656da8",
+        "patch-705010090d56077f0cbc",
+        "patch-71b57205253780135d31",
+        "patch-93d196e637cc2fdccab1",
+        "patch-a8577f5aabdd4c3c080c",
+        "patch-cf65abef0588e3337355",
+        "patch-d72d42f8dd56c9deccb5",
+        "patch-dc0d98b543b96f93a5bf",
+        "patch-dc9439c0812fc08aee40",
+        "patch-ec5b77a94d5a0c11b56b"
+      ],
+      "evaluation_metrics": {
+        "observed": 9,
+        "brier": 0.05191563384976792,
+        "failures_predicted_pass_at_0_5": 0,
+        "passes_predicted_fail_at_0_5": 0
+      },
+      "train_fitted_baseline_metrics": {
+        "observed": 9,
+        "pass": 7,
+        "fail": 2,
+        "brier": 0.14605853310217817,
+        "failures_predicted_pass_at_0_5": 2,
+        "passes_predicted_fail_at_0_5": 0
+      },
+      "checkpoint_reload_exact": true,
+      "max_numpy_torch_probability_difference": 1.3629418138538796e-07,
+      "ensemble_seeds": [
+        42,
+        43,
+        44
+      ],
+      "range_guard": false
+    },
+    {
+      "directory": "models/heldout-p037/text+hidden-pca4-mlp-ensemble-epochs100",
+      "fold": "heldout-p037",
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "seed": "ensemble42-43-44",
+      "epochs": 100,
+      "input_dim": 10,
+      "train_families": [
+        "p001",
+        "p004",
+        "p010",
+        "p047"
+      ],
+      "heldout_families": [
+        "p037"
+      ],
+      "normalizer_fit_ids": [
+        "patch-028ff2516a90337513e8",
+        "patch-03bacc15bd8a00a8c105",
+        "patch-08fa201485decd6c0831",
+        "patch-106447468fd52bf23e6e",
+        "patch-30b38caddcf8e8b5b252",
+        "patch-37ddab283602fc2d1e14",
+        "patch-59718a41867638665343",
+        "patch-5a6bc5580eb909656da8",
+        "patch-705010090d56077f0cbc",
+        "patch-71b57205253780135d31",
+        "patch-825390667f0ae907f286",
+        "patch-93d196e637cc2fdccab1",
+        "patch-cf65abef0588e3337355",
+        "patch-d72d42f8dd56c9deccb5",
+        "patch-dc0d98b543b96f93a5bf",
+        "patch-dc9439c0812fc08aee40",
+        "patch-ec5b77a94d5a0c11b56b"
+      ],
+      "evaluation_metrics": {
+        "observed": 8,
+        "brier": 0.22395473713809916,
+        "failures_predicted_pass_at_0_5": 0,
+        "passes_predicted_fail_at_0_5": 3
+      },
+      "train_fitted_baseline_metrics": {
+        "observed": 8,
+        "pass": 5,
+        "fail": 3,
+        "brier": 0.1648136992385141,
+        "failures_predicted_pass_at_0_5": 3,
+        "passes_predicted_fail_at_0_5": 0
+      },
+      "checkpoint_reload_exact": true,
+      "max_numpy_torch_probability_difference": 1.2415426564604815e-07,
+      "ensemble_seeds": [
+        42,
+        43,
+        44
+      ],
+      "range_guard": false
+    },
+    {
+      "directory": "models/heldout-p047/text+hidden-pca4-mlp-ensemble-epochs100",
+      "fold": "heldout-p047",
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "seed": "ensemble42-43-44",
+      "epochs": 100,
+      "input_dim": 10,
+      "train_families": [
+        "p001",
+        "p004",
+        "p010",
+        "p037"
+      ],
+      "heldout_families": [
+        "p047"
+      ],
+      "normalizer_fit_ids": [
+        "patch-007ef2336597e8ec6f55",
+        "patch-028ff2516a90337513e8",
+        "patch-03bacc15bd8a00a8c105",
+        "patch-08fa201485decd6c0831",
+        "patch-106447468fd52bf23e6e",
+        "patch-30b38caddcf8e8b5b252",
+        "patch-59718a41867638665343",
+        "patch-5a6bc5580eb909656da8",
+        "patch-705010090d56077f0cbc",
+        "patch-71b57205253780135d31",
+        "patch-825390667f0ae907f286",
+        "patch-93d196e637cc2fdccab1",
+        "patch-a8577f5aabdd4c3c080c",
+        "patch-cf65abef0588e3337355",
+        "patch-d72d42f8dd56c9deccb5",
+        "patch-dc0d98b543b96f93a5bf",
+        "patch-ec5b77a94d5a0c11b56b"
+      ],
+      "evaluation_metrics": {
+        "observed": 8,
+        "brier": 0.33555222881453883,
+        "failures_predicted_pass_at_0_5": 3,
+        "passes_predicted_fail_at_0_5": 1
+      },
+      "train_fitted_baseline_metrics": {
+        "observed": 8,
+        "pass": 3,
+        "fail": 5,
+        "brier": 0.3762454758328695,
+        "failures_predicted_pass_at_0_5": 5,
+        "passes_predicted_fail_at_0_5": 0
+      },
+      "checkpoint_reload_exact": true,
+      "max_numpy_torch_probability_difference": 1.6150339277043457e-07,
+      "ensemble_seeds": [
+        42,
+        43,
+        44
+      ],
+      "range_guard": false
+    }
+  ],
+  "skipped": [],
+  "identical_state_input_conflicts": [
+    {
+      "nfe": 4,
+      "comparison_ids": [
+        "patch-106447468fd52bf23e6e",
+        "patch-d72d42f8dd56c9deccb5"
+      ],
+      "outcomes": [
+        false,
+        true
+      ]
+    }
+  ],
+  "overhead": [],
+  "collision_scope": "Text plus LLM summary inputs; solver probe variants additionally observe initial noise and velocity",
+  "versions": {
+    "python": "3.11.0",
+    "torch": "2.8.0+cpu",
+    "numpy": "2.2.6"
+  },
+  "evaluation_scope": "Exploratory leave-one-family-out development; these families have been inspected previously, not an untouched test",
+  "epoch_selection": "lowest training loss, preset epoch limits; no held-out threshold selection",
+  "thresholds_calibrated": false,
+  "final_model_selected": false,
+  "deployment_ready": false,
+  "quality_team_protocol_approved": false,
+  "human_labels_created": 0,
+  "state_features_available_before_target_solver": true,
+  "target_noise_used_as_input": false,
+  "ensemble_parent_study": "artifacts\\solver-feature-study-v1",
+  "ensemble_parent_source_commit": "a500002da2399c3b5049a73ed93b65c80737b545",
+  "range_policy": "diagnostic_only",
+  "scope": "Previously inspected development families; research only"
+}

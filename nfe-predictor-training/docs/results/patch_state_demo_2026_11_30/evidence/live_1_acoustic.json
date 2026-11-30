@@ -1,0 +1,126 @@
+{
+  "experiment_unit": "full_policy_trajectory",
+  "backend": "acoustic",
+  "generated_cases": 2,
+  "unique_waveforms": 2,
+  "new_human_reviews": 0,
+  "old_single_patch_labels_reused": false,
+  "provenance": {
+    "source_revision": "fe84f0f252abec382b24367d5b22498a7ce34dbb",
+    "code_sha256_lf_normalized": {
+      "nisqa/NISQA_model.py": "8f0addde02bb009ea4b890fa73df0e00263dd21a44f7c4ad6cee1efa84854dd0",
+      "nisqa/NISQA_lib.py": "f3ace1c00e21ae06e5d0fed9710f4e988c13685b2316a3b3ded46607fb25b71e"
+    },
+    "weights_sha256": {
+      "nisqa_tts.tar": "c556a954cd9536360b4fe6f524ad432816509cd22f436f345b281a7851360656",
+      "nisqa.tar": "7ec4cf937514dd3f8860b21e66fabd8ca87a168572675ef8d979c4c4ad2e805c"
+    },
+    "code_license": "MIT",
+    "weights_license": "CC-BY-NC-SA-4.0",
+    "device": "cpu",
+    "threads": 6,
+    "batch_size": 4,
+    "unique_wavs": 2,
+    "elapsed_s": {
+      "tts_naturalness": 2.760796199901961,
+      "transmitted_speech_dimensions": 1.131540699978359
+    },
+    "human_listening_performed": false,
+    "training_labels_changed": 0,
+    "domain_note": "NISQA-TTS is synthetic-speech naturalness; NISQA dimensions are auxiliary transmitted-speech evidence."
+  },
+  "results": [
+    {
+      "prompt_id": "p010",
+      "seed": 42,
+      "mode": "fixed_32",
+      "audio_sha256": "cc7e529bf26a3179304a0d956f34773047066711b60a1471e0da5a10395d0527",
+      "scores": {
+        "tts_naturalness:mos_pred": 3.886003017425537,
+        "transmitted_speech_dimensions:mos_pred": 4.458245754241943,
+        "transmitted_speech_dimensions:noi_pred": 3.955090045928955,
+        "transmitted_speech_dimensions:dis_pred": 4.4889326095581055,
+        "transmitted_speech_dimensions:col_pred": 4.262775897979736,
+        "transmitted_speech_dimensions:loud_pred": 3.9697399139404297
+      },
+      "tts_naturalness_delta": 0.0,
+      "paired_acoustic_metrics": {
+        "aligned_log_mel_rmse_db": 0.0,
+        "aligned_active_log_mel_rmse_db": 0.0,
+        "aligned_ending_400ms_log_mel_rmse_db": 0.0,
+        "aligned_target_context_log_mel_rmse_db": 0.0,
+        "aligned_pitch_error_semitones_median": 0.0,
+        "aligned_pitch_error_semitones_p95": 0.0,
+        "aligned_voicing_disagreement_fraction": 0.0,
+        "confident_paired_pitch_steps": 20,
+        "alignment_steps": 177,
+        "constrained_alignment": true,
+        "scope": "Post-generation difference diagnostics; no listening verdict or automatic quality threshold"
+      },
+      "signal": {
+        "duration_s": 3.52,
+        "peak_absolute": 0.8586593866348267,
+        "clipped_fraction": 0.0,
+        "rms": 0.14577416232634793,
+        "max_sample_jump": 0.233374185860157,
+        "max_sample_jump_time_s": 2.2643020833333334,
+        "active_spectral_flatness_median": 1.509365028750215e-06,
+        "active_high_frequency_fraction_p95": 0.981362100921052,
+        "active_spectral_flux_p95": 0.004271766585615631,
+        "longest_low_energy_run_ms": 190.0,
+        "ending_400ms_rms": 0.017374931145752566,
+        "ending_to_peak_rms_ratio": 4.937322177733922e-06,
+        "speech_activity_fraction": 0.8725212464589235,
+        "frame_length_ms": 40.0,
+        "hop_ms": 10.0
+      },
+      "quality_pass": null
+    },
+    {
+      "prompt_id": "p010",
+      "seed": 42,
+      "mode": "adaptive",
+      "audio_sha256": "039bbf10505744b6d281973725dd309ce846726e907e76db4e26474eacf36415",
+      "scores": {
+        "tts_naturalness:mos_pred": 3.847135066986084,
+        "transmitted_speech_dimensions:mos_pred": 4.642085552215576,
+        "transmitted_speech_dimensions:noi_pred": 3.9326372146606445,
+        "transmitted_speech_dimensions:dis_pred": 4.534065246582031,
+        "transmitted_speech_dimensions:col_pred": 4.190257549285889,
+        "transmitted_speech_dimensions:loud_pred": 4.320292949676514
+      },
+      "tts_naturalness_delta": -0.038867950439453125,
+      "paired_acoustic_metrics": {
+        "aligned_log_mel_rmse_db": 4.037520408630371,
+        "aligned_active_log_mel_rmse_db": 4.333978652954102,
+        "aligned_ending_400ms_log_mel_rmse_db": 3.1649675369262695,
+        "aligned_target_context_log_mel_rmse_db": 0.01014571450650692,
+        "aligned_pitch_error_semitones_median": 1.0000000000000009,
+        "aligned_pitch_error_semitones_p95": 4.400000000000002,
+        "aligned_voicing_disagreement_fraction": 0.0335195530726257,
+        "confident_paired_pitch_steps": 19,
+        "alignment_steps": 179,
+        "constrained_alignment": true,
+        "scope": "Post-generation difference diagnostics; no listening verdict or automatic quality threshold"
+      },
+      "signal": {
+        "duration_s": 3.36,
+        "peak_absolute": 0.7523214817047119,
+        "clipped_fraction": 0.0,
+        "rms": 0.14950930563671158,
+        "max_sample_jump": 0.20840909332036972,
+        "max_sample_jump_time_s": 2.2643020833333334,
+        "active_spectral_flatness_median": 1.4949247984908264e-06,
+        "active_high_frequency_fraction_p95": 0.9880143333507719,
+        "active_spectral_flux_p95": 0.0040440889030797685,
+        "longest_low_energy_run_ms": 100.0,
+        "ending_400ms_rms": 0.031147687411036754,
+        "ending_to_peak_rms_ratio": 0.0006237390430904874,
+        "speech_activity_fraction": 0.8931750741839762,
+        "frame_length_ms": 40.0,
+        "hop_ms": 10.0
+      },
+      "quality_pass": null
+    }
+  ]
+}

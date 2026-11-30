@@ -1,0 +1,318 @@
+{
+  "source_sha256": "861a96543b208e23b29b27c736c6e9fbfd295cc7b4ba4069951dc6e508e22dab",
+  "capture_sidecar_sha256": "45fb6b13372219432342d90c82ad39b5f3cce53cef14380ea96cc66d44d822c3",
+  "evaluated_known_contexts": 19,
+  "summaries": [
+    {
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "epochs": 100,
+      "seed": "ensemble42-43-44",
+      "scope": "development_family_holdout",
+      "threshold": 0.5,
+      "range_guard": false,
+      "contexts": 19,
+      "known_pass": 13,
+      "known_fail": 4,
+      "unknown": 2,
+      "nfe_counts": {
+        "4": 8,
+        "16": 6,
+        "8": 3,
+        "32": 2
+      },
+      "mean_target_nfe": 11.368421052631579,
+      "reference_emitted_nfe": 14240,
+      "selected_emitted_nfe": 13688,
+      "isolated_intervention_nfe_saved_fraction": 0.03876404494382024,
+      "failure_rate_among_reviewed": 0.23529411764705882,
+      "fallback_reason_counts": {}
+    },
+    {
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "epochs": 100,
+      "seed": "ensemble42-43-44",
+      "scope": "development_family_holdout",
+      "threshold": 0.5,
+      "range_guard": true,
+      "contexts": 19,
+      "known_pass": 16,
+      "known_fail": 2,
+      "unknown": 1,
+      "nfe_counts": {
+        "32": 17,
+        "16": 1,
+        "8": 1
+      },
+      "mean_target_nfe": 29.894736842105264,
+      "reference_emitted_nfe": 14240,
+      "selected_emitted_nfe": 14200,
+      "isolated_intervention_nfe_saved_fraction": 0.002808988764044895,
+      "failure_rate_among_reviewed": 0.1111111111111111,
+      "fallback_reason_counts": {
+        "Inputs exceed the recorded training feature ranges; use reference NFE 32.": 17
+      }
+    },
+    {
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "epochs": 100,
+      "seed": "ensemble42-43-44",
+      "scope": "development_family_holdout",
+      "threshold": 0.75,
+      "range_guard": false,
+      "contexts": 19,
+      "known_pass": 16,
+      "known_fail": 2,
+      "unknown": 1,
+      "nfe_counts": {
+        "32": 7,
+        "4": 5,
+        "16": 7
+      },
+      "mean_target_nfe": 18.736842105263158,
+      "reference_emitted_nfe": 14240,
+      "selected_emitted_nfe": 13860,
+      "isolated_intervention_nfe_saved_fraction": 0.026685393258427004,
+      "failure_rate_among_reviewed": 0.1111111111111111,
+      "fallback_reason_counts": {}
+    },
+    {
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "epochs": 100,
+      "seed": "ensemble42-43-44",
+      "scope": "development_family_holdout",
+      "threshold": 0.75,
+      "range_guard": true,
+      "contexts": 19,
+      "known_pass": 16,
+      "known_fail": 2,
+      "unknown": 1,
+      "nfe_counts": {
+        "32": 17,
+        "16": 2
+      },
+      "mean_target_nfe": 30.31578947368421,
+      "reference_emitted_nfe": 14240,
+      "selected_emitted_nfe": 14176,
+      "isolated_intervention_nfe_saved_fraction": 0.004494382022471877,
+      "failure_rate_among_reviewed": 0.1111111111111111,
+      "fallback_reason_counts": {
+        "Inputs exceed the recorded training feature ranges; use reference NFE 32.": 17
+      }
+    },
+    {
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "epochs": 100,
+      "seed": "ensemble42-43-44",
+      "scope": "development_family_holdout",
+      "threshold": 0.95,
+      "range_guard": false,
+      "contexts": 19,
+      "known_pass": 18,
+      "known_fail": 0,
+      "unknown": 1,
+      "nfe_counts": {
+        "32": 12,
+        "4": 2,
+        "16": 4,
+        "8": 1
+      },
+      "mean_target_nfe": 24.42105263157895,
+      "reference_emitted_nfe": 14240,
+      "selected_emitted_nfe": 14064,
+      "isolated_intervention_nfe_saved_fraction": 0.012359550561797716,
+      "failure_rate_among_reviewed": 0.0,
+      "fallback_reason_counts": {
+        "No supported budget meets the experimental threshold; use reference NFE 32.": 6
+      }
+    },
+    {
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "epochs": 100,
+      "seed": "ensemble42-43-44",
+      "scope": "development_family_holdout",
+      "threshold": 0.95,
+      "range_guard": true,
+      "contexts": 19,
+      "known_pass": 18,
+      "known_fail": 0,
+      "unknown": 1,
+      "nfe_counts": {
+        "32": 19
+      },
+      "mean_target_nfe": 32.0,
+      "reference_emitted_nfe": 14240,
+      "selected_emitted_nfe": 14240,
+      "isolated_intervention_nfe_saved_fraction": 0.0,
+      "failure_rate_among_reviewed": 0.0,
+      "fallback_reason_counts": {
+        "Inputs exceed the recorded training feature ranges; use reference NFE 32.": 17
+      }
+    },
+    {
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "epochs": 100,
+      "seed": "ensemble42-43-44",
+      "scope": "training_overlap",
+      "threshold": 0.5,
+      "range_guard": false,
+      "contexts": 19,
+      "known_pass": 17,
+      "known_fail": 1,
+      "unknown": 1,
+      "nfe_counts": {
+        "8": 3,
+        "4": 10,
+        "32": 3,
+        "16": 3
+      },
+      "mean_target_nfe": 10.947368421052632,
+      "reference_emitted_nfe": 14240,
+      "selected_emitted_nfe": 13552,
+      "isolated_intervention_nfe_saved_fraction": 0.04831460674157306,
+      "failure_rate_among_reviewed": 0.05555555555555555,
+      "fallback_reason_counts": {}
+    },
+    {
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "epochs": 100,
+      "seed": "ensemble42-43-44",
+      "scope": "training_overlap",
+      "threshold": 0.5,
+      "range_guard": true,
+      "contexts": 19,
+      "known_pass": 17,
+      "known_fail": 1,
+      "unknown": 1,
+      "nfe_counts": {
+        "8": 3,
+        "4": 10,
+        "32": 3,
+        "16": 3
+      },
+      "mean_target_nfe": 10.947368421052632,
+      "reference_emitted_nfe": 14240,
+      "selected_emitted_nfe": 13552,
+      "isolated_intervention_nfe_saved_fraction": 0.04831460674157306,
+      "failure_rate_among_reviewed": 0.05555555555555555,
+      "fallback_reason_counts": {}
+    },
+    {
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "epochs": 100,
+      "seed": "ensemble42-43-44",
+      "scope": "training_overlap",
+      "threshold": 0.75,
+      "range_guard": false,
+      "contexts": 19,
+      "known_pass": 17,
+      "known_fail": 0,
+      "unknown": 2,
+      "nfe_counts": {
+        "16": 4,
+        "4": 7,
+        "8": 4,
+        "32": 4
+      },
+      "mean_target_nfe": 13.263157894736842,
+      "reference_emitted_nfe": 14240,
+      "selected_emitted_nfe": 13596,
+      "isolated_intervention_nfe_saved_fraction": 0.04522471910112358,
+      "failure_rate_among_reviewed": 0.0,
+      "fallback_reason_counts": {}
+    },
+    {
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "epochs": 100,
+      "seed": "ensemble42-43-44",
+      "scope": "training_overlap",
+      "threshold": 0.75,
+      "range_guard": true,
+      "contexts": 19,
+      "known_pass": 17,
+      "known_fail": 0,
+      "unknown": 2,
+      "nfe_counts": {
+        "16": 4,
+        "4": 7,
+        "8": 4,
+        "32": 4
+      },
+      "mean_target_nfe": 13.263157894736842,
+      "reference_emitted_nfe": 14240,
+      "selected_emitted_nfe": 13596,
+      "isolated_intervention_nfe_saved_fraction": 0.04522471910112358,
+      "failure_rate_among_reviewed": 0.0,
+      "fallback_reason_counts": {}
+    },
+    {
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "epochs": 100,
+      "seed": "ensemble42-43-44",
+      "scope": "training_overlap",
+      "threshold": 0.95,
+      "range_guard": false,
+      "contexts": 19,
+      "known_pass": 18,
+      "known_fail": 0,
+      "unknown": 1,
+      "nfe_counts": {
+        "32": 12,
+        "4": 3,
+        "8": 2,
+        "16": 2
+      },
+      "mean_target_nfe": 23.36842105263158,
+      "reference_emitted_nfe": 14240,
+      "selected_emitted_nfe": 14012,
+      "isolated_intervention_nfe_saved_fraction": 0.016011235955056158,
+      "failure_rate_among_reviewed": 0.0,
+      "fallback_reason_counts": {
+        "No supported budget meets the experimental threshold; use reference NFE 32.": 3
+      }
+    },
+    {
+      "recipe": "text+hidden-pca4",
+      "method": "mlp_ensemble",
+      "epochs": 100,
+      "seed": "ensemble42-43-44",
+      "scope": "training_overlap",
+      "threshold": 0.95,
+      "range_guard": true,
+      "contexts": 19,
+      "known_pass": 18,
+      "known_fail": 0,
+      "unknown": 1,
+      "nfe_counts": {
+        "32": 12,
+        "4": 3,
+        "8": 2,
+        "16": 2
+      },
+      "mean_target_nfe": 23.36842105263158,
+      "reference_emitted_nfe": 14240,
+      "selected_emitted_nfe": 14012,
+      "isolated_intervention_nfe_saved_fraction": 0.016011235955056158,
+      "failure_rate_among_reviewed": 0.0,
+      "fallback_reason_counts": {
+        "No supported budget meets the experimental threshold; use reference NFE 32.": 3
+      }
+    }
+  ],
+  "threshold_calibrated": false,
+  "deployment_ready": false,
+  "human_labels_created": 0,
+  "scope": "Known-context development; presets and unguarded diagnostics are not approved serving policies",
+  "cost_scope": "Actual emitted NFE for isolated target-patch interventions, not new policy trajectories or timing",
+  "independent_final_test": false
+}

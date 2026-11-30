@@ -1,0 +1,66 @@
+[
+  {
+    "policy": "fixed_target_4",
+    "contexts": 19,
+    "known_pass": 10,
+    "known_fail": 9,
+    "unknown": 0,
+    "nfe_counts": {
+      "4": 19
+    },
+    "mean_target_nfe": 4.0,
+    "reference_emitted_nfe": 14240,
+    "selected_emitted_nfe": 13676,
+    "isolated_intervention_nfe_saved_fraction": 0.03960674157303368,
+    "failure_rate_among_reviewed": 0.47368421052631576,
+    "fallback_reason_counts": {}
+  },
+  {
+    "policy": "fixed_target_8",
+    "contexts": 19,
+    "known_pass": 10,
+    "known_fail": 6,
+    "unknown": 3,
+    "nfe_counts": {
+      "8": 19
+    },
+    "mean_target_nfe": 8.0,
+    "reference_emitted_nfe": 14240,
+    "selected_emitted_nfe": 13432,
+    "isolated_intervention_nfe_saved_fraction": 0.05674157303370786,
+    "failure_rate_among_reviewed": 0.375,
+    "fallback_reason_counts": {}
+  },
+  {
+    "policy": "fixed_target_16",
+    "contexts": 19,
+    "known_pass": 14,
+    "known_fail": 3,
+    "unknown": 2,
+    "nfe_counts": {
+      "16": 19
+    },
+    "mean_target_nfe": 16.0,
+    "reference_emitted_nfe": 14240,
+    "selected_emitted_nfe": 13808,
+    "isolated_intervention_nfe_saved_fraction": 0.030337078651685445,
+    "failure_rate_among_reviewed": 0.17647058823529413,
+    "fallback_reason_counts": {}
+  },
+  {
+    "policy": "fixed_target_32",
+    "contexts": 19,
+    "known_pass": 18,
+    "known_fail": 0,
+    "unknown": 1,
+    "nfe_counts": {
+      "32": 19
+    },
+    "mean_target_nfe": 32.0,
+    "reference_emitted_nfe": 14240,
+    "selected_emitted_nfe": 14240,
+    "isolated_intervention_nfe_saved_fraction": 0.0,
+    "failure_rate_among_reviewed": 0.0,
+    "fallback_reason_counts": {}
+  }
+]

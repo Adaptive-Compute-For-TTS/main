@@ -1,0 +1,6 @@
+{
+  "historical_report_field": "solver-feature-study-v1 target_noise_used_as_input was incorrectly False",
+  "correction": "The +probe ablations use initial noise and velocity after the common t=0 call. The selected PCA4 ensemble does not use noise or probe features.",
+  "original_report_preserved": true,
+  "training_weights_changed": false
+}

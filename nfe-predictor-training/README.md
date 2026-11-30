@@ -14,6 +14,10 @@ outcomes across five reviewed prompt families. The new model uses causal LLM
 hidden state as well as text counts and patch index. Its three seeded MLPs
 estimate quality separately for each supported NFE, before each audio patch.
 See the [saved model and preprocessing](model_artifacts/v3_patch_state_ensemble/README.md).
+The [compact playable demo](model_artifacts/v3_patch_state_ensemble/WATai_Patch_Adaptive_Live_Demo_2026-11-30.zip)
+shows actual learned budget switches, and the
+[scientific report](docs/results/patch_state_demo_2026_11_30/DEMO_REPORT.pdf)
+contains feature comparisons, quality/cost measurements and failure analysis.
 
 These are initial research experiments under two preserved protocol identifiers.
 The [protocol-unification proposal](docs/protocol_unification_proposal.md) needs

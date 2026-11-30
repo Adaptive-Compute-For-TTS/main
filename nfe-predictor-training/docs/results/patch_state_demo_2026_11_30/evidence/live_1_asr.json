@@ -1,0 +1,132 @@
+{
+  "experiment_unit": "full_policy_trajectory",
+  "backend": "asr",
+  "generated_cases": 2,
+  "unique_waveforms": 2,
+  "new_human_reviews": 0,
+  "old_single_patch_labels_reused": false,
+  "provenance": {
+    "asr_settings": {
+      "model": "small",
+      "device": "cpu",
+      "compute_type": "int8",
+      "language": "en",
+      "beam_size": 5,
+      "temperature": 0.0,
+      "condition_on_previous_text": false
+    },
+    "asr_source_sha256": "c19db7b9788f5639fd00079834dffbcb7f2bfdfb1311b980a0dbe0589e2476cc"
+  },
+  "results": [
+    {
+      "prompt_id": "p010",
+      "seed": 42,
+      "mode": "fixed_32",
+      "audio_sha256": "cc7e529bf26a3179304a0d956f34773047066711b60a1471e0da5a10395d0527",
+      "validation": {
+        "ok": true,
+        "flags": [],
+        "signal_ok": true,
+        "checks": {
+          "duration_s": 3.52,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak": 0.8586593866348267,
+          "rms": 0.14577416232634796,
+          "non_finite_samples": 0,
+          "clipped_samples": 0,
+          "leading_silence_s": 0.04,
+          "trailing_silence_s": 0.16,
+          "longest_gap_s": 0.06,
+          "num_patches": 22,
+          "max_generate_length": 100,
+          "cap_s": 16.0,
+          "at_cap": false,
+          "cap_source": "patches"
+        },
+        "thresholds": {
+          "min_seconds": 0.5,
+          "min_peak": 0.01,
+          "min_rms": 0.0001,
+          "max_peak": 0.95,
+          "clip_level": 0.999,
+          "max_leading_silence_s": 0.5,
+          "min_trailing_silence_s": 0.05,
+          "max_internal_gap_s": 1.0,
+          "frame_s": 0.02,
+          "silence_below_peak_db": 40.0,
+          "patch_seconds": 0.16,
+          "cap_tolerance_s": 0.01
+        },
+        "version": "0.1.0"
+      },
+      "asr": {
+        "scored": true,
+        "sim_ref": null,
+        "wer": 0.0,
+        "cer": 0.0,
+        "transcript": "Your total comes to $42.75.",
+        "sim_model": null,
+        "asr_model": "faster-whisper-small",
+        "errors": []
+      },
+      "quality_pass": null
+    },
+    {
+      "prompt_id": "p010",
+      "seed": 42,
+      "mode": "adaptive",
+      "audio_sha256": "039bbf10505744b6d281973725dd309ce846726e907e76db4e26474eacf36415",
+      "validation": {
+        "ok": true,
+        "flags": [
+          "abrupt_end"
+        ],
+        "signal_ok": false,
+        "checks": {
+          "duration_s": 3.36,
+          "sample_rate": 48000,
+          "channels": 1,
+          "peak": 0.7523214817047119,
+          "rms": 0.14950930563671158,
+          "non_finite_samples": 0,
+          "clipped_samples": 0,
+          "leading_silence_s": 0.04,
+          "trailing_silence_s": 0.04,
+          "longest_gap_s": 0.06,
+          "num_patches": 21,
+          "max_generate_length": 100,
+          "cap_s": 16.0,
+          "at_cap": false,
+          "cap_source": "patches"
+        },
+        "thresholds": {
+          "min_seconds": 0.5,
+          "min_peak": 0.01,
+          "min_rms": 0.0001,
+          "max_peak": 0.95,
+          "clip_level": 0.999,
+          "max_leading_silence_s": 0.5,
+          "min_trailing_silence_s": 0.05,
+          "max_internal_gap_s": 1.0,
+          "frame_s": 0.02,
+          "silence_below_peak_db": 40.0,
+          "patch_seconds": 0.16,
+          "cap_tolerance_s": 0.01
+        },
+        "version": "0.1.0"
+      },
+      "asr": {
+        "scored": true,
+        "sim_ref": null,
+        "wer": 0.0,
+        "cer": 0.0,
+        "transcript": "Your total comes to $42.75.",
+        "sim_model": null,
+        "asr_model": "faster-whisper-small",
+        "errors": []
+      },
+      "quality_pass": null
+    }
+  ]
+}
