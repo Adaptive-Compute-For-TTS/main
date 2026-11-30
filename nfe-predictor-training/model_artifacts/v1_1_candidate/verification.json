@@ -1,0 +1,19 @@
+{
+  "local_date": "2026-11-30",
+  "timezone": "America/Toronto",
+  "branch": "rababb/feature/nfe-predictor-training",
+  "cpu_suite": {
+    "passed": 217,
+    "failed": 0,
+    "optional_skipped": 5
+  },
+  "archive_sha256": "f3a1bea06bca253e291f2a50870a49597b65955ebb6cd321ad27e9c923f8194f",
+  "weights_retrained": false,
+  "human_labels_changed": 0,
+  "default_example_nfe": 32,
+  "experimental_example_nfe": 4,
+  "threshold_default": 0.95,
+  "threshold_calibrated": false,
+  "deployment_ready": false,
+  "selected_quality_evaluation_scope": "Training/resubstitution and unreviewed contexts; no held-out quality claim"
+}

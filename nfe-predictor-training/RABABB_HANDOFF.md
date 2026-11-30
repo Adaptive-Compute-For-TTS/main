@@ -10,9 +10,9 @@ model files and analysis do not need to be merged into her model branch.
 | Requested deliverable | Artifact and verification |
 | --- | --- |
 | Reproducible training code | Existing MLP/trainer, masked loss, seeded loaders and train-only normalization; [candidate build command](model_artifacts/v1_candidate/README.md#reproduce-the-frozen-candidate). |
-| Saved model and preprocessing | [Frozen v1 model ZIP](model_artifacts/v1_candidate/WATai_NFE_Predictor_v1_Candidate.zip): actual NPZ/checkpoint, feature code, mean/std, source reviews, requirements, inference and hashes. |
+| Saved model and preprocessing | [v1.1 selector package](model_artifacts/v1_1_candidate/README.md): unchanged actual v1 weights/preprocessing plus a tested experimental NFE decision layer. |
 | Quality failures versus compute | [Measured counts and paired audio analysis](docs/audio_quality_analysis.md#quality-failures-versus-compute), including unknown coverage and actual emitted NFE across complete utterances. |
-| Model handoff for Tony | [Model card](model_artifacts/v1_candidate/README.md) and [numerical parity/overhead report](model_artifacts/v1_candidate/standalone_benchmark_and_tony_parity.json). 72 cases matched his pinned adapter exactly. |
+| Model handoff for Tony | [Current model card](model_artifacts/v1_1_candidate/README.md) and [weight numerical parity/overhead report](model_artifacts/v1_candidate/standalone_benchmark_and_tony_parity.json). Weights are unchanged; 72 cases matched his pinned adapter exactly. |
 | Shared training/inference extractor | The canonical `features/` source is copied into the standalone bundle and verified against the input schema. No generated-audio features enter this pre-generation model. |
 | Feature ablations | [Six-recipe study](docs/partial_review_experiments.md): basic, richer counts, concatenation, PCA1 and pinned static text embeddings; 42 initial model fits. |
 | Failure analysis | [Original waveform, log-mel, pitch, voicing and ending plots](docs/audio_quality_analysis.md), plus paired TTS naturalness and auxiliary distortion scores for all 288 observations. |
@@ -35,8 +35,11 @@ python predict.py --prompt "Hello, how are you?" --patch-index 0
 ```
 
 The output contains uncalibrated pass estimates for observed heads. Unsupported
-heads are null. There is no validated NFE selection policy: `recommended_nfe`
-remains null and deployment-ready is false. Tony can use the weights and frozen
+heads are null. In v1.1, the default CLI and `recommend()` return reference NFE 32.
+Add `--experimental` / `experimental=True` to choose the cheapest supported budget
+above a preset threshold, with range/failure fallback to 32. The reviewed kettle
+example returns NFE 4. [Policy outcomes and coverage](docs/nfe_selection_policy.md)
+remain exploratory; deployment-ready is false. Tony can use the weights and frozen
 preprocessing for numerical integration; live patch-worker integration remains
 a separate step. No message or package has been sent to Tony automatically.
 
@@ -73,7 +76,8 @@ compatibility was reviewed, not executed. Cross-platform bitwise equivalence
 is not claimed. Original audio and pretrained external quality-model weights
 are not included in this Git branch.
 
-Verification: **204 CPU tests passed, 0 failed, 5 optional skipped**; the separate
+Current selector verification: **217 CPU tests passed, 0 failed, 5 optional skipped**;
+see the [v1.1 verification record](model_artifacts/v1_1_candidate/verification.json). The separate
 quality environment passed **7 integration tests**. Both environments passed
 `pip check`. The three upstream audioread deprecation warnings concern Python
 3.13 removals; this setup uses Python 3.11. See the

@@ -1,7 +1,8 @@
 """Standalone NumPy inference for a frozen canonical NFE predictor bundle.
 
 The packaged copy is named predict.py. No Torch, TTS or GPU is imported.
-Unobserved heads are hidden in score(); no unvalidated NFE policy is supplied.
+Unobserved heads are hidden in score(). recommend() returns a reference budget
+by default; adaptive threshold choices require explicit experimental opt-in.
 """
 from __future__ import annotations
 
@@ -13,6 +14,52 @@ from pathlib import Path
 import numpy as np
 
 from features import FEATURE_NAMES, extract_features
+
+
+DEFAULT_SELECTION_POLICY = {
+    'schema_version': 1, 'fallback_nfe': 32, 'experimental_threshold_default': .95,
+    'default_mode': 'reference_fallback', 'adaptive_mode_requires_explicit_opt_in': True,
+    'threshold_calibrated': False, 'deployment_ready': False,
+    'threshold_source': 'preset_not_selected_or_calibrated_from_validation_data',
+}
+
+
+def choose_nfe(probabilities, supported_budgets, *, threshold=.95, experimental=False,
+               outside_training_feature_range=False):
+    """Choose the cheapest supported qualifying budget, or the reference NFE.
+
+    A numerical threshold on uncalibrated scores is not a quality guarantee.
+    The default remains the fixed reference until adaptive research is enabled.
+    """
+    if (type(threshold) not in (int, float) or not np.isfinite(threshold)
+            or not 0 < threshold <= 1):
+        raise ValueError('threshold must be a finite number in (0, 1]')
+    if type(experimental) is not bool:
+        raise TypeError('experimental must be a bool')
+    result = {'nfe': 32, 'recommended_nfe': 32, 'selection_mode': 'reference_fallback',
+              'experimental_threshold': float(threshold), 'threshold_calibrated': False,
+              'deployment_ready': False, 'adaptive_choice': False}
+    if not experimental:
+        return {**result, 'reason': 'Adaptive selection is unvalidated; use the reference NFE 32.'}
+    if outside_training_feature_range:
+        return {**result, 'reason': 'Inputs exceed the recorded training feature ranges; use reference NFE 32.'}
+    eligible = []
+    for budget in supported_budgets:
+        if type(budget) is not int or budget not in (4, 6, 8, 10, 12, 16, 20, 24, 32):
+            raise ValueError('Unsupported budget axis')
+        value = probabilities.get(str(budget))
+        if (isinstance(value, bool) or not isinstance(value, (int, float, np.floating))
+                or not np.isfinite(value) or not 0 <= value <= 1):
+            raise ValueError('Supported budget requires a finite pass estimate in [0, 1]')
+        if value >= threshold:
+            eligible.append(budget)
+    if not eligible:
+        return {**result, 'reason': 'No supported budget meets the experimental threshold; use reference NFE 32.'}
+    selected = min(eligible)
+    return {**result, 'nfe': selected, 'recommended_nfe': selected,
+            'selection_mode': 'experimental_threshold', 'adaptive_choice': selected < 32,
+            'reason': f'NFE {selected} is the smallest supported budget with pass estimate '
+                      f'{probabilities[str(selected)]:.4f} >= preset {threshold:.4f}; this is uncalibrated research selection.'}
 
 
 class PredictorBundle:
@@ -30,6 +77,12 @@ class PredictorBundle:
             if hashlib.sha256(path.read_bytes()).hexdigest() != digest:
                 raise ValueError('Bundle file hash mismatch: ' + relative)
         self.metadata = json.loads((self.directory / 'metadata.json').read_text(encoding='utf-8'))
+        self.selection_policy = dict(DEFAULT_SELECTION_POLICY)
+        if 'selection_policy.json' in manifest:
+            policy = json.loads((self.directory / 'selection_policy.json').read_text(encoding='utf-8'))
+            if policy != DEFAULT_SELECTION_POLICY:
+                raise ValueError('Unsupported selection policy; use API/CLI arguments for experimental thresholds')
+            self.selection_policy = policy
         prep = json.loads((self.directory / 'preprocessing.json').read_text(encoding='utf-8'))
         names = [*FEATURE_NAMES, 'patch_index']
         self.budgets = tuple(self.metadata['budgets'])
@@ -75,6 +128,7 @@ class PredictorBundle:
         return 1 / (1 + np.exp(-np.clip(value, -700, 700)))
 
     def score(self, prompt, patch_index):
+        """Backward-compatible probability-only API; use recommend() for a budget."""
         probability = self.predict_proba(prompt, patch_index)
         raw = self._raw(prompt, patch_index)
         ranges = self.metadata['training_feature_range']
@@ -87,14 +141,31 @@ class PredictorBundle:
                 'recommended_nfe': None, 'deployment_ready': False,
                 'status': 'research_candidate_no_validated_selection_policy'}
 
+    def recommend(self, prompt, patch_index, *, experimental=False, threshold=None):
+        result = self.score(prompt, patch_index)
+        selected = choose_nfe(result['pass_probabilities'], self.supported,
+                              threshold=self.selection_policy['experimental_threshold_default'] if threshold is None else threshold,
+                              experimental=experimental,
+                              outside_training_feature_range=result['outside_training_feature_range'])
+        return {**result, **selected,
+                'status': 'experimental_uncalibrated_selector' if experimental else 'reference_budget_only'}
+
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--bundle', type=Path, default=Path(__file__).resolve().parent)
     parser.add_argument('--prompt', required=True)
     parser.add_argument('--patch-index', type=int, required=True)
+    parser.add_argument('--experimental', action='store_true', help='Enable uncalibrated adaptive choices for research')
+    parser.add_argument('--threshold', type=float, help='Experimental pass-score cutoff, not a calibrated quality guarantee')
+    parser.add_argument('--scores-only', action='store_true', help='Return the legacy probability-only result')
     args = parser.parse_args(argv)
-    print(json.dumps(PredictorBundle(args.bundle).score(args.prompt, args.patch_index), indent=2, allow_nan=False))
+    if args.scores_only and (args.experimental or args.threshold is not None):
+        parser.error('--scores-only cannot be combined with selection arguments')
+    model = PredictorBundle(args.bundle)
+    result = (model.score(args.prompt, args.patch_index) if args.scores_only else
+              model.recommend(args.prompt, args.patch_index, experimental=args.experimental, threshold=args.threshold))
+    print(json.dumps(result, indent=2, allow_nan=False))
     return 0
 
 

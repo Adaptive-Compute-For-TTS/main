@@ -1,5 +1,8 @@
 # WatAI NFE predictor v1 candidate
 
+The [v1.1 package](../v1_1_candidate/README.md) now adds actual NFE recommendations.
+This original v1 package is retained unchanged as the trained-weight source.
+
 This directory contains the trained, frozen model for Tony's numerical integration work. **It is not a validated final quality predictor.** The model was trained from actual reviewed labels; no unknown outcomes were filled automatically.
 
 - [Download the complete model ZIP](WATai_NFE_Predictor_v1_Candidate.zip): weights, CPU checkpoint, frozen feature extractor, preprocessing, inference script, training data/evidence, requirements and integrity manifest.

@@ -1,0 +1,77 @@
+{
+  "bundle_version": "v1.1-experimental-selector",
+  "archive": "WATai_NFE_Predictor_v1_1_Candidate.zip",
+  "archive_sha256": "f3a1bea06bca253e291f2a50870a49597b65955ebb6cd321ad27e9c923f8194f",
+  "source_archive_sha256": "04b8f881908ea885f622c1b5357fcc6f96a00d22816922f062cee80bb9dcdd3b",
+  "unchanged_model_and_preprocessing_sha256": {
+    "model.npz": "f1eea684c2efeb5f11b14d5fe8a5e8f5eadfec60cd72c3e856e68e007f592182",
+    "checkpoint.pt": "c126e61f85581e07a645d6a00285f45b7f6029b8b0b288182db45e1900f70041",
+    "preprocessing.json": "0b77e9babceb1a66382870c9e13033b62931475d1d4b82f534f55ba77154632c"
+  },
+  "default_example": {
+    "model_version": "watai-nfe-predictor-v1-candidate",
+    "pass_probabilities": {
+      "4": 0.9698047688988845,
+      "6": null,
+      "8": 0.7256541629524017,
+      "10": null,
+      "12": null,
+      "16": 0.7426916929314145,
+      "20": null,
+      "24": null,
+      "32": 0.9551504923778257
+    },
+    "supported_budgets": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "outside_training_feature_range": false,
+    "probability_semantics": "uncalibrated_pass_estimates",
+    "recommended_nfe": 32,
+    "deployment_ready": false,
+    "status": "reference_budget_only",
+    "nfe": 32,
+    "selection_mode": "reference_fallback",
+    "experimental_threshold": 0.95,
+    "threshold_calibrated": false,
+    "adaptive_choice": false,
+    "reason": "Adaptive selection is unvalidated; use the reference NFE 32."
+  },
+  "experimental_example": {
+    "model_version": "watai-nfe-predictor-v1-candidate",
+    "pass_probabilities": {
+      "4": 0.9698047688988845,
+      "6": null,
+      "8": 0.7256541629524017,
+      "10": null,
+      "12": null,
+      "16": 0.7426916929314145,
+      "20": null,
+      "24": null,
+      "32": 0.9551504923778257
+    },
+    "supported_budgets": [
+      4,
+      8,
+      16,
+      32
+    ],
+    "outside_training_feature_range": false,
+    "probability_semantics": "uncalibrated_pass_estimates",
+    "recommended_nfe": 4,
+    "deployment_ready": false,
+    "status": "experimental_uncalibrated_selector",
+    "nfe": 4,
+    "selection_mode": "experimental_threshold",
+    "experimental_threshold": 0.95,
+    "threshold_calibrated": false,
+    "adaptive_choice": true,
+    "reason": "NFE 4 is the smallest supported budget with pass estimate 0.9698 >= preset 0.9500; this is uncalibrated research selection."
+  },
+  "weights_retrained": false,
+  "human_labels_changed": 0,
+  "deployment_ready": false,
+  "threshold_calibrated": false
+}

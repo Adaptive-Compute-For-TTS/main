@@ -21,7 +21,7 @@ from experiments.partial_review import run, write_json
 from features import FEATURE_NAMES, extract_features
 from models.mlp import PatchNFEPredictor
 from training.contracts import FEATURE_SCHEMA_VERSION
-from training.predictor_bundle import PredictorBundle
+from training.predictor_bundle import DEFAULT_SELECTION_POLICY, PredictorBundle
 from training.targets import build_targets, read_observations
 
 PROJECT = Path(__file__).resolve().parents[1]
@@ -76,6 +76,7 @@ def build_candidate(observations, output, *, epoch_budgets=(20, 100, 300),
     checkpoint.update(metadata=metadata, preprocessing=prep)
     torch.save(checkpoint, bundle / 'checkpoint.pt')
     shutil.copy2(PROJECT / 'training/predictor_bundle.py', bundle / 'predict.py')
+    write_json(bundle / 'selection_policy.json', DEFAULT_SELECTION_POLICY)
     (bundle / 'features').mkdir()
     for filename in ('__init__.py', 'basic.py', 'extractor.py'):
         shutil.copy2(PROJECT / 'features' / filename, bundle / 'features' / filename)
@@ -136,8 +137,10 @@ From this directory:
 python predict.py --prompt "The kettle is already on the stove." --patch-index 0
 ```
 
-The score reports uncalibrated pass estimates and marks unsupported budgets null.
-recommended_nfe remains null: this candidate has no validated selection policy.
+The default recommendation is reference NFE 32. Add --experimental to choose the
+smallest supported budget above the preset --threshold (default .95) within the
+recorded training feature ranges. These are uncalibrated research choices, not
+a validated serving policy. --scores-only preserves the probability-only API.
 outside_training_feature_range is a simple range diagnostic, not an OOD guarantee.
 Tony can load model.npz and preprocessing.json with the existing numerical adapter.
 No live patch-worker integration or production rollout is claimed.
@@ -176,8 +179,9 @@ checkpoint.pt is for CPU evaluation; inference uses model.npz without pickle.
                                cwd=bundle, capture_output=True, text=True, timeout=30)
     if completed.returncode:
         raise RuntimeError(completed.stderr)
-    if json.loads(completed.stdout)['recommended_nfe'] is not None:
-        raise AssertionError('Unvalidated candidate supplied a serving policy')
+    default_result = json.loads(completed.stdout)
+    if default_result['nfe'] != 32 or default_result['selection_mode'] != 'reference_fallback':
+        raise AssertionError('Unvalidated candidate did not use the reference default')
     # The standalone smoke may create __pycache__; only manifest-bound files go in the ZIP.
     archive = output / 'WATai_NFE_Predictor_v1_Candidate.zip'
     manifest = json.loads((bundle / 'SHA256.json').read_text(encoding='utf-8'))
