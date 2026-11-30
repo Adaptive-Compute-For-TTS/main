@@ -1,0 +1,104 @@
+"""Actual state-aware patch rollouts; no old listening labels are reused."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+from pathlib import Path
+import statistics
+import time
+
+
+def write(path,value):Path(path).write_bytes((json.dumps(value,indent=2,allow_nan=False)+'\n').encode())
+
+
+def main():
+    p=argparse.ArgumentParser(description=__doc__)
+    for name in ('model','observations','output'):p.add_argument('--'+name,type=Path,required=True)
+    p.add_argument('--threshold',type=float,required=True)
+    p.add_argument('--cases',default='p001:42,p037:44,p038:45')
+    p.add_argument('--repeats',type=int,default=2)
+    a=p.parse_args()
+    if a.output.exists() or a.repeats<2 or not 0<a.threshold<=1:p.error('Use a new output, >=2 repeats and valid explicit cutoff')
+    import torch
+    import soundfile as sf
+    from dots_tts.runtime import DotsTtsRuntime
+    from adaptive_nfe.executor import Executor
+    from adaptive_nfe.fixed_nfe import generate_fixed_nfe
+    from training.pilot_capture import seed_all
+    from training.state_predictor import StatePredictor
+    from training.state_policy_generation import generate_state_policy
+    from scripts.generate_patch_pilot import load_pinned_runtime
+    if not torch.cuda.is_available():raise RuntimeError('Use the separate functioning GPU collection environment')
+    torch.set_num_threads(1);torch.use_deterministic_algorithms(True)
+    torch.backends.cudnn.benchmark=False;torch.backends.cudnn.deterministic=True
+    model=StatePredictor(a.model)
+    data=[json.loads(l) for l in a.observations.read_text(encoding='utf-8').splitlines() if l.strip()]
+    texts={r['prompt_id']:r['text'] for r in data}
+    cases=[(pid,int(seed)) for pid,seed in (x.split(':') for x in a.cases.split(','))]
+    a.output.mkdir(parents=True)
+    identity={'status':'loading_model','cases':[{'prompt_id':pid,'seed':seed,'text':texts[pid]} for pid,seed in cases],
+              'max_patches':100,'repeats':a.repeats,'threshold':a.threshold,'threshold_calibrated':False,
+              'model_metadata':model.metadata,'model_sha256':hashlib.sha256((a.model/'model.npz').read_bytes()).hexdigest(),
+              'device':torch.cuda.get_device_name(0),'torch':str(torch.__version__),'hip':torch.version.hip,
+              'timing_scope':'Synchronized generate wall time; one fixed32 warmup per case, alternating repeated order',
+              'old_single_patch_labels_reused':False,'quality_pass':None}
+    write(a.output/'job.json',identity)
+    runtime=load_pinned_runtime(DotsTtsRuntime,model='dots-studio/dots.tts-soar',
+        checkpoint_id='dots-studio/dots.tts-soar@2f9b3e18d70d670d4c701da2dc55ded5755815ce',
+        precision='float16',max_generate_length=100)
+    executor=Executor(runtime.model)
+    trials=[];warmups=[]
+    def generate(pid,seed,mode,label):
+        identity.update(status='generating',current_case=f'{pid}:{seed}',current_mode=mode,trial=label)
+        write(a.output/'job.json',identity)
+        seed_all(seed);torch.cuda.synchronize();started=time.perf_counter()
+        kw=dict(text=texts[pid],prompt_audio_path=None,prompt_text=None,ode_method='euler',guidance_scale=1.2,speaker_scale=1.5)
+        if mode=='fixed_32':
+            fixed=generate_fixed_nfe(runtime,nfe=32,executor=executor,**kw)
+            result={'output':fixed.output,'nfe_per_patch':fixed.nfe_per_patch,'decisions':[]}
+        else:result=generate_state_policy(runtime,model,executor=executor,threshold=a.threshold,**kw)
+        torch.cuda.synchronize();elapsed=time.perf_counter()-started
+        audio=result['output']['audio'].detach().float().cpu().squeeze().numpy();rate=int(result['output']['sample_rate'])
+        directory=a.output/f'{pid}-seed{seed}'/mode/label;directory.mkdir(parents=True)
+        sf.write(directory/'audio.wav',audio,rate,subtype='FLOAT')
+        schedule=result['nfe_per_patch']
+        record={'prompt_id':pid,'seed':seed,'mode':mode,'trial':label,
+                'audio_path':(directory/'audio.wav').relative_to(a.output).as_posix(),
+                'audio_sha256':hashlib.sha256(audio.tobytes()).hexdigest(),'sample_rate':rate,'audio_s':len(audio)/rate,
+                'wall_s':elapsed,'num_patches':len(schedule),'nfe_per_patch':schedule,'emitted_nfe':sum(schedule),
+                'within_utterance_budget_switches':sum(x!=y for x,y in zip(schedule,schedule[1:])),
+                'at_patch_cap':len(schedule)>=100,'decisions':result['decisions'],
+                'quality_pass':None,'old_single_patch_labels_reused':False}
+        write(directory/'trace.json',record)
+        print(f'{pid} seed{seed} {mode} {label}: {elapsed:.2f}s, NFEs {schedule}',flush=True)
+        return record
+    try:
+        for pid,seed in cases:
+            warmups.append(generate(pid,seed,'fixed_32','warmup'))
+            for repeat in range(a.repeats):
+                order=('fixed_32','adaptive') if repeat%2==0 else ('adaptive','fixed_32')
+                for mode in order:
+                    trials.append(generate(pid,seed,mode,f'repeat-{repeat+1}'))
+                    write(a.output/'partial_trials.json',trials)
+        summary=[]
+        for pid,seed in cases:
+            ref=[r for r in trials if r['prompt_id']==pid and r['seed']==seed and r['mode']=='fixed_32']
+            for mode in ('fixed_32','adaptive'):
+                group=[r for r in trials if r['prompt_id']==pid and r['seed']==seed and r['mode']==mode]
+                if len({r['audio_sha256'] for r in group})!=1 or any(r['nfe_per_patch']!=group[0]['nfe_per_patch'] for r in group):
+                    raise RuntimeError('Same-seed policy replay was not exact')
+                median=statistics.median(r['wall_s'] for r in group)
+                summary.append({**group[0],'wall_s_median':median,'wall_s_min':min(r['wall_s'] for r in group),
+                    'wall_s_max':max(r['wall_s'] for r in group),'repeated_waveform_hash_exact':True,
+                    'time_saved_fraction':1-median/statistics.median(r['wall_s'] for r in ref),
+                    'emitted_nfe_saved_fraction':1-group[0]['emitted_nfe']/ref[0]['emitted_nfe']})
+        identity['status']='complete';write(a.output/'job.json',identity)
+        write(a.output/'report.json',{'identity':identity,'warmups':warmups,'trials':trials,'summary':summary,
+            'limitations':['New full-policy trajectories are unreviewed; old patch labels do not certify quality.',
+                           'Few case/seed pairs; measured switching and timing are not population quality validation.']})
+    except BaseException as exc:
+        identity.update(status='failed',error=repr(exc));write(a.output/'job.json',identity);raise
+
+
+if __name__=='__main__':main()

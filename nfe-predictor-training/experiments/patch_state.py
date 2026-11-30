@@ -9,6 +9,7 @@ import argparse
 from dataclasses import asdict
 import hashlib
 from itertools import product
+from functools import partial
 import json
 from pathlib import Path
 import platform
@@ -54,7 +55,7 @@ def read_rows(path):
 
 
 def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
-        recipes=('text5', 'text+state', 'text+hidden-pca4'), methods=('mlp','logistic')):
+        recipes=('text5', 'text+state', 'text+hidden-pca4'), methods=('mlp','small_mlp','logistic')):
     observations, capture, output = map(Path, (observations, capture, output))
     if output.exists():
         raise ValueError('Use a new experiment directory')
@@ -118,8 +119,10 @@ def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
                 supported = [n for i, n in enumerate(CANDIDATE_NFES) if a.m[:, i].sum()]
                 for count in epochs:
                     for seed, method in product(seeds, methods):
-                        factory = {'mlp':PatchNFEPredictor, 'logistic':LinearBudgetPredictor}[method]
-                        config = TrainingConfig(seed=seed, epochs=count, weight_decay=.01 if method=='logistic' else 0.)
+                        factory = {'mlp':PatchNFEPredictor,
+                                   'small_mlp':partial(PatchNFEPredictor,hidden_dims=(8,4)),
+                                   'logistic':LinearBudgetPredictor}[method]
+                        config = TrainingConfig(seed=seed, epochs=count, weight_decay=0. if method=='mlp' else .01)
                         history = []
                         # Epoch selection uses training loss only, never held-out labels.
                         model = train_mlp(a, a, config, history=history, model_factory=factory)
@@ -134,7 +137,7 @@ def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
                                 'max': train_x.max(axis=0).tolist(), 'fit_comparison_ids': [e.comparison_id for e in train],
                                 'fit_split': 'train'}
                         metadata = {'state_feature_schema': STATE_SCHEMA, 'recipe': recipe,
-                                    'method':method,'hidden_dims':[64,32] if method=='mlp' else [],
+                                    'method':method,'hidden_dims':{'mlp':[64,32],'small_mlp':[8,4],'logistic':[]}[method],
                                     'input_dim': int(train_x.shape[1]), 'budgets': list(CANDIDATE_NFES),
                                     'training_supported_budgets': supported, 'training_config': asdict(config),
                                     'train_families': sorted({e.prompt_family_id for e in train}),

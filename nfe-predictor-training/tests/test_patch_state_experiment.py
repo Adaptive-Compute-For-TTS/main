@@ -40,7 +40,7 @@ def test_state_experiment_has_train_only_normalization_and_exact_export(tmp_path
     write(capture/'progress.json',{'status':'complete','source_sha256':hashlib.sha256(DATA.read_bytes()).hexdigest()})
     write(capture/'SHA256.json',{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in capture.iterdir()})
     report=run(DATA,capture,tmp_path/'study',seeds=(7,),epochs=(1,))
-    assert report['saved_models']==24 and report['known_labels']==46
+    assert report['saved_models']==36 and report['known_labels']==46
     assert not report['deployment_ready'] and not report['final_model_selected']
     assert report['human_labels_created']==0
     for result in report['models']:
