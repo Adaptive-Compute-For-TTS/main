@@ -17,6 +17,9 @@ def load_state_checkpoint(path):
         model=LinearBudgetPredictor(metadata['input_dim'],len(metadata['budgets']))
     elif metadata['method'] in ('mlp','small_mlp'):
         model=PatchNFEPredictor(metadata['input_dim'],len(metadata['budgets']),hidden_dims=tuple(metadata['hidden_dims']))
+    elif metadata['method']=='mlp_ensemble':
+        from models.ensemble import SeedEnsemble
+        model=SeedEnsemble(metadata['input_dim'],len(metadata['budgets']),hidden_dims=tuple(metadata['hidden_dims']))
     else:
         raise ValueError('Unsupported checkpoint model method')
     model.load_state_dict(saved['model_state_dict']);model.eval()

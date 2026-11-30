@@ -43,11 +43,18 @@ class StatePredictor:
                 or np.any(self.std <= 0)):
             raise ValueError('Invalid state preprocessing')
         self.supported = self.metadata['training_supported_budgets']
+        self.ensemble_seeds = self.metadata.get('ensemble_seeds')
+        if self.ensemble_seeds is not None and self.ensemble_seeds != [42, 43, 44]:
+            raise ValueError('Expected the three predeclared research seeds')
+        self.range_policy = self.metadata.get('range_policy', 'reference_fallback')
+        if self.range_policy not in ('reference_fallback', 'diagnostic_only'):
+            raise ValueError('Unknown feature-range policy')
         dims = (width, *self.metadata.get('hidden_dims', [64,32]), 9)
         with np.load(self.directory / 'model.npz', allow_pickle=False) as arrays:
             self.weights = [(arrays[f'W{i}'].copy(), arrays[f'b{i}'].copy()) for i in range(len(dims)-1)]
         for i, (w, b) in enumerate(self.weights):
-            if w.shape != (dims[i], dims[i+1]) or b.shape != (dims[i+1],) or not np.isfinite(w).all() or not np.isfinite(b).all():
+            prefix = (3,) if self.ensemble_seeds is not None else ()
+            if w.shape != (*prefix, dims[i], dims[i+1]) or b.shape != (*prefix, dims[i+1]) or not np.isfinite(w).all() or not np.isfinite(b).all():
                 raise ValueError('Invalid state model weights')
 
     def score(self, prompt, patch_index, state_features, *, hidden=None,probe_features=None):
@@ -57,19 +64,24 @@ class StatePredictor:
                            hidden=hidden, projection=self.projection,probe_features=probe_features)
         value = (raw - self.mean) / self.std
         for i, (w, b) in enumerate(self.weights):
-            value = value @ w + b
+            value = (np.einsum('...i,...ij->...j', value, w) if self.ensemble_seeds is not None else value @ w) + b
             if i < len(self.weights)-1:
                 value = np.maximum(value, 0)
         if not np.isfinite(value).all():
             raise ValueError('Nonfinite state model output')
         probabilities = 1 / (1 + np.exp(-np.clip(value, -700, 700)))
+        if self.ensemble_seeds is not None:
+            probabilities = probabilities.mean(axis=0)
         return {'pass_probabilities': {str(b): float(p) if b in self.supported else None
                                       for b, p in zip(self.metadata['budgets'], probabilities)},
                 'outside_training_feature_range': bool(np.any(raw < self.minimum) or np.any(raw > self.maximum)),
                 'state_feature_schema': STATE_SCHEMA, 'deployment_ready': False,
-                'probability_semantics': 'uncalibrated_pass_estimates'}
+                'probability_semantics': 'uncalibrated_pass_estimates',
+                'range_policy': self.range_policy,
+                'ensemble_seeds': self.ensemble_seeds}
 
     def recommend(self, prompt, patch_index, state_features, *, hidden=None,probe_features=None, experimental=False, threshold=.95):
         scores = self.score(prompt, patch_index, state_features, hidden=hidden,probe_features=probe_features)
         return {**scores, **choose_nfe(scores['pass_probabilities'], self.supported, threshold=threshold,
-                   experimental=experimental, outside_training_feature_range=scores['outside_training_feature_range'])}
+                   experimental=experimental, outside_training_feature_range=(
+                       scores['outside_training_feature_range'] if self.range_policy == 'reference_fallback' else False))}

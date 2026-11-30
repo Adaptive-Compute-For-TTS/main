@@ -250,8 +250,9 @@ def main():
     for name in ('observations','capture','output'):parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--seeds',default='42,43,44');parser.add_argument('--epochs',default='20,100')
     parser.add_argument('--recipes',default='text5,text+state,text+hidden-pca4')
+    parser.add_argument('--methods',default='mlp,small_mlp,logistic')
     a=parser.parse_args()
-    result=run(a.observations,a.capture,a.output,seeds=tuple(map(int,a.seeds.split(','))),epochs=tuple(map(int,a.epochs.split(','))),recipes=tuple(a.recipes.split(',')))
+    result=run(a.observations,a.capture,a.output,seeds=tuple(map(int,a.seeds.split(','))),epochs=tuple(map(int,a.epochs.split(','))),recipes=tuple(a.recipes.split(',')),methods=tuple(a.methods.split(',')))
     print(json.dumps({'saved_models':result['saved_models'],'comparison':result['comparison']},indent=2))
 
 
