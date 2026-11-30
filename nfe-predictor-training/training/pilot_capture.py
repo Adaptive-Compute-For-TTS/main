@@ -51,7 +51,7 @@ def seed_all(seed: int) -> None:
 
 
 def build_pilot_hooks(model: Any, reference_nfe: int, target_patch: int | None,
-                      target_nfe: int | None):
+                      target_nfe: int | None, *, state_observer=None):
     """Return (scheduler, executor) using the installed patched dots.tts components."""
     try:
         from adaptive_nfe.scheduler import Scheduler, PatchInfo
@@ -67,6 +67,8 @@ def build_pilot_hooks(model: Any, reference_nfe: int, target_patch: int | None,
 
         def choose_nfe(self, info: PatchInfo) -> int:
             self.llm_hidden_by_patch[info.patch_index] = tensor_sha256(info.llm_hidden)
+            if state_observer is not None:
+                state_observer(info)
             if target_patch is not None and info.patch_index == target_patch:
                 return int(target_nfe)
             return reference_nfe
@@ -123,7 +125,7 @@ def build_pilot_hooks(model: Any, reference_nfe: int, target_patch: int | None,
 def generate_with_hooks(runtime: Any, *, text: str, seed: int, reference_nfe: int,
                         target_patch: int | None, target_nfe: int | None,
                         prompt_audio_path: str | None, speaker_scale: float,
-                        guidance_scale: float) -> dict[str, Any]:
+                        guidance_scale: float, state_observer=None) -> dict[str, Any]:
     """Return waveform and per-patch hashes; always restore installed hooks."""
     if getattr(runtime.model, '_optimize_enabled', False):
         raise ValueError('Pilot requires optimize=False; optimized path has variable-NFE cache overhead')
@@ -136,7 +138,8 @@ def generate_with_hooks(runtime: Any, *, text: str, seed: int, reference_nfe: in
     prepare_encoder = getattr(runtime.model, '_get_patch_encoder_inference', None)
     if prepare_encoder is not None:
         prepare_encoder()
-    scheduler, executor = build_pilot_hooks(runtime.model, reference_nfe, target_patch, target_nfe)
+    scheduler, executor = build_pilot_hooks(runtime.model, reference_nfe, target_patch, target_nfe,
+                                           state_observer=state_observer)
     ode, steps, cfg = runtime.resolve_sampling_options(
         ode_method='euler', num_steps=reference_nfe, guidance_scale=guidance_scale)
     if ode != 'euler' or int(steps) != reference_nfe:

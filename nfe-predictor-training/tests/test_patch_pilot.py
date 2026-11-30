@@ -225,6 +225,12 @@ def test_hooked_generator_with_fake_eager_runtime(monkeypatch):
     assert b['nfe_per_patch'] == [8,4,8]
     assert matching_prefix(a,b,1) == []
     assert a['patches'][1]['patch_output_hash'] != b['patches'][1]['patch_output_hash']
+    observed = []
+    replay = generate_with_hooks(rt, target_patch=None, target_nfe=None,
+                                 state_observer=lambda info: observed.append(info.patch_index), **common)
+    assert observed == [0, 1, 2]
+    assert replay['audio_sha256'] == a['audio_sha256']
+    assert replay['patches'] == a['patches']
     assert rt.model.nfe_scheduler is None
     assert rt.model.dit_executor is None
     # Early EOS is auditable, not a fabricated failure or a discarded run.
