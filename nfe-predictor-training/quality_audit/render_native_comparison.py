@@ -55,6 +55,16 @@ def build(run,output):
                 'human_quality':None,'within_utterance_budget_switches':r['within_utterance_budget_switches']}
             summaries.append(summary)
             players.append(f'<article><h3>{mode}</h3><audio controls preload="metadata" src="audio/{dest.name}"></audio><p>{r["emitted_nfe"]} NFEs · {r["num_patches"]} patches · {r["audio_s"]:.2f}s audio · WER {summary["asr_wer"]} · automatic naturalness {summary["naturalness"]:.3f} · listening quality: <strong>unreviewed</strong></p><p class="budgets">Actual patch NFEs: {html.escape(str(r["nfe_per_patch"]))}</p><details><summary>ASR transcript</summary><p>{html.escape(ar["asr"].get("transcript") or "Not available")}</p></details></article>')
+            if mode=='adaptive' and r.get('decisions'):
+                decisions=r['decisions']
+                if ([d['patch_index'] for d in decisions]!=list(range(r['num_patches']))
+                        or [d['nfe'] for d in decisions]!=r['nfe_per_patch']):raise ValueError('Adaptive explanation differs from executed schedule')
+                explanation=table(['Patch','NFE','P4','P8','P16','P32','Outside training range'],
+                    [(d['patch_index'],d['nfe'],*[f"{d['pass_probabilities'][str(n)]:.3f}" for n in (4,8,16,32)],d['outside_training_feature_range']) for d in decisions])
+                players[-1]=players[-1][:-len('</article>')]+('<details><summary>Why the model chose these patch budgets</summary>'
+                    '<p>Zero-based patch index; uncalibrated pass estimates with preset cutoff .95. '
+                    'The heads are independent and need not increase with NFE. There is no trained NFE10 head. '
+                    'Outside-range flags are diagnostic and do not veto this experimental policy.</p>'+explanation+'</details></article>')
         players.append('</div><a href="#top">Back to examples</a></section>')
     write(output/'evidence/comparison.json',summaries);csvfile(output/'native_comparison.csv',summaries)
     adaptive=[r for r in summaries if r['mode']=='adaptive']

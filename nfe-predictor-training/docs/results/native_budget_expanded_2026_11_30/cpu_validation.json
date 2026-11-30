@@ -1,0 +1,25 @@
+{
+  "command": "python -m pytest tests -q",
+  "passed": 293,
+  "failed": 0,
+  "skipped": 6,
+  "raw_log_sha256": "d4376de061f6893ecf608664dd8b1869ff0dd28957fac57d55d9ddb0ef987252",
+  "versions": {
+    "python": "3.11.0",
+    "torch": "2.8.0+cpu",
+    "numpy": "2.2.6",
+    "pytest": "8.4.2",
+    "soundfile": "0.13.1"
+  },
+  "platform": "Windows",
+  "expanded_mac_suite_executed": false,
+  "source_commit_at_publication": "51e89cc3f5bf33e74bbcc6a8f3b11e8823490bfa",
+  "source_dirty_at_publication": true,
+  "execution_source_sha256": {
+    "scripts/benchmark_native_budgets.py": "9762819685677e4aad085fea576e55b3fd38be13e665ab4a50d7f6245b474993",
+    "scripts/merge_native_comparisons.py": "da5af1bac69d282cb9becc8ce3b4f58298be1f9d331b4aee8c460c68863483f7",
+    "quality_audit/render_native_comparison.py": "05b0fc084d1814006fb376e684639f5079b9b099170fb2c813374138d408e69f",
+    "tests/test_merge_native_comparisons.py": "13283e5139ee66616f6084a24b744690eb1d5850f8f46c65536452c0d999ceeb"
+  },
+  "frozen_model_zip_sha256": "d8545a8a1a09bf6a3a5db0009580d91efc10b078c936cd07ee6bd54fa8cc6164"
+}

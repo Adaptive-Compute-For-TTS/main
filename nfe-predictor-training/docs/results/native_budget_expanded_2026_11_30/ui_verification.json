@@ -1,0 +1,250 @@
+{
+  "files_verified": 42,
+  "physical_nfe_checks": true,
+  "decoded": {
+    "title": "Native dots.tts comparison",
+    "cases": 10,
+    "media": [
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/cc7e529bf26a3179304a0d956f34773047066711b60a1471e0da5a10395d0527.wav",
+        "duration": 3.52,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/039bbf10505744b6d281973725dd309ce846726e907e76db4e26474eacf36415.wav",
+        "duration": 3.36,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/cf06de152f61a171199813279194bbaef5c4d939f7fda26326a81af22bc36122.wav",
+        "duration": 3.52,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/4a4314bed6f370aeeb69b9f3ff04ecfd2c120fd60604b34b066143ebacca7f81.wav",
+        "duration": 3.52,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/90f959baba0857997b2d15914e01801b8b22e80ac0c4aae0fa45221952c884fe.wav",
+        "duration": 6.4,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/db92ad523c10a1e6280ae645880584b31468b2886a91831792a7e3765ca01aee.wav",
+        "duration": 6.4,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/eb93c840159cd873f77d361064ff254ba0d7bf84fd9c99b5f52d5bba3c9d61e0.wav",
+        "duration": 6.24,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/57b6d9cc3c6420e4a751ace5b056b2f765be421b8d33a2c128da94f745fc9540.wav",
+        "duration": 6.08,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/7d7e891412dba699a97cf1a0fb911c346d483679e51fc95607ad15216e0f25bd.wav",
+        "duration": 2.56,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/7d7e891412dba699a97cf1a0fb911c346d483679e51fc95607ad15216e0f25bd.wav",
+        "duration": 2.56,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/69d92bc2e8ff38c924cd49c7bebac09d1c7b69bf091e46f4622fc1410e1f5b70.wav",
+        "duration": 2.56,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/867d50bdc3c7ae0fcb21cb80b329edf3a990e955474ed700d4b56acac147b9ef.wav",
+        "duration": 2.72,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/eeb0a885a479399d6a27968727e501a89597c76a22eef97131b2e477c35c155f.wav",
+        "duration": 1.44,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/eeb0a885a479399d6a27968727e501a89597c76a22eef97131b2e477c35c155f.wav",
+        "duration": 1.44,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/822b99c54d58c5202c5b9317bbcba0dbb05f65e9c49f66f729197c03d78f2565.wav",
+        "duration": 1.6,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/0b9f50bf49a1c3c8367b2e35b645daec6479f56d8cd67bf4b0198b63bc76cdaf.wav",
+        "duration": 1.92,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/14155a2468e7793eaaacc952d94cd01aa776c7c37f7728198cbbada7cb0d22a2.wav",
+        "duration": 3.36,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/14155a2468e7793eaaacc952d94cd01aa776c7c37f7728198cbbada7cb0d22a2.wav",
+        "duration": 3.36,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/fc1933a01c3ed9c7341e9e689c0059ee3bb47fe71a7595f9fc01b309af17528d.wav",
+        "duration": 3.2,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/037a941b317a718dbdf28d19ff2a6809adb95d494f019d32445fd9bf78af7324.wav",
+        "duration": 3.2,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/083ebc93ed4551a378801a6a7679cb5d8d2e8a7a8402cc6346d501ee70f07f60.wav",
+        "duration": 5.28,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/dafc8e5a560e5ce515b755540b767d1d735f7afa6723d8977ed6528368fe86b6.wav",
+        "duration": 4.8,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/fa408603fd771f51c40768928a74922cbee4799e0421e346b1dc163c09919a20.wav",
+        "duration": 4.64,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/ff82cf060c7988d96285e8e2ff78e0190b9f0dd11f8cce6504ac7265624ed05b.wav",
+        "duration": 5.12,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/62ae8902af8d2c3649c1506fb7820a1a2f7dd2422ee1b0bb18e2c8a6bf862a09.wav",
+        "duration": 2.56,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/4d175d016be6878a62effec8dced2c6172118a737e76baf1e0d8d2af9e01ad66.wav",
+        "duration": 2.56,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/fa7dbd60d3b819d2494542d59cc93799377e721d2090b8a6fc96e5579d472309.wav",
+        "duration": 3.36,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/fb43195e32f0f3642aa555a4b698b5b8bd3f433d3308041742a6f1bcb315d72c.wav",
+        "duration": 4,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/bd34cf2d380ff95c85c30c07d3d7cba9ece561afc6e9af128e17c551cb736d33.wav",
+        "duration": 1.76,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/bd34cf2d380ff95c85c30c07d3d7cba9ece561afc6e9af128e17c551cb736d33.wav",
+        "duration": 1.76,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/00635b596ebc389aa63851922ce749b8c3adaa43bba69072f5aadb899124ba98.wav",
+        "duration": 1.76,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/5cab484bf831af63792cbb8d727131ad2cf989da9ed464989b00f101985950f2.wav",
+        "duration": 1.76,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/7b26dd422f7be1831aedc2e0b95959af75255fdbc67e17df855a4cac3818e967.wav",
+        "duration": 3.2,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/7b26dd422f7be1831aedc2e0b95959af75255fdbc67e17df855a4cac3818e967.wav",
+        "duration": 3.2,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/5e7e815d10d742f2dac7b42b11498b6c08a2fce5364b1e5425118e3e4cc39f44.wav",
+        "duration": 3.04,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/97e8307bf2471b6b707edae4c8ba4160425c61cb949b395b05ff2ae1da51e579.wav",
+        "duration": 3.04,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/70880e98739fb18b86e3d076721cb88eeb4a7e9847418b853ca298075c0f1a7a.wav",
+        "duration": 2.4,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/70880e98739fb18b86e3d076721cb88eeb4a7e9847418b853ca298075c0f1a7a.wav",
+        "duration": 2.4,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/b901e0883209b21bbd9042637e0d6b9ee6bd80b6b1047ab6f04b5a921fa80d2b.wav",
+        "duration": 2.08,
+        "error": null
+      },
+      {
+        "source": "file:///C:/Users/Rababb/Downloads/WATai_Four_Way_Expanded_Demo_2026-11-30/audio/fba4fa02f6a985c1bde179ee792e00d8863423d4c4a5af18a67a4abd5b205c8e.wav",
+        "duration": 2.08,
+        "error": null
+      }
+    ],
+    "links": [
+      "#p010-seed42",
+      "#p004-seed42",
+      "#p001-seed42",
+      "#p037-seed44",
+      "#state-holdout-001-seed101",
+      "#state-holdout-002-seed102",
+      "#state-holdout-003-seed103",
+      "#state-holdout-004-seed104",
+      "#state-holdout-005-seed105",
+      "#state-holdout-006-seed106",
+      "NATIVE_COMPARISON.pdf",
+      "native_comparison.csv",
+      "https://huggingface.co/dots-studio/dots.tts-soar",
+      "#top",
+      "#top",
+      "#top",
+      "#top",
+      "#top",
+      "#top",
+      "#top",
+      "#top",
+      "#top",
+      "#top"
+    ],
+    "explanation_rows": [
+      21,
+      40,
+      16,
+      9,
+      21,
+      30,
+      16,
+      11,
+      20,
+      15
+    ],
+    "single_player_check": true
+  },
+  "human_labels_created": 0,
+  "scope": "Muted playback/metadata and physical-count verification; no listening"
+}

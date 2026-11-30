@@ -1,0 +1,16 @@
+{
+  "files": {
+    "cpu_validation.json": "d382ad91ea70ff5ecc56d7280da5291f96f703db7ec98a58355e17b96c8a3584",
+    "native_comparison.csv": "87af3abd5d93b83690311a804bbd2409692fb49a6e135ec87dda3d7e8126de3d",
+    "NATIVE_COMPARISON.pdf": "ab962c0ee6f4512e1ce54653ff033c2eaf1b5516f71514eb1f4f779d28c1647f",
+    "release.json": "65432efbf59dd0a80be69354987d20aec615b8f5d52b9ce3abfa1b4447821f53",
+    "ui_verification.json": "4275bb72a16fe4b650f40f23b018f88d5d77724b6f0f115aa01a3eacc52d9c2a",
+    "evidence/acoustics.json": "b28b50462e1b27ef9b90a73f5334bf9cdde457010583ecf58acd9839d02e946a",
+    "evidence/aggregate_compute.json": "852dc5faa032b5cb3da2ea6527e618301cea4d5f76934d5ad6cbf9d5a8e721b6",
+    "evidence/asr.json": "a9815cdb97aad9ddd9a0dc93b58a211078d0c14702be4ae2697cba44df2b8d04",
+    "evidence/comparison.json": "8b738bb16a12a89667ba4951c3a1cf30a482959054100bac6e58750798a57aaa",
+    "evidence/native_benchmark.json": "41a15b23d78be33dd1eef67dad42b099fddb167b69df577e2fcff06d402f3e00"
+  },
+  "new_human_quality_labels": 0,
+  "scope": "10 selected matched cases"
+}

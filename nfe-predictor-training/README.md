@@ -22,6 +22,13 @@ The [four-way audio comparison](model_artifacts/v3_patch_state_ensemble/WATai_Na
 also includes native default10 and explicit fixed4 on the same SOAR checkpoint.
 Its two selected cases have automatic diagnostics and unreviewed listening quality.
 
+
+[Download the expanded four-way audio demo](model_artifacts/v3_patch_state_ensemble/WATai_Four_Way_Expanded_Demo_2026-11-30.zip), extract the ZIP and open `START_HERE.html`.
+
+The expanded four-way demo contains **10 matched prompts and 40 playable clips**, including six frozen unseen prompts. Total physical evaluations are fixed32 **6,496**, adaptive **4,256**, native default10 **2,000** and explicit fixed4 **836**. Adaptive uses more evaluations than native default10 on **8 of 10** cases. All full-policy listening verdicts remain unknown; automatic scores do not establish a quality winner.
+
+See the [comparison guide](docs/native_budget_demo.md) for baseline scope and reproduction.
+
 These are initial research experiments under two preserved protocol identifiers.
 The [protocol-unification proposal](docs/protocol_unification_proposal.md) needs
 joint agreement and adjudication; combining them for research does not record

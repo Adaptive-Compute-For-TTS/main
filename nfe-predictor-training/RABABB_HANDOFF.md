@@ -18,8 +18,15 @@ within-utterance switches. It uses 4,256 versus 6,496 NFEs against fixed32
 (34.48% fewer). Six cases stay at32, one stays at8, and three vary budgets.
 New full-policy listening labels remain absent. The native-default10/fixed4
 comparison is separate; these32-relative savings do not establish an advantage
-over stock sampling. The latest full CPU suite passes281 tests, with six
+over stock sampling. That snapshot's CPU suite passes281 tests, with six
 optional skips. See the current verification and release JSON for exact scope.
+
+
+[Expanded four-way demo](model_artifacts/v3_patch_state_ensemble/WATai_Four_Way_Expanded_Demo_2026-11-30.zip) and [exact results](docs/results/native_budget_expanded_2026_11_30/native_comparison.csv).
+
+The expanded four-way demo contains **10 matched prompts and 40 playable clips**, including six frozen unseen prompts. Total physical evaluations are fixed32 **6,496**, adaptive **4,256**, native default10 **2,000** and explicit fixed4 **836**. Adaptive uses more evaluations than native default10 on **8 of 10** cases. All full-policy listening verdicts remain unknown; automatic scores do not establish a quality winner.
+
+CPU validation: 293 passed, zero failed, six optional skips. The frozen model weights are unchanged.
 
 The latest initial snapshot has **52 Pass, 18 Fail, 254 unknown**, across 19
 reviewed contexts and five families. CSV-10 and Focused-2 protocol IDs remain

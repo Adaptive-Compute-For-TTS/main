@@ -13,7 +13,7 @@ speaker scale 1.5**; it does not contain our learned budget chooser. The
 [official SOAR card](https://huggingface.co/dots-studio/dots.tts-soar) recommends
 10–32 steps and lists a separate distilled four-NFE checkpoint. A reduction
 against32 does not prove an advantage over default10 or fixed4. Those native
-controls are being measured separately; the distinct distilled checkpoint is
+controls are reported separately; the distinct distilled checkpoint is
 not part of this experiment. Do not describe the current result as faster than
 default dots.tts. The completed [two-case four-way audio comparison](../model_artifacts/v3_patch_state_ensemble/WATai_Native_Default_Comparison_2026-11-30.zip)
 and [exact results](results/native_budget_comparison_2026_11_30/native_comparison.csv)
@@ -212,3 +212,11 @@ one adaptive recording against its authenticated existing fixed32 WAV. It checks
 the waveform hash, actual all32 schedule, generation settings and exact captured
 replay evidence. It does not import a listening verdict or claim new baseline
 timing/repeatability. Repeated timing remains available for the shorter cases.
+
+## Expanded native-budget comparison
+
+[Playable ZIP](../model_artifacts/v3_patch_state_ensemble/WATai_Four_Way_Expanded_Demo_2026-11-30.zip) Â· [PDF](results/native_budget_expanded_2026_11_30/NATIVE_COMPARISON.pdf) Â· [CSV](results/native_budget_expanded_2026_11_30/native_comparison.csv).
+
+The expanded four-way demo contains **10 matched prompts and 40 playable clips**, including six frozen unseen prompts. Total physical evaluations are fixed32 **6,496**, adaptive **4,256**, native default10 **2,000** and explicit fixed4 **836**. Adaptive uses more evaluations than native default10 on **8 of 10** cases. All full-policy listening verdicts remain unknown; automatic scores do not establish a quality winner.
+
+The Windows CPU suite passes 293 tests with six optional skips. Model ZIP and weights remain unchanged. This expanded suite was not run on a Mac.

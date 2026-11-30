@@ -13,7 +13,7 @@ from scripts.benchmark_native_budgets import read, sha, write
 
 
 MODES = {'fixed_32', 'adaptive', 'native_default_10', 'fixed_4'}
-IDENTITY_FIELDS = ('native_defaults', 'checkpoint_id', 'precision', 'device', 'torch', 'hip')
+IDENTITY_FIELDS = ('native_defaults', 'checkpoint_id', 'precision', 'device', 'torch', 'hip', 'max_patches')
 
 
 def merge(runs, output):
@@ -46,7 +46,12 @@ def merge(runs, output):
         for row in report['summary']:
             if row['quality_pass'] is not None:
                 raise ValueError('Listening verdicts require a separate reviewed export')
-            if (len(row['nfe_per_patch']) != row['num_patches']
+            dest = (output / f"{row['prompt_id']}-seed{row['seed']}" / row['mode'] / 'audio.wav').resolve()
+            if not dest.is_relative_to(output.resolve()):
+                raise ValueError('Destination escapes output')
+            if (type(row['num_patches']) is not int or row['num_patches'] < 1
+                    or any(type(n) is not int or n < 1 for n in row['nfe_per_patch'])
+                    or len(row['nfe_per_patch']) != row['num_patches']
                     or sum(row['nfe_per_patch']) != row['emitted_nfe']):
                 raise ValueError('Patch accounting mismatch')
             if row['mode'] in ('native_default_10', 'fixed_4'):
@@ -75,6 +80,7 @@ def merge(runs, output):
         summary.append({**row, 'audio_path': dest.relative_to(output).as_posix(),
                         'merged_source_report_sha256': sha(directory / 'report.json')})
     identity.update(status='complete', cases=cases, quality_only=True, repeats=1,
+                    merger_source_sha256=sha(__file__),
                     source_runs=sources, new_quality_labels=0,
                     distilled_four_nfe_checkpoint_tested=False,
                     timing_scope='Audio and physical NFEs only; no relative wall-time claim')

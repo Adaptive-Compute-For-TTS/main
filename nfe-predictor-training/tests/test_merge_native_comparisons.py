@@ -21,7 +21,7 @@ def source_run(tmp_path, name):
                          physical_velocity_evaluations=budget*2, audio_path='clip.wav',
                          sample_rate=16000, audio_sha256=hashlib.sha256(samples.tobytes()).hexdigest()))
     report = dict(identity=dict(status='complete', native_defaults=['euler',10,1.2],
-                  checkpoint_id='pinned-test-checkpoint', precision='float16', device='test',
+                  checkpoint_id='pinned-test-checkpoint', precision='float16', device='test', max_patches=100,
                   torch='test', hip='test', cases=[dict(prompt_id=name,seed=42,text='Test prompt.')]),
                   summary=rows)
     (root / 'report.json').write_text(json.dumps(report))
@@ -36,6 +36,7 @@ def test_merge_preserves_audio_and_original_provenance(tmp_path):
     assert len(report['identity']['cases']) == 2
     assert len(report['summary']) == 8
     assert report['identity']['new_quality_labels'] == 0
+    assert report['identity']['max_patches'] == 100
     assert len(report['identity']['source_runs']) == 2
     assert all(row['quality_pass'] is None for row in report['summary'])
     assert all((output / row['audio_path']).read_bytes() == (first / 'clip.wav').read_bytes()
@@ -43,7 +44,7 @@ def test_merge_preserves_audio_and_original_provenance(tmp_path):
 
 
 @pytest.mark.parametrize('corruption', ['incomplete', 'checkpoint', 'missing_policy', 'duplicate_policy',
-                                      'calls', 'quality', 'waveform', 'escape'])
+                                      'calls', 'quality', 'waveform', 'escape', 'dest_escape', 'empty_clip'])
 def test_merge_rejects_incomplete_or_mismatched_evidence(tmp_path, corruption):
     first, _ = source_run(tmp_path, 'first')
     second, report = source_run(tmp_path, 'second')
@@ -56,6 +57,11 @@ def test_merge_rejects_incomplete_or_mismatched_evidence(tmp_path, corruption):
     elif corruption == 'quality': report['summary'][0]['quality_pass'] = True
     elif corruption == 'waveform': report['summary'][0]['audio_sha256'] = 'bad'
     elif corruption == 'escape': report['summary'][0]['audio_path'] = '../first/clip.wav'
+    elif corruption == 'dest_escape':
+        report['identity']['cases'][0]['prompt_id'] = '../../escape'
+        for row in report['summary']: row['prompt_id'] = '../../escape'
+    elif corruption == 'empty_clip':
+        report['summary'][-1].update(num_patches=0,nfe_per_patch=[],emitted_nfe=0,physical_velocity_evaluations=0)
     (second / 'report.json').write_text(json.dumps(report))
     with pytest.raises(ValueError):
         merge([first, second], tmp_path / 'invalid')
