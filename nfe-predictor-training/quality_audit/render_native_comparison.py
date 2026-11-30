@@ -76,7 +76,7 @@ def build(run,output):
         ax.text(.02,.21,'Same SOAR checkpoint, prompts, seeds and default sampling settings. Physical native calls checked.\nTwo selected cases; all full-policy listening outcomes unreviewed. WER/NISQA are diagnostics.\nNo wall-time or repeatability comparison. The distilled four-NFE model is not tested.\nThe fixed32 baseline is a reference setting, not the native default.',fontsize=11,va='top');pdf.savefig(fig);plt.close(fig)
         fig,axes=plt.subplots(1,len(adaptive),figsize=(12,5),squeeze=False)
         for ax,case in zip(axes[0],report['identity']['cases']):
-            group=[r for r in summaries if r['prompt_id']==case['prompt_id']]
+            group=[r for r in summaries if (r['prompt_id'],r['seed'])==(case['prompt_id'],case['seed'])]
             ax.bar(range(4),[r['physical_nfe'] for r in group],color=['#9da9ad','#bd6a38','#21868c','#75aa8c'])
             ax.set_xticks(range(4),[r['mode'] for r in group],rotation=25,ha='right');ax.set(title=case['prompt_id'],ylabel='Actual denoiser evaluations')
         fig.suptitle('Compute comparison; quality remains unreviewed');fig.tight_layout();pdf.savefig(fig);plt.close(fig)

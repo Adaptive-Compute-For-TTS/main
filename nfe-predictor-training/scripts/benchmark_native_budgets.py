@@ -48,7 +48,7 @@ def main():
             if not source.is_relative_to(directory.resolve()):raise ValueError('Audio path escapes case')
             samples,rate=sf.read(source,dtype='float32')
             if hashlib.sha256(samples.tobytes()).hexdigest()!=row['audio_sha256']:raise ValueError('Reused audio changed')
-            dest=a.output/row['prompt_id']/row['mode']/'audio.wav';dest.parent.mkdir(parents=True)
+            dest=a.output/f"{row['prompt_id']}-seed{row['seed']}"/row['mode']/'audio.wav';dest.parent.mkdir(parents=True)
             shutil.copyfile(source,dest)
             trials.append({**row,'audio_path':dest.relative_to(a.output).as_posix(),
                 'source_report_sha256':sha(directory/'report.json'),'reused_completed_audio':True,
@@ -102,7 +102,7 @@ def main():
                 executed=physical_counts(recorder.starts,total[0],budget)
                 if executed!=[r['nfe'] for r in recorder.history]:raise ValueError('Native scheduler/call counts disagree')
                 samples=result['audio'].detach().float().cpu().squeeze().numpy();rate=int(result['sample_rate'])
-                dest=a.output/case['prompt_id']/mode/'audio.wav';dest.parent.mkdir(parents=True)
+                dest=a.output/f"{case['prompt_id']}-seed{case['seed']}"/mode/'audio.wav';dest.parent.mkdir(parents=True)
                 sf.write(dest,samples,rate,subtype='FLOAT')
                 trials.append({'prompt_id':case['prompt_id'],'seed':case['seed'],'mode':mode,'trial':'single-native-generation',
                     'audio_path':dest.relative_to(a.output).as_posix(),'audio_sha256':hashlib.sha256(samples.tobytes()).hexdigest(),

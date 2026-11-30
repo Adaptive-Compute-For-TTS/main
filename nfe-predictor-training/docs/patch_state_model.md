@@ -165,6 +165,11 @@ message or file has been sent to Tony automatically.
 
 ## Failure analysis and timing
 
+The reviewed pilot uses one no-reference-audio conditioning setup and five
+prompt families. New reference voices, languages and voice-cloning conditions
+are not validated by these labels. The research adapter's teacher/precision
+checks do not establish quality for those unseen conditions.
+
 The demo report audits all 18 human failures using paired waveforms, log-mel
 spectra, voicing, pitch and ending energy, alongside the actual listening notes.
 These are post-generation diagnostics; natural prosody differences can be
