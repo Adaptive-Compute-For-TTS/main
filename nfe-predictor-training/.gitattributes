@@ -1,0 +1,12 @@
+# Preserve experiment artifact bytes so manifests survive Windows Git checkout.
+docs/results/selector_deliverables_2026_11_30/*.json text eol=lf
+docs/results/selector_deliverables_2026_11_30/*.jsonl text eol=lf
+docs/results/selector_deliverables_2026_11_30/*.csv text eol=lf
+
+# These exact experiment sources are recorded in verification.json.
+experiments/selector_deliverables.py text eol=lf
+training/policy_generation.py text eol=lf
+scripts/benchmark_selector_audio.py text eol=lf
+scripts/stress_selector.py text eol=lf
+quality_audit/score_benchmark.py text eol=lf
+quality_audit/render_deliverables.py text eol=lf

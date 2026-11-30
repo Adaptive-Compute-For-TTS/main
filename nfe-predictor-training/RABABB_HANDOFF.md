@@ -7,6 +7,12 @@ model files and analysis do not need to be merged into her model branch.
 
 ## Deliverables
 
+The [complete selector evaluation](docs/selector_deliverables.md) adds a printable
+report, raw comparisons and an actual per-patch GPU benchmark. Two training-prompt
+runs save about 70%/83% generation time but have lower automatic naturalness scores;
+new full-utterance listening labels are absent. The model matches always-4 there.
+An unseen-family control falls back to 32 with reference-identical audio.
+
 | Requested deliverable | Artifact and verification |
 | --- | --- |
 | Reproducible training code | Existing MLP/trainer, masked loss, seeded loaders and train-only normalization; [candidate build command](model_artifacts/v1_candidate/README.md#reproduce-the-frozen-candidate). |

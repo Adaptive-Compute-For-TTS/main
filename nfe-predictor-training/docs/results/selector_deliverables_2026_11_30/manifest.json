@@ -1,0 +1,27 @@
+{
+  "files": {
+    "all_policy_decisions.jsonl": "6419c9d5e2a0fb2f31af5c8a4601cecb2fe41dfbd51465387f55471ea35d75e4",
+    "DELIVERABLES.pdf": "c7e7b781ef766886d1285417f877df74f8ad2181f3511d13270bc36ec6f97925",
+    "feature_study.json": "daa9ff8cd7e59b3ebe3aa98326a578a97fb7e7aa01d64d0bdaca1af3a70c1202",
+    "figures/01_original_cost_and_review_coverage.png": "1d85f2301d225ed1a7bec347fea9df4ad88c029bcdf3f2f0b9ef7719416d715c",
+    "figures/02_real_gpu_time_and_audio_proxy.png": "fb362728e756b058e7db1875ab7a079e9a7913d0cadc3e89817be4cfcd8ccd10",
+    "figures/03_feature_ablation_and_overhead.png": "08880544d5c51a486938a3155f0beb141506e58136c4c5b59a000f9cf3ca1933",
+    "figures/04_threshold_sensitivity_and_target_gap.png": "0812f0765baff0bddafcb60b1cc97e54872a4b9a09e079e6b3c680ee28de9097",
+    "figures/05_audio_p001_seed42.png": "2346cee05f58fca899c400eb2f85a30418d80a5f5cb212edf823188a9c1b6589",
+    "figures/05_audio_p001_seed43.png": "279258bb76474afb06a77cbddebabfdfe1f3687c010486633da87ece96ad5ece",
+    "figures/05_audio_p038_seed42.png": "633eee8b7acc3676a689b8adaa09b5cdc4bf30d9891d2c05d7c28988fa329b73",
+    "figures/06_original_reviewed_failure_nfe16.png": "24bdf15591f3f2c3796a1cf77683ff17e92e67c6b87eb149926a21b2db7e50be",
+    "figures/06_original_reviewed_failure_nfe8.png": "b4031e17a7a6090917c2506feb0e10724d5fefa99dc592cf14267de28df3f2ce",
+    "gpu_acoustic.json": "2564544e570397416b3ad34532a06734d0129cb307b076960545530e1d90ffb5",
+    "gpu_asr.json": "93ffd994755261b141fbf482b194fd35753a3988d54f31b919de45648fa45d52",
+    "gpu_benchmark.json": "db220459e1d7093345502d7e11773f182f5aa28d730de3aefc0001f06b3f7339",
+    "gpu_comparison.csv": "ca9bab6313789de4e20186492c1fa4491ddf2aca429bd799807f7726239a4383",
+    "offline_evaluation.json": "ba18d606fcb53ae016eea730c2d11b8ca06e69983ffb9609dec76acd34d9238b",
+    "policy_comparison.csv": "a38dd82c67f5afd94c0120e4bb9dd6e8ff9d2ad15470caa15bc9e86e2eeae446",
+    "software_stress.json": "7827822cfbb7e1f26af6c19a2efbd03b429826cc3421f38a4ef1954ddc0507c6",
+    "verification.json": "4859c97f0d6529d031ddc7031b14743d5e75aed4b764c60f4b5cc6ed48bf4da6"
+  },
+  "audio_in_git": false,
+  "human_labels_created": 0,
+  "deployment_ready": false
+}

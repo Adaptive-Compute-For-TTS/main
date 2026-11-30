@@ -8,6 +8,11 @@ model ZIP, reproducible training, feature experiments, waveform analysis and
 Tony's numerical integration checks. The shared data/setup branch for Shivani
 remains `feature/nfe-predictor-training`.
 
+See the [complete model and experiment deliverables](docs/selector_deliverables.md)
+for the printable report, feature comparisons, coverage-aware quality/cost audit
+and actual full-policy GPU timing. The model recommends an NFE before each patch;
+its inputs are prompt text statistics and patch index, without hidden TTS states.
+
 The current baseline predicts NFE pass probabilities per audio patch. The
 [initial handoff for Shivani](datasets/patch_pilot_v1/initial_handoff/README.md)
 includes actual partial listening reviews and a reproducible CPU training smoke

@@ -1,0 +1,15 @@
+{
+  "cases": 1000,
+  "case_type": "Synthetic software-only strings/patch indices, not quality validation",
+  "finite_probability_vectors": 1000,
+  "repeat_predictions_exact": 1000,
+  "maximum_repeat_probability_difference": 0.0,
+  "budget_contract_satisfied": 1000,
+  "outside_range_reference_fallback_satisfied": true,
+  "selected_nfe_counts": {
+    "32": 987,
+    "4": 13
+  },
+  "elapsed_s": 0.25191920006182045,
+  "human_quality_labels_created": 0
+}

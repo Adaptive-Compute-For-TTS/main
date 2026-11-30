@@ -1,0 +1,67 @@
+{
+  "date": "2026-11-30",
+  "platform": "Windows-10-10.0.26200-SP0",
+  "branch": "rababb/feature/nfe-predictor-training",
+  "base_commit": "8a8ed0b089b08ddaa37fdf332920709771c19ed1",
+  "cpu_environment": {
+    "python": "3.11.0",
+    "torch": "2.8.0+cpu",
+    "numpy": "2.2.6",
+    "pytest": "8.4.2",
+    "soundfile": "0.13.1"
+  },
+  "cpu_suite": {
+    "command": ".\\.venv\\Scripts\\python.exe -m pytest tests -q",
+    "passed": 225,
+    "failed": 0,
+    "skipped": 5,
+    "elapsed_s": 24.04,
+    "includes_existing_synthetic_cpu_training_tests": true
+  },
+  "optional_quality_integrations": {
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "nisqa_source_revision": "fe84f0f252abec382b24367d5b22498a7ce34dbb",
+    "notes": "Separate quality environment; 3 upstream audioread Python-3.13 deprecation warnings on Python 3.11"
+  },
+  "stress": {
+    "cases": 1000,
+    "case_type": "Synthetic software-only strings/patch indices, not quality validation",
+    "finite_probability_vectors": 1000,
+    "repeat_predictions_exact": 1000,
+    "maximum_repeat_probability_difference": 0.0,
+    "budget_contract_satisfied": 1000,
+    "outside_range_reference_fallback_satisfied": true,
+    "selected_nfe_counts": {
+      "32": 987,
+      "4": 13
+    },
+    "elapsed_s": 0.25191920006182045,
+    "human_quality_labels_created": 0
+  },
+  "random_threshold_decisions_checked": 4200,
+  "gpu_timed_runs": 18,
+  "gpu_excluded_warmups": 9,
+  "gpu_summary_cases": 9,
+  "gpu_all_repeated_waveforms_exact": true,
+  "gpu_unseen_adaptive_audio_matches_reference": true,
+  "gpu_training_prompt_adaptive_audio_matches_fixed4": true,
+  "gpu_new_human_labels": 0,
+  "old_single_patch_labels_reused": false,
+  "original_dataset_sha256": "1e830f2283088687ebc9f1691463ab8396cd42b7eb372484932966c1ed9f541f",
+  "model_zip_sha256": "f3a1bea06bca253e291f2a50870a49597b65955ebb6cd321ad27e9c923f8194f",
+  "html_local_links_verified": true,
+  "original_report_manifest_verified": true,
+  "cpu_pip_check": "No broken requirements found.",
+  "mac_compatibility": "Reviewed wheels only; not executed on macOS",
+  "deployment_ready": false,
+  "analysis_source_sha256": {
+    "experiments/selector_deliverables.py": "8711fd745ea23a7dac11d60dbab374a254f3e5c4c9c8158dd30d8a9c3c139086",
+    "training/policy_generation.py": "620d0cb9e54fe4ee250e7dac7331eca6e3d3c9bf8d64df3affd795d1a802d028",
+    "scripts/benchmark_selector_audio.py": "64c4a467f35bc74964bb6d46359e28cc57821ae2b6d424cde7b9de2123bcc46b",
+    "scripts/stress_selector.py": "350d6e87b11c480cb599b92237eb11fd28f6b718b107d8e0989d6e1116434076",
+    "quality_audit/score_benchmark.py": "8f3b7bdc8be1203117abc401421911396c2336a1a5ff1d45e36b2dae9b90440d",
+    "quality_audit/render_deliverables.py": "d7d96b1f2f990ead3e52d7a6f6b2d0ffa7c7a4fb692320391e99ef4c7affa99c"
+  }
+}
