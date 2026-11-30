@@ -1,0 +1,20 @@
+{
+  "authorization": "User requested using the latest CSV for small initial testing and automated checks for the remainder",
+  "final_perceptual_quality_protocol_approved": false,
+  "human_judgments_source": "listening_reviews (3).csv",
+  "protocol_version": "rababb-human-listening-initial-test-v1",
+  "quality_team_approved": false,
+  "review_csv_sha256": "f6429f982c4ae2e411c72f7746ee2c2cfe40fe1b4f7fbe0d4595d55e9fc0c42b",
+  "scoring_policy": {
+    "max_absolute_cer": 0.1,
+    "max_absolute_wer": 0.1,
+    "max_delta_cer": 0.03,
+    "max_delta_wer": 0.05,
+    "max_speaker_sim_drop": null,
+    "min_speaker_sim": null,
+    "protocol_version": "rababb-human-listening-initial-test-v1",
+    "require_listening_review": true
+  },
+  "status": "user_authorized_initial_testing_only",
+  "unknown_rule": "Unreviewed, reviewer-unknown, unreliable-reference or conflicting evidence stays null"
+}

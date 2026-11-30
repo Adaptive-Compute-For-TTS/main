@@ -1,7 +1,11 @@
 # Real patch pilot: collection and label review
 
-This directory defines the dataset to collect and the proposed review protocol.
-**It contains zero measured or reviewed training labels.** Every outcome in
+This directory contains the original collection plan, the proposed protocol,
+and a [partial human-reviewed initial handoff](initial_handoff/README.md).
+The handoff contains 16 reviewed passes, two failures and 270 unknown outcomes;
+it is authorized for initial testing, not a final team-approved quality dataset.
+
+The original planning files contain zero measured training labels. Every outcome in
 `collection_plan.jsonl` is null. These rows are collection instructions, not
 `patch-nfe-v2` observations, and cannot be passed to the training loader.
 
@@ -69,5 +73,5 @@ Real training then uses the existing
 [experiment command](../../docs/training_experiments.md#run-with-reviewed-data)
 with that exported JSONL and the exact approved protocol. All later model runs,
 checkpoints, preprocessing exports, prediction CSVs and evaluation reports stay
-local as requested. Only these dataset/protocol preparation files are intended
-for the current push.
+local as requested. The explicitly shared partial handoff above includes review
+evidence and collection identity, but excludes audio and model artifacts.

@@ -14,6 +14,8 @@ artifacts/
 *.onnx
 *.npz
 observations*.jsonl
+# Explicitly shared, small, partial-review handoff; large generated runs stay ignored.
+!datasets/patch_pilot_v1/initial_handoff/observations.training_v2.jsonl
 experiment.json
 trace.json
 equivalence.json

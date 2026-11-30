@@ -2,9 +2,12 @@
 
 Training, evaluation, and experimentation code for the adaptive NFE predictor.
 
-The current baseline predicts NFE pass probabilities per audio patch. Verified
-patch labels and an agreed quality protocol are still required before reporting
-training results. The 54-prompt full-utterance sweep is a legacy reference.
+The current baseline predicts NFE pass probabilities per audio patch. The
+[initial handoff for Shivani](datasets/patch_pilot_v1/initial_handoff/README.md)
+includes actual partial listening reviews and a reproducible CPU training smoke
+command. It has 16 passes, two failures and 270 unknown outcomes; final protocol
+approval and broader reviewed coverage remain necessary for quality validation.
+The 54-prompt full-utterance sweep is a legacy reference.
 
 See [the proposed collection schema and training utilities](docs/patch_dataset.md)
 and [the inference compatibility review](docs/inference_compatibility.md).
@@ -49,8 +52,9 @@ uses its own environment and recorded precision; the CPU training pins stay the
 same.
 
 [COLLECTION_VALIDATION.md](COLLECTION_VALIDATION.md) records the completed real
-CPU/AMD collection checks and their limits. Audio, labels and trained-model
-artifacts remain local.
+CPU/AMD collection checks and their limits. The partial initial handoff above
+shares reviewed observations and evidence; audio and trained-model artifacts
+remain local.
 
 Real experiments require reviewed **`patch-nfe-v2` labels**. Do not train on the
 old full-utterance benchmarks or unapproved pilot labels. Pinned versions and

@@ -1,0 +1,27 @@
+{
+  "passed": true,
+  "canonical_audio_sha256": "7d7e891412dba699a97cf1a0fb911c346d483679e51fc95607ad15216e0f25bd",
+  "recorder_audio_sha256": "7d7e891412dba699a97cf1a0fb911c346d483679e51fc95607ad15216e0f25bd",
+  "sample_rate": 48000,
+  "nfe_per_patch": [
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32,
+    32
+  ],
+  "seed": 42,
+  "experiment_id": "3068951b7d3a1788861071c22579d5e7f322c68e71983a51c00b6c6ec391cf17",
+  "prompt_id": "p001"
+}
