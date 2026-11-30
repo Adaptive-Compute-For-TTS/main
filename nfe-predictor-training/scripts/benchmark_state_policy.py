@@ -29,7 +29,7 @@ def summarize_trials(trials,cases,repeats,*,quality_only=False):
                 raise RuntimeError('Same-seed policy replay was not exact')
             if mode=='adaptive' and all(n==32 for n in group[0]['nfe_per_patch']) and group[0]['audio_sha256']!=ref[0]['audio_sha256']:
                 raise RuntimeError('All-reference adaptive execution changed the canonical waveform')
-            median=statistics.median(r['wall_s'] for r in group)
+            median=None if quality_only else statistics.median(r['wall_s'] for r in group)
             summary.append({**group[0],'wall_s_median':None if quality_only else median,
                 'wall_s_min':None if quality_only else min(r['wall_s'] for r in group),
                 'wall_s_max':None if quality_only else max(r['wall_s'] for r in group),

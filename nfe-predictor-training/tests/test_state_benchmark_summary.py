@@ -10,7 +10,8 @@ def trials(repeats):
 
 
 def test_one_audio_pair_cannot_claim_repeatability_or_speedup():
-    result=summarize_trials(trials(1),[('synthetic',7)],1,quality_only=True)[1]
+    records=trials(1);records[0]['wall_s']=None  # A verified recorded reference has no new generation time.
+    result=summarize_trials(records,[('synthetic',7)],1,quality_only=True)[1]
     assert result['emitted_nfe_saved_fraction']==.4375
     assert result['time_saved_fraction'] is None
     assert result['repeated_waveform_hash_exact'] is None

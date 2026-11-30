@@ -71,6 +71,9 @@ Use Python 3.11 and [CPU_SETUP.md](../CPU_SETUP.md). Unzip the model package int
 a separate folder. From the repository's `nfe-predictor-training/`, replace
 `BUNDLE` below with the extracted bundle directory:
 
+Use the environment's Python (`.venv\Scripts\python.exe` on Windows or
+`.venv/bin/python` on macOS), shown as `python` below.
+
 ```bash
 python -m pytest tests -q
 python -m experiments.patch_state --observations BUNDLE/data/observations.training_v2.jsonl --capture BUNDLE/data/capture --output artifacts/reproduced-members --recipes text+hidden-pca4 --methods mlp --epochs 100 --seeds 42,43,44
@@ -106,6 +109,19 @@ each current hidden through the scheduler, resets history per utterance and
 checks that chosen budgets equal the existing executor's actual calls.
 Never feed generated target audio into this pre-generation predictor.
 
+The working installation uses dots.tts source commit
+`3cb6f94a571097b500038f1619959075282c5c98` plus the repository's
+[`dots_tts_scheduler_hook.patch`](../../gpu-executor/patches/dots_tts_scheduler_hook.patch),
+and an editable install of `gpu-executor/`. Unmodified upstream source does
+not expose these scheduler/executor hooks. The existing
+[separate AMD environment instructions](../ROCM_COLLECTION.md) include the
+source pin, patch and package installation. The hook supplies
+`PatchInfo.llm_hidden` before the target patch's solver; the selected model
+expects its last 1536-channel hidden vector. Frozen PCA/normalization produce
+the ten inputs in `preprocessing.json` order. Apply ReLU per MLP, independent
+sigmoid per budget, then average the three probability vectors. Do not average
+the weights or apply softmax. The NPZ arrays have a leading member axis of 3.
+
 Default standalone `recommend()` returns 32; live research generation explicitly
 enables experimental selection. No hardcoded alternation creates the schedule.
 The old six-input Tony adapter cannot silently load ten-input weights. No
@@ -132,3 +148,9 @@ order for training-prompt timing cases. With `--prompt-manifest`, it defaults
 to one fixed/adaptive audio pair per new prompt: audio diagnostics, not a timing
 benchmark or repeatability check. Add `--time-new-prompts` to request full
 warmup/repeated timing there too. The run identity records the actual mode.
+
+For the longer p004 demo, `scripts/compare_state_recorded_reference.py` generates
+one adaptive recording against its authenticated existing fixed32 WAV. It checks
+the waveform hash, actual all32 schedule, generation settings and exact captured
+replay evidence. It does not import a listening verdict or claim new baseline
+timing/repeatability. Repeated timing remains available for the shorter cases.

@@ -72,12 +72,16 @@ def score(benchmark, output, backend, *, nisqa_source=None):
             scores = nisqa['scores'][str(path)]
             ref_scores = nisqa['scores'][str(ref_path)]
             metrics = compare_contours(features[ref['audio_sha256']][1], features[row['audio_sha256']][1])
+            # This is a mixed full-policy trajectory, not one changed target.
+            metrics['aligned_start_320ms_log_mel_rmse_db'] = metrics.pop('aligned_target_context_log_mel_rmse_db')
             results.append({'prompt_id': row['prompt_id'], 'seed': row['seed'], 'mode': row['mode'],
                             'audio_sha256': row['audio_sha256'], 'scores': scores,
                             'tts_naturalness_delta': scores['tts_naturalness:mos_pred'] - ref_scores['tts_naturalness:mos_pred'],
                             'paired_acoustic_metrics': metrics, 'signal': features[row['audio_sha256']][0],
                             'quality_pass': None})
         provenance = {k: v for k, v in nisqa.items() if k not in ('scores', 'input_wav_file_sha256')}
+        provenance['waveform_code_sha256'] = hashlib.sha256(Path(__file__).with_name('waveform.py').read_bytes()).hexdigest()
+    provenance['scoring_script_sha256'] = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     result = {'experiment_unit': 'full_policy_trajectory', 'backend': backend,
               'generated_cases': len(summaries), 'unique_waveforms': len(unique),
               'new_human_reviews': 0, 'old_single_patch_labels_reused': False,

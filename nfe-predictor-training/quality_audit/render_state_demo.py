@@ -124,16 +124,32 @@ def build(output,benchmarks):
         'reference_emitted_nfe','selected_emitted_nfe','isolated_intervention_nfe_saved_fraction')} for r in policies]
     csvfile(output/'quality_vs_compute.csv',policy_csv)
     shutil.copyfile(PROJECT/'artifacts/patch-state-ensemble-policy-v1/decisions.jsonl',output/'evidence/all_development_decisions.jsonl')
-    cases=[];live=[]
+    cases=[];live=[];controller=[]
     for index,(directory,report,asr,acoustic) in enumerate(completed):
         write(output/'evidence'/f'live_{index}.json',report)
         write(output/'evidence'/f'live_{index}_asr.json',asr);write(output/'evidence'/f'live_{index}_acoustic.json',acoustic)
         amap={(r['prompt_id'],r['seed'],r['mode']):r for r in asr['results']}
         qmap={(r['prompt_id'],r['seed'],r['mode']):r for r in acoustic['results']}
         for case in report['identity']['cases']:
-            cases.append({**case,'dataset':'new frozen prompts' if 'prompt_manifest_sha256' in report['identity'] else 'training-prompt functional demo'})
+            kind=('new frozen prompts' if 'prompt_manifest_sha256' in report['identity'] else
+                  'training prompt; authenticated recorded reference' if report['identity'].get('reused_verified_reference') else
+                  'training-prompt functional demo')
+            cases.append({**case,'dataset':kind})
+        for case in report['identity']['cases']:
+            ds=[d for trial in report['trials'] if (trial['prompt_id'],trial['seed'],trial['mode'])==
+                (case['prompt_id'],case['seed'],'adaptive') for d in trial['decisions']]
+            capture=np.array([d['capture_elapsed_ms'] for d in ds]);predict=np.array([d['prediction_elapsed_ms'] for d in ds])
+            controller.append({'prompt_id':case['prompt_id'],'seed':case['seed'],'patch_decisions':len(ds),
+                'capture_median_ms':float(np.median(capture)),'prediction_median_ms':float(np.median(predict)),
+                'combined_median_ms':float(np.median(capture+predict)),
+                'combined_p95_ms':float(np.quantile(capture+predict,.95))})
         for r in report['summary']:
             key=(r['prompt_id'],r['seed'],r['mode']);ar,qr=amap[key],qmap[key]
+            if 'aligned_target_context_log_mel_rmse_db' in qr['paired_acoustic_metrics']:
+                # Preserve original evidence above; correct the legacy label in
+                # this derived display of the first 320 ms of full-policy audio.
+                qr={**qr,'paired_acoustic_metrics':dict(qr['paired_acoustic_metrics'])}
+                qr['paired_acoustic_metrics']['aligned_start_320ms_log_mel_rmse_db']=qr['paired_acoustic_metrics'].pop('aligned_target_context_log_mel_rmse_db')
             if ar['audio_sha256']!=r['audio_sha256'] or qr['audio_sha256']!=r['audio_sha256']:raise ValueError('Stale score identity')
             if r['quality_pass'] is not None:raise ValueError('False listening claim')
             if not report['identity'].get('quality_only') and not r['repeated_waveform_hash_exact']:raise ValueError('Replay not exact')
@@ -141,6 +157,7 @@ def build(output,benchmarks):
             live.append({**r,'portable_audio':portable_audio(directory/r['audio_path'],r['audio_sha256'],r['sample_rate']),
                 'asr':ar['asr'],'acoustics':qr,'dataset':cases[-1]['dataset']})
     write(output/'evidence/live_comparisons.json',live)
+    write(output/'evidence/live_controller_overhead.json',controller)
     live_csv=[{k:r[k] for k in ('prompt_id','seed','mode','wall_s_median','wall_s_min','wall_s_max','audio_s',
         'num_patches','emitted_nfe','emitted_nfe_saved_fraction','time_saved_fraction','within_utterance_budget_switches',
         'quality_pass')} for r in live]
@@ -220,7 +237,7 @@ def build(output,benchmarks):
         '<h2>Demo in three minutes</h2><ol><li>Play a fixed-32 reference and its adaptive recording below.</li><li>Inspect the executed NFE strip. Each block is one generated audio patch; choices use its current causal LLM state.</li><li>Show compute savings and the development failures/unknowns table. Explain that fresh listening validation remains outstanding.</li></ol>',
         '<h2>What the model predicts</h2><p>For each patch it estimates whether quality passes at each budget. Five text features, zero-based patch index, and four PCA components of the current 1536-dimensional LLM hidden state enter three 10→64→32→9 MLPs. Their probabilities are averaged. The PCA and normalizer are fitted on training contexts only. The smallest supported budget with score ≥0.95 is executed; otherwise NFE 32 is used. Unsupported heads (6/10/12/20/24) are hidden. Default API inference stays at 32 unless experimental selection is enabled.</p>',
         '<p>The experimental ensemble reports feature-range violations without a hard box veto. This enables extrapolation and adds uncertainty. There is no forced schedule, no whole-phrase budget assignment, no target waveform input, and no monotonic constraint: human reviews include NFE4 Pass while 8/16 Fail.</p>',
-        f'<h2>Actual generation and playback</h2><p>{timed_cases} timing cases use one fixed32 warmup, then two repeats in alternating order. Their synchronized generation wall time excludes loading, warmup, WAV writing and scoring; repeated waveforms match exactly. {audio_only_cases} frozen new prompts use one fixed/adaptive pair each for audio diagnostics, with no timing or repeatability claim. Different generated lengths affect compute/time comparisons. Audio quality is unknown until reviewed.</p>']
+        f'<h2>Actual generation and playback</h2><p>{timed_cases} timing cases use one fixed32 warmup, then two repeats in alternating order. Their synchronized generation wall time excludes loading, warmup, WAV writing and scoring; repeated waveforms match exactly. {audio_only_cases} further cases use one fixed/adaptive pair each for audio diagnostics, with no timing or repeatability claim. The long p004 comparison reuses an authenticated, exactly replayed pilot reference. Different generated lengths affect compute/time comparisons. Audio quality is unknown until reviewed.</p>']
     for case in cases:
         sections.append(f'<article><h3>{html.escape(case["text"])}</h3><p>{case["id"] if "id" in case else case["prompt_id"]}, seed {case["seed"]} · {case["dataset"]}</p>')
         for r in live:
@@ -247,7 +264,9 @@ def build(output,benchmarks):
             [(key,r['observations'],r['fail'],r['failures_detected_at_0_5'],r['failures_missed_at_0_5'],f"{r['brier']:.4f}") for key,r in diagnostics['summary']['by_prompt_family_id'].items()]),
         '<h2>Overhead and reproducibility</h2>',
         table(['CPU batch','Calls','Median prediction (ms)','p95 (ms)','Hidden summary (ms)'],[(r['batch'],r['calls'],f"{r['predict_median_ms']:.3f}",f"{r['predict_p95_ms']:.3f}",f"{r['cpu_hidden_summary_median_ms']:.3f}") for r in profile['batches']]),
-        f'<p>{profile["parameter_count"]:,} MLP parameters in total. Prediction includes text extraction, PCA, normalization, three forwards and choice. It excludes GPU state transfer and generation. All 18 fresh selected-recipe fits reproduced every weight bit-for-bit on this Windows CPU. PyTorch checkpoint reload and standalone NumPy parity pass. Cross-platform training need not be bit-identical. Shivani reported the shared CPU branch passed 194 tests on her Mac; this expanded model suite has not been executed there by this agent.</p>',
+        table(['Live case','Decisions','Capture median (ms)','Predict median (ms)','Combined p95 (ms)'],
+            [(r['prompt_id'],r['patch_decisions'],f"{r['capture_median_ms']:.3f}",f"{r['prediction_median_ms']:.3f}",f"{r['combined_p95_ms']:.3f}") for r in controller]),
+        f'<p>{profile["parameter_count"]:,} MLP parameters in total. The CPU microbenchmark excludes GPU state transfer; live capture/prediction measurements are listed separately above. Timing cases have only two repeats and a fixed32 warmup: the first adaptive shape can incur backend setup. Concurrent CPU checks/scoring can affect wall time. These are local measurements, not a stable deployment speed estimate. All 18 fresh selected-recipe fits reproduced every weight bit-for-bit on this Windows CPU. PyTorch checkpoint reload and standalone NumPy parity pass. Cross-platform training need not be bit-identical. Shivani reported the shared CPU branch passed 194 tests on her Mac; this expanded model suite has not been executed there by this agent.</p>',
         '<h2>All 18 human-reviewed failures</h2><p>WER misses prosody and odd sounds. Compare pitch, log-mel spectra, voicing, energy and endings. Differences can also be natural variation; none of these diagnostic values created a human label. Some identical text/LLM-state inputs have different outcomes across random seeds, limiting deterministic detection from those inputs alone.</p>'])
     for f in failures:
         sections.append(f'<details><summary>{f["prompt_id"]}, seed {f["seed"]}, patch {f["patch_index"]}, NFE {f["nfe"]}: {html.escape(f["notes"])}</summary><p>Reference</p><audio controls preload="none" src="{f["reference"]}"></audio><p>Human Fail candidate</p><audio controls preload="none" src="{f["candidate"]}"></audio><img loading="lazy" alt="Paired waveform, spectrum, pitch and energy diagnostics" src="{f["figure"]}"></details>')
@@ -264,17 +283,45 @@ info.textContent=d?`Patch ${index}: executed NFE ${buttons[index].textContent}.\
 buttons.forEach((button,index)=>button.addEventListener('click',()=>{audio.currentTime=index*.16;show(index)}));
 audio.addEventListener('timeupdate',()=>show(Math.floor(audio.currentTime/.16)));show(0);
 });'''
-    (output/'START_HERE.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>WatAI patch-adaptive demo</title><style>'+style+'</style><body>'+'\n'.join(sections)+'<script>'+script+'</script></body></html>',encoding='utf-8')
+    def document(parts):
+        return '<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>WatAI patch-adaptive demo</title><style>'+style+'</style><body>'+'\n'.join(parts)+'<script>'+script+'</script></body></html>'
+    (output/'START_HERE.html').write_text(document(sections),encoding='utf-8')
     write(output/'SHA256.json',{p.relative_to(output).as_posix():sha(p) for p in sorted(output.rglob('*')) if p.is_file()})
     archive=output.with_suffix('.zip')
     with zipfile.ZipFile(archive,'w',zipfile.ZIP_DEFLATED) as z:
         for p in sorted(output.rglob('*')):
             if p.is_file():z.write(p,output.name+'/'+p.relative_to(output).as_posix())
     with zipfile.ZipFile(archive) as z:assert z.testzip() is None
+    # A smaller shareable demo keeps all new policy audio and decisions, while
+    # the large historical failure-audio/figure appendix stays in the full ZIP.
+    light=output.with_name(output.name+'_Live_Demo');light.mkdir();(light/'audio').mkdir();(light/'evidence').mkdir()
+    first=next(i for i,s in enumerate(sections) if s.startswith('<h2>All 18 human-reviewed'))
+    last=next(i for i,s in enumerate(sections) if s.startswith('<h2>Tony handoff'))
+    public_pdf='https://github.com/Adaptive-Compute-For-TTS/main/blob/rababb/feature/nfe-predictor-training/nfe-predictor-training/docs/results/patch_state_demo_2026_11_30/DEMO_REPORT.pdf'
+    small_sections=sections[:first]+['<h2>Human-reviewed failure analysis</h2><p>The full report contains paired waveforms, spectra, pitch and ending diagnostics for all 18 human failures. This compact demo includes the new full-policy audio; the original review collection is shared separately.</p>']+sections[last:]
+    small_sections=[s.replace('href="DEMO_REPORT.pdf"',f'href="{public_pdf}"') for s in small_sections]
+    (light/'START_HERE.html').write_text(document(small_sections),encoding='utf-8')
+    for name in (model_archive.name,'feature_ablations.csv','quality_vs_compute.csv','actual_gpu_comparisons.csv'):
+        shutil.copyfile(output/name,light/name)
+    for name in ('live_comparisons.json','live_controller_overhead.json','held_family_error_analysis.json',
+                 'inference_profile.json','reproduction.json','release.json','policy.json','fixed_budget_context_baselines.json'):
+        shutil.copyfile(output/'evidence'/name,light/'evidence'/name)
+    for r in live:
+        dest=light/r['portable_audio']
+        if not dest.exists():shutil.copyfile(output/r['portable_audio'],dest)
+    (light/'README.txt').write_text('Open START_HERE.html after extracting the whole ZIP.\nAll new policy audio is included. Its listening quality is unreviewed.\nThe full scientific PDF link opens GitHub; original pilot-review audio is separate.\nThe model ZIP contains model.npz, checkpoint.pt, preprocessing and shared inference code.\n',encoding='utf-8')
+    write(light/'SHA256.json',{p.relative_to(light).as_posix():sha(p) for p in sorted(light.rglob('*')) if p.is_file()})
+    light_archive=light.with_suffix('.zip')
+    with zipfile.ZipFile(light_archive,'w',zipfile.ZIP_DEFLATED) as z:
+        for p in sorted(light.rglob('*')):
+            if p.is_file():z.write(p,light.name+'/'+p.relative_to(light).as_posix())
+    with zipfile.ZipFile(light_archive) as z:assert z.testzip() is None
     result={'report':str(output),'archive':str(archive),'archive_bytes':archive.stat().st_size,
             'archive_sha256':sha(archive),'actual_cases':len(cases),'adaptive_cases':len(adaptive),
             'actual_budget_switches':sum(r['within_utterance_budget_switches'] for r in adaptive),
-            'human_failures_audited':len(failures),'new_policy_quality_labels':0,'deployment_ready':False}
+            'human_failures_audited':len(failures),'new_policy_quality_labels':0,'deployment_ready':False,
+            'live_demo':str(light),'live_archive':str(light_archive),'live_archive_bytes':light_archive.stat().st_size,
+            'live_archive_sha256':sha(light_archive)}
     write(output.with_name(output.name+'_verification.json'),result);return result
 
 
