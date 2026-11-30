@@ -143,6 +143,8 @@ after the measured ones, so it never affects timing, memory or GPU stats.
 
 Each module also has a small demo: `python -m telemetry.<module>`.
 
+Tests (CPU-only, need `pytest`): `python -m pytest tests`.
+
 ## Modules
 
 All live in `telemetry/`.
@@ -159,6 +161,7 @@ All live in `telemetry/`.
 | `run_tts_eval.py` | the dots.tts eval: one measured generation per benchmark prompt |
 | `run_sweep.py` | the toy pipeline: runs the measurements for each NFE and writes the outputs |
 | `toy_model.py` | stand-in model: an Euler flow-matching loop whose cost scales with NFE |
+| `spans.py` | `SpanRecorder`: `with tel.patch(i):` / `with tel.span(stage):` stage timing for adaptive generation (CUDA events resolved once at `finalize()`, `perf_counter` on CPU); produces the `metrics.adaptation` stage fields |
 
 What each measurement covers, per NFE in the sweep (the eval has no repeats,
 so all of its measurements cover the one generation):
