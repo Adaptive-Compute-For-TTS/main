@@ -1,0 +1,232 @@
+{
+  "source_sha256": "1e830f2283088687ebc9f1691463ab8396cd42b7eb372484932966c1ed9f541f",
+  "observations": 288,
+  "unique_verified_wavs": 240,
+  "human_pass": 27,
+  "human_fail": 2,
+  "human_unknown": 259,
+  "human_labels_changed": 0,
+  "quality_team_protocol_approved": false,
+  "ranking_scope": "Post-hoc descriptive ranking on reviewed non-control outcomes; no threshold selection or independent validation",
+  "ranking_diagnostics": [
+    {
+      "metric": "reference_minus_candidate:tts_naturalness:mos_pred",
+      "posthoc_failure_ranking_auroc": 0.55,
+      "known_noncontrol_observations": 22,
+      "fail": 2,
+      "pass": 20,
+      "threshold_selected": false,
+      "independent_validation": false
+    },
+    {
+      "metric": "reference_minus_candidate:transmitted_speech_dimensions:mos_pred",
+      "posthoc_failure_ranking_auroc": 0.5,
+      "known_noncontrol_observations": 22,
+      "fail": 2,
+      "pass": 20,
+      "threshold_selected": false,
+      "independent_validation": false
+    },
+    {
+      "metric": "reference_minus_candidate:transmitted_speech_dimensions:dis_pred",
+      "posthoc_failure_ranking_auroc": 0.45,
+      "known_noncontrol_observations": 22,
+      "fail": 2,
+      "pass": 20,
+      "threshold_selected": false,
+      "independent_validation": false
+    },
+    {
+      "metric": "aligned_log_mel_rmse_db",
+      "posthoc_failure_ranking_auroc": 0.775,
+      "known_noncontrol_observations": 22,
+      "fail": 2,
+      "pass": 20,
+      "threshold_selected": false,
+      "independent_validation": false
+    },
+    {
+      "metric": "aligned_active_log_mel_rmse_db",
+      "posthoc_failure_ranking_auroc": 0.775,
+      "known_noncontrol_observations": 22,
+      "fail": 2,
+      "pass": 20,
+      "threshold_selected": false,
+      "independent_validation": false
+    },
+    {
+      "metric": "aligned_ending_400ms_log_mel_rmse_db",
+      "posthoc_failure_ranking_auroc": 0.725,
+      "known_noncontrol_observations": 22,
+      "fail": 2,
+      "pass": 20,
+      "threshold_selected": false,
+      "independent_validation": false
+    },
+    {
+      "metric": "aligned_pitch_error_semitones_p95",
+      "posthoc_failure_ranking_auroc": 0.6842105263157895,
+      "known_noncontrol_observations": 21,
+      "fail": 2,
+      "pass": 19,
+      "threshold_selected": false,
+      "independent_validation": false
+    },
+    {
+      "metric": "aligned_voicing_disagreement_fraction",
+      "posthoc_failure_ranking_auroc": 0.775,
+      "known_noncontrol_observations": 22,
+      "fail": 2,
+      "pass": 20,
+      "threshold_selected": false,
+      "independent_validation": false
+    }
+  ],
+  "human_failure_cases": [
+    {
+      "comparison_id": "patch-cf65abef0588e3337355",
+      "prompt_id": "p001",
+      "seed": 43,
+      "patch_index": 0,
+      "nfe": 8,
+      "quality_pass": false,
+      "review_status": "fail",
+      "human_notes": "Weird sound",
+      "reference_scores": {
+        "tts_naturalness:mos_pred": 3.3715271949768066,
+        "transmitted_speech_dimensions:mos_pred": 4.784457683563232,
+        "transmitted_speech_dimensions:noi_pred": 4.384410858154297,
+        "transmitted_speech_dimensions:dis_pred": 4.589848518371582,
+        "transmitted_speech_dimensions:col_pred": 4.117650985717773,
+        "transmitted_speech_dimensions:loud_pred": 3.9203078746795654
+      },
+      "candidate_scores": {
+        "tts_naturalness:mos_pred": 2.922290325164795,
+        "transmitted_speech_dimensions:mos_pred": 4.858617305755615,
+        "transmitted_speech_dimensions:noi_pred": 4.551938533782959,
+        "transmitted_speech_dimensions:dis_pred": 4.689746856689453,
+        "transmitted_speech_dimensions:col_pred": 4.286414623260498,
+        "transmitted_speech_dimensions:loud_pred": 4.299496173858643
+      },
+      "diagnostics": {
+        "aligned_log_mel_rmse_db": 8.134357452392578,
+        "aligned_active_log_mel_rmse_db": 8.468521118164062,
+        "aligned_ending_400ms_log_mel_rmse_db": 5.698845863342285,
+        "aligned_target_context_log_mel_rmse_db": 3.077019214630127,
+        "aligned_pitch_error_semitones_median": 3.399999999999997,
+        "aligned_pitch_error_semitones_p95": 3.7200000000000046,
+        "aligned_voicing_disagreement_fraction": 0.18110236220472442,
+        "confident_paired_pitch_steps": 5,
+        "alignment_steps": 127,
+        "constrained_alignment": true,
+        "scope": "Post-generation difference diagnostics; no listening verdict or automatic quality threshold",
+        "reference_minus_candidate:tts_naturalness:mos_pred": 0.4492368698120117,
+        "reference_minus_candidate:transmitted_speech_dimensions:mos_pred": -0.07415962219238281,
+        "reference_minus_candidate:transmitted_speech_dimensions:noi_pred": -0.1675276756286621,
+        "reference_minus_candidate:transmitted_speech_dimensions:dis_pred": -0.0998983383178711,
+        "reference_minus_candidate:transmitted_speech_dimensions:col_pred": -0.1687636375427246,
+        "reference_minus_candidate:transmitted_speech_dimensions:loud_pred": -0.37918829917907715
+      },
+      "reference_intelligibility_screen_usable": true,
+      "new_listening_label_created": false,
+      "failure_figure": "figures/p001_seed43_patch0_nfe8.png"
+    },
+    {
+      "comparison_id": "patch-cf65abef0588e3337355",
+      "prompt_id": "p001",
+      "seed": 43,
+      "patch_index": 0,
+      "nfe": 16,
+      "quality_pass": false,
+      "review_status": "fail",
+      "human_notes": "Bad ending",
+      "reference_scores": {
+        "tts_naturalness:mos_pred": 3.3715271949768066,
+        "transmitted_speech_dimensions:mos_pred": 4.784457683563232,
+        "transmitted_speech_dimensions:noi_pred": 4.384410858154297,
+        "transmitted_speech_dimensions:dis_pred": 4.589848518371582,
+        "transmitted_speech_dimensions:col_pred": 4.117650985717773,
+        "transmitted_speech_dimensions:loud_pred": 3.9203078746795654
+      },
+      "candidate_scores": {
+        "tts_naturalness:mos_pred": 3.439239263534546,
+        "transmitted_speech_dimensions:mos_pred": 4.510517120361328,
+        "transmitted_speech_dimensions:noi_pred": 4.259061336517334,
+        "transmitted_speech_dimensions:dis_pred": 4.494697570800781,
+        "transmitted_speech_dimensions:col_pred": 4.05136775970459,
+        "transmitted_speech_dimensions:loud_pred": 3.728283166885376
+      },
+      "diagnostics": {
+        "aligned_log_mel_rmse_db": 2.767277956008911,
+        "aligned_active_log_mel_rmse_db": 2.7069125175476074,
+        "aligned_ending_400ms_log_mel_rmse_db": 4.158060073852539,
+        "aligned_target_context_log_mel_rmse_db": 1.6231440305709839,
+        "aligned_pitch_error_semitones_median": 0.0,
+        "aligned_pitch_error_semitones_p95": 0.5999999999999988,
+        "aligned_voicing_disagreement_fraction": 0.14754098360655737,
+        "confident_paired_pitch_steps": 13,
+        "alignment_steps": 122,
+        "constrained_alignment": true,
+        "scope": "Post-generation difference diagnostics; no listening verdict or automatic quality threshold",
+        "reference_minus_candidate:tts_naturalness:mos_pred": -0.06771206855773926,
+        "reference_minus_candidate:transmitted_speech_dimensions:mos_pred": 0.2739405632019043,
+        "reference_minus_candidate:transmitted_speech_dimensions:noi_pred": 0.1253495216369629,
+        "reference_minus_candidate:transmitted_speech_dimensions:dis_pred": 0.09515094757080078,
+        "reference_minus_candidate:transmitted_speech_dimensions:col_pred": 0.0662832260131836,
+        "reference_minus_candidate:transmitted_speech_dimensions:loud_pred": 0.19202470779418945
+      },
+      "reference_intelligibility_screen_usable": true,
+      "new_listening_label_created": false,
+      "failure_figure": "figures/p001_seed43_patch0_nfe16.png"
+    }
+  ],
+  "fixed_32_identity_max_log_mel_error_db": 0.0,
+  "nisqa_provenance": {
+    "source_revision": "fe84f0f252abec382b24367d5b22498a7ce34dbb",
+    "code_sha256_lf_normalized": {
+      "nisqa/NISQA_model.py": "8f0addde02bb009ea4b890fa73df0e00263dd21a44f7c4ad6cee1efa84854dd0",
+      "nisqa/NISQA_lib.py": "f3ace1c00e21ae06e5d0fed9710f4e988c13685b2316a3b3ded46607fb25b71e"
+    },
+    "weights_sha256": {
+      "nisqa_tts.tar": "c556a954cd9536360b4fe6f524ad432816509cd22f436f345b281a7851360656",
+      "nisqa.tar": "7ec4cf937514dd3f8860b21e66fabd8ca87a168572675ef8d979c4c4ad2e805c"
+    },
+    "code_license": "MIT",
+    "weights_license": "CC-BY-NC-SA-4.0",
+    "device": "cpu",
+    "threads": 6,
+    "batch_size": 4,
+    "unique_wavs": 240,
+    "elapsed_s": {
+      "tts_naturalness": 15.818347800057381,
+      "transmitted_speech_dimensions": 6.269456400070339
+    },
+    "human_listening_performed": false,
+    "training_labels_changed": 0,
+    "domain_note": "NISQA-TTS is synthetic-speech naturalness; NISQA dimensions are auxiliary transmitted-speech evidence."
+  },
+  "waveform_provenance": {
+    "source_sha256": "1e830f2283088687ebc9f1691463ab8396cd42b7eb372484932966c1ed9f541f",
+    "waveform_code_sha256": "0494d84a7e6d9f93da028bf4c22958bbad2507e49478433337c77dfb72acc0a5",
+    "config": {
+      "pitch_sr": 16000,
+      "pitch_fmin": 65,
+      "pitch_fmax": 500,
+      "pitch_hop": 320,
+      "pitch_frame": 1024,
+      "pitch_resolution": 0.2,
+      "pitch_probability_cutoff": 0.8,
+      "mel_bands": 40
+    },
+    "labels_changed": 0,
+    "purpose": "Post-generation diagnostics only"
+  },
+  "limitations": [
+    "The 22 non-control reviewed outcomes include only two failures in one prompt/patch context.",
+    "Spectral/pitch differences may reflect harmless natural variation; pitch tracking can fail.",
+    "Neither a single naturalness score nor WER detects every heard defect.",
+    "Transmitted-speech NISQA scores are auxiliary and domain shifted for TTS.",
+    "All these are post-generation diagnostic outputs, unavailable to the pre-generation predictor.",
+    "No automatic score was used to fill a missing human training label."
+  ]
+}

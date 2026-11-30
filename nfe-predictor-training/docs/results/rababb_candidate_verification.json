@@ -1,0 +1,36 @@
+{
+  "local_date": "2026-11-29",
+  "timezone": "America/Toronto",
+  "model_branch": "rababb/feature/nfe-predictor-training",
+  "shared_data_branch": "feature/nfe-predictor-training",
+  "cpu_suite": {
+    "passed": 204,
+    "failed": 0,
+    "optional_skipped": 5
+  },
+  "separate_quality_integration_tests": {
+    "passed": 7,
+    "failed": 0,
+    "warnings": "Three upstream audioread deprecation warnings for Python 3.13 removals; execution uses Python 3.11."
+  },
+  "source_observations_sha256": "1e830f2283088687ebc9f1691463ab8396cd42b7eb372484932966c1ed9f541f",
+  "source_review_csv_sha256": "552f4ea605cea9a87bc3a56894bfec54fc9ef95c368993e2dc3dc97a0c7be20a",
+  "model_archive_sha256": "04b8f881908ea885f622c1b5357fcc6f96a00d22816922f062cee80bb9dcdd3b",
+  "model_epochs": 100,
+  "model_seed": 42,
+  "deployment_ready": false,
+  "final_heldout_evaluated": false,
+  "quality_team_protocol_approved": false,
+  "reviewed_pass": 27,
+  "reviewed_fail": 2,
+  "unknown": 259,
+  "human_labels_changed_by_automation": 0,
+  "unique_original_wavs_audited": 240,
+  "observations_audited": 288,
+  "mac_cpu_quality_wheel_metadata_review": {
+    "target": "CPython 3.11 / macOS 14 ARM64",
+    "compiled_packages_compatible": 19,
+    "compiled_packages_reviewed": 19,
+    "mac_execution_performed": false
+  }
+}

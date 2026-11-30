@@ -2,6 +2,12 @@
 
 Training, evaluation, and experimentation code for the adaptive NFE predictor.
 
+On `rababb/feature/nfe-predictor-training`, see
+[Rababb's model and audio-quality handoff](RABABB_HANDOFF.md) for the saved
+model ZIP, reproducible training, feature experiments, waveform analysis and
+Tony's numerical integration checks. The shared data/setup branch for Shivani
+remains `feature/nfe-predictor-training`.
+
 The current baseline predicts NFE pass probabilities per audio patch. The
 [initial handoff for Shivani](datasets/patch_pilot_v1/initial_handoff/README.md)
 includes actual partial listening reviews and a reproducible CPU training smoke

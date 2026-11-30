@@ -21,5 +21,6 @@ trace.json
 equivalence.json
 listening_review*.csv
 __pycache__/
+.venv-quality/
 .pytest_cache/
 *.pyc
