@@ -93,7 +93,7 @@ NFE changes the generated audio and so where EOS lands.
     diverges (different EOS, correlation 0.5-0.8): each patch feeds the LM, so small differences snowball into
     a different but equally valid sample. Compare quality with evals, not waveforms.
 
-### Speed (one sentence, seed 42, a game was running on the GPU, so times are noisy but back to back)
+### Speed (one sentence, seed 42, rebuild and slots run back to back)
 
 | Schedule | Rebuild | Slots | |
 |---|---:|---:|---:|
