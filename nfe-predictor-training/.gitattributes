@@ -1,3 +1,5 @@
 
 # Preserve immutable review/export source bytes.
 datasets/patch_pilot_v1/review_updates/2026-11-30_csv7/* -text whitespace=cr-at-eol
+
+datasets/patch_pilot_v1/review_updates/2026-11-30_csv9/* -text whitespace=cr-at-eol
