@@ -16,7 +16,7 @@ import numpy as np
 
 from training.predictor_bundle import choose_nfe
 from training.state_predictor import StatePredictor
-from training.state_dataset import bind_states
+from training.state_dataset import bind_states,bind_solver_states
 from training.targets import read_observations, build_targets
 
 
@@ -48,6 +48,8 @@ def audit(study,observations,capture,output):
         raise ValueError('Study, labels and capture do not match')
     data=read_observations(observations)
     indexed=bind_states(data,rows(capture/'state_features.jsonl'))
+    if any(r['recipe'].endswith('+probe') for r in source['models']):
+        indexed=bind_solver_states(data,rows(capture/'state_features.jsonl'))
     examples=[e for e in build_targets(data) if any(e.mask)]
     by_key={(r['comparison_id'],r['nfe']):r for r in data}
     raw_cache={}
@@ -65,7 +67,8 @@ def audit(study,observations,capture,output):
         scope='development_family_holdout' if heldout else 'training_overlap'
         for e in evaluated:
             score=model.score(e.text,e.patch_index,indexed[e.comparison_id]['state_features'],
-                              hidden=hidden(e) if model.recipe=='text+hidden-pca4' else None)
+                              hidden=hidden(e) if model.recipe.startswith('text+hidden-pca4') else None,
+                              probe_features=indexed[e.comparison_id].get('solver_probe_features'))
             for threshold in (.5,.75,.95):
                 for guarded in (True,False):
                     choice=choose_nfe(score['pass_probabilities'],model.supported,experimental=True,threshold=threshold,

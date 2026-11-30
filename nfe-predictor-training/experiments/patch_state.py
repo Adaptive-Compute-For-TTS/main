@@ -25,7 +25,8 @@ from experiments.partial_review import _audit_known_reviews, metrics, selection_
 from experiments.train_predictor import _numpy_probabilities, _weights
 from features.patch_state import STATE_NAMES, STATE_SCHEMA
 from training.contracts import CANDIDATE_NFES
-from training.state_dataset import STATE_INPUT_NAMES, bind_states, state_vector, fit_hidden_pca
+from training.state_dataset import STATE_INPUT_NAMES, bind_states, bind_solver_states,state_vector, fit_hidden_pca,feature_names
+from features.solver_probe import PROBE_SCHEMA
 from training.state_predictor import StatePredictor
 from training.targets import read_observations, build_targets
 from training.train import TrainingConfig
@@ -64,6 +65,8 @@ def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
     for protocol in protocols:
         _audit_known_reviews([r for r in rows if r['quality_pass'] is not None and r['label_protocol'] == protocol])
     indexed = bind_states(rows, read_rows(capture / 'state_features.jsonl'))
+    if any(recipe.endswith('+probe') for recipe in recipes):
+        indexed=bind_solver_states(rows,read_rows(capture/'state_features.jsonl'))
     examples = [e for e in build_targets(rows) if any(e.mask)]
     families = sorted({e.prompt_family_id for e in examples})
     if len(families) < 3 or not seeds or not epochs:
@@ -93,7 +96,7 @@ def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
         for fold, train, evaluation in folds:
             for recipe in recipes:
                 projection = None
-                if recipe == 'text+hidden-pca4':
+                if recipe.startswith('text+hidden-pca4'):
                     try:
                         projection = fit_hidden_pca(np.stack([hidden(e) for e in train]))
                     except ValueError as exc:
@@ -101,7 +104,8 @@ def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
                         continue
                 def raw(group):
                     return np.stack([state_vector(e.text, e.patch_index, indexed[e.comparison_id]['state_features'], recipe=recipe,
-                        hidden=hidden(e) if projection is not None else None, projection=projection) for e in group])
+                        hidden=hidden(e) if projection is not None else None, projection=projection,
+                        probe_features=indexed[e.comparison_id].get('solver_probe_features')) for e in group])
                 train_x = raw(train)
                 mean, std = fit_standardizer(train_x)
                 def arrays(group):
@@ -122,8 +126,7 @@ def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
                         directory.mkdir(parents=True)
                         weights = _weights(model)
                         np.savez(directory / 'model.npz', **{f'{k}{i}': v for i, pair in enumerate(weights) for k, v in zip(('W', 'b'), pair)})
-                        names = list(STATE_INPUT_NAMES if recipe == 'text+state' else STATE_INPUT_NAMES[:6])
-                        if projection is not None:names += [f'llm_pc{i}' for i in range(4)]
+                        names = feature_names(recipe)
                         prep = {'feature_names': names, 'hidden_projection':projection,
                                 'mean': mean.tolist(), 'std': std.tolist(), 'min': train_x.min(axis=0).tolist(),
                                 'max': train_x.max(axis=0).tolist(), 'fit_comparison_ids': [e.comparison_id for e in train],
@@ -140,6 +143,7 @@ def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
                                     'capture_sidecar_sha256': sha(capture / 'state_features.jsonl'),
                                     'label_protocols': protocols, 'quality_team_protocol_approved': False,
                                     'deployment_ready': False, 'final_test_evaluated': False}
+                        if recipe.endswith('+probe'):metadata['solver_probe_schema']=PROBE_SCHEMA
                         write(directory / 'metadata.json', metadata);write(directory / 'preprocessing.json', prep)
                         write(directory / 'history.json', history)
                         torch.save({'model_state_dict': model.state_dict(), 'metadata': metadata,
@@ -156,7 +160,8 @@ def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
                         np.testing.assert_allclose(actual, expected, atol=1e-6, rtol=1e-5)
                         for e, p in zip(evaluation, actual):
                             returned = restored.score(e.text, e.patch_index, indexed[e.comparison_id]['state_features'],
-                                                      hidden=hidden(e) if projection is not None else None)
+                                                      hidden=hidden(e) if projection is not None else None,
+                                                      probe_features=indexed[e.comparison_id].get('solver_probe_features'))
                             np.testing.assert_allclose([returned['pass_probabilities'][str(n)] for n in supported],
                                                        [p[CANDIDATE_NFES.index(n)] for n in supported], atol=1e-12)
                         base = ((a.y*a.m).sum(axis=0)+1)/(a.m.sum(axis=0)+2)
@@ -187,7 +192,8 @@ def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
                             e=evaluation[0];features=indexed[e.comparison_id]['state_features']
                             hidden_value=hidden(e) if projection is not None else None
                             for i in range(1020):
-                                started=time.perf_counter_ns();restored.score(e.text,e.patch_index,features,hidden=hidden_value)
+                                started=time.perf_counter_ns();restored.score(e.text,e.patch_index,features,hidden=hidden_value,
+                                    probe_features=indexed[e.comparison_id].get('solver_probe_features'))
                                 if i>=20:times.append((time.perf_counter_ns()-started)/1e6)
                             overhead.append({'recipe':recipe,'method':method,'scope':'CPU summary-features+normalization+NumPy forward; excludes GPU state transfer',
                                              'median_ms':float(np.median(times)),'p95_ms':float(np.quantile(times,.95))})
@@ -224,6 +230,7 @@ def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
                 'families':families,'saved_models':len(models),'comparison':summaries,'models':models,
                 'skipped':skipped,
                 'identical_state_input_conflicts':conflicts,'overhead':overhead,
+                'collision_scope':'Text plus LLM summary inputs; solver probe variants additionally observe initial noise and velocity',
                 'versions':{'python':platform.python_version(),'torch':str(torch.__version__),'numpy':np.__version__},
                 'evaluation_scope':'Exploratory leave-one-family-out development; these families have been inspected previously, not an untouched test',
                 'epoch_selection':'lowest training loss, preset epoch limits; no held-out threshold selection',
@@ -242,8 +249,9 @@ def main():
     parser=argparse.ArgumentParser(description=__doc__)
     for name in ('observations','capture','output'):parser.add_argument('--'+name,type=Path,required=True)
     parser.add_argument('--seeds',default='42,43,44');parser.add_argument('--epochs',default='20,100')
+    parser.add_argument('--recipes',default='text5,text+state,text+hidden-pca4')
     a=parser.parse_args()
-    result=run(a.observations,a.capture,a.output,seeds=tuple(map(int,a.seeds.split(','))),epochs=tuple(map(int,a.epochs.split(','))))
+    result=run(a.observations,a.capture,a.output,seeds=tuple(map(int,a.seeds.split(','))),epochs=tuple(map(int,a.epochs.split(','))),recipes=tuple(a.recipes.split(',')))
     print(json.dumps({'saved_models':result['saved_models'],'comparison':result['comparison']},indent=2))
 
 

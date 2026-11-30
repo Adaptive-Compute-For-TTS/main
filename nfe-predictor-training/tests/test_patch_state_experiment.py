@@ -8,6 +8,7 @@ import pytest
 
 from experiments.patch_state import run
 from features.patch_state import STATE_SCHEMA, summarize_hidden
+from features.solver_probe import PROBE_SCHEMA,summarize_probe
 from training.state_dataset import IDENTITY_KEYS
 from training.state_predictor import StatePredictor
 from scripts.import_focused_reviews import attach
@@ -38,14 +39,18 @@ def test_state_experiment_has_train_only_normalization_and_exact_export(tmp_path
         record.update(state_feature_schema=STATE_SCHEMA,exact_reference_replay=True,canonical_equivalence=True,
                       llm_hidden_hash=row['prepatch_llm_hidden_hash'],
                       state_features=summarize_hidden(hidden), raw_hidden_file='hidden.npz',raw_hidden_row=len(vectors))
+        record.update(solver_probe_schema=PROBE_SCHEMA,solver_probe_features=summarize_probe(hidden,hidden*.2+.1),
+                      integration_updates_before_decision=0,physical_evaluations_before_decision=1,
+                      first_evaluation_reused=True,target_state_noise_hidden_verified=True,prefix_outputs_verified=row['patch_index'])
         vectors.append(hidden)
         lookup[row['comparison_id']]=record
     np.savez(capture/'hidden.npz',hidden=np.stack(vectors))
     (capture/'state_features.jsonl').write_text(''.join(json.dumps(r)+'\n' for r in lookup.values()),encoding='utf-8')
     write(capture/'progress.json',{'status':'complete','source_sha256':hashlib.sha256(DATA.read_bytes()).hexdigest()})
     write(capture/'SHA256.json',{p.name:hashlib.sha256(p.read_bytes()).hexdigest() for p in capture.iterdir()})
-    report=run(DATA,capture,tmp_path/'study',seeds=(7,),epochs=(1,))
-    assert report['saved_models']==36 and report['known_labels']==46
+    report=run(DATA,capture,tmp_path/'study',seeds=(7,),epochs=(1,),
+               recipes=('text5','text+state','text+hidden-pca4','text+probe','text+hidden-pca4+probe'))
+    assert report['saved_models']==60 and report['known_labels']==46
     assert not report['deployment_ready'] and not report['final_model_selected']
     assert report['human_labels_created']==0
     for result in report['models']:
@@ -55,19 +60,20 @@ def test_state_experiment_has_train_only_normalization_and_exact_export(tmp_path
         directory=tmp_path/'study'/result['directory']
         prep=json.loads((directory/'preprocessing.json').read_text())
         assert prep['fit_comparison_ids']==result['normalizer_fit_ids']
-        if result['recipe']=='text+hidden-pca4':
+        if result['recipe'].startswith('text+hidden-pca4'):
             expected=np.stack([vectors[lookup[c]['raw_hidden_row']] for c in prep['fit_comparison_ids']]).mean(axis=0)
             np.testing.assert_allclose(prep['hidden_projection']['mean'],expected)
         if not result['heldout_families']:assert result['same_machine_repeat_bitwise_equal']
         inferred=StatePredictor(directory)
         row=next(r for r in rows if r['comparison_id'] in lookup)
         state=lookup[row['comparison_id']]
-        chosen=inferred.recommend(row['text'],row['patch_index'],state['state_features'],hidden=vectors[state['raw_hidden_row']])
+        chosen=inferred.recommend(row['text'],row['patch_index'],state['state_features'],hidden=vectors[state['raw_hidden_row']],
+                                   probe_features=state['solver_probe_features'])
         assert chosen['nfe']==32 and not chosen['deployment_ready']
         assert chosen['pass_probabilities']['6'] is None
     with pytest.raises(ValueError,match='new experiment'):
         run(DATA,capture,tmp_path/'study')
-    released=export(tmp_path/'study','models/all-reviewed-train-only/text+hidden-pca4-mlp-epochs1-seed7',
+    released=export(tmp_path/'study','models/all-reviewed-train-only/text+hidden-pca4+probe-mlp-epochs1-seed7',
                     DATA,capture,tmp_path/'release','SYNTHETIC STATE SOFTWARE TEST ONLY')
     assert released['standalone_no_torch_import'] and released['numpy_reload_exact']
     bundle=tmp_path/'release/WATai_Patch_State_v1_Research_Candidate'

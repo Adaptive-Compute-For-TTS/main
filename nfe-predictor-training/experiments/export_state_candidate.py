@@ -41,7 +41,7 @@ def export(study,model_directory,observations,capture,output,selection_note):
         shutil.copyfile(source/name,directory/name)
     modules=('training/__init__.py','training/state_predictor.py','training/state_dataset.py',
              'training/predictor_bundle.py','features/__init__.py','features/basic.py',
-             'features/extractor.py','features/patch_state.py')
+             'features/extractor.py','features/patch_state.py','features/solver_probe.py')
     for name in modules:
         dest=directory/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(PROJECT/name,dest)
     (directory/'data').mkdir();shutil.copyfile(observations,directory/'data/observations.training_v2.jsonl')
@@ -53,7 +53,8 @@ def export(study,model_directory,observations,capture,output,selection_note):
     rows=[json.loads(l) for l in observations.read_text(encoding='utf-8').splitlines() if l.strip()]
     row=next(r for r in rows if r['comparison_id']==record['comparison_id'])
     example={'prompt':row['text'],'patch_index':row['patch_index'],'state_features':record['state_features']}
-    if meta['recipe']=='text+hidden-pca4':
+    if meta['recipe'].endswith('+probe'):example['probe_features']=record['solver_probe_features']
+    if meta['recipe'].startswith('text+hidden-pca4'):
         with np.load(capture/record['raw_hidden_file'],allow_pickle=False) as arrays:
             example['hidden']=arrays['hidden'][record['raw_hidden_row']].astype(float).tolist()
     write(directory/'example_input.json',example)
@@ -67,7 +68,7 @@ p.add_argument('--experimental',action='store_true')
 p.add_argument('--threshold',type=float,default=.95)
 a=p.parse_args();data=json.loads(a.input.read_text(encoding='utf-8'))
 result=StatePredictor(Path(__file__).resolve().parent).recommend(data['prompt'],data['patch_index'],
-    data['state_features'],hidden=data.get('hidden'),experimental=a.experimental,threshold=a.threshold)
+    data['state_features'],hidden=data.get('hidden'),probe_features=data.get('probe_features'),experimental=a.experimental,threshold=a.threshold)
 print(json.dumps(result,indent=2,allow_nan=False))
 '''
     (directory/'predict.py').write_bytes(cli.encode())
@@ -108,8 +109,8 @@ Cross-platform bits can differ; Mac execution is not claimed.
 ''').encode())
     write(directory/'SHA256.json',{p.relative_to(directory).as_posix():sha(p) for p in sorted(directory.rglob('*')) if p.is_file()})
     restored=StatePredictor(directory)
-    expected=original.score(example['prompt'],example['patch_index'],example['state_features'],hidden=example.get('hidden'))
-    assert restored.score(example['prompt'],example['patch_index'],example['state_features'],hidden=example.get('hidden'))==expected
+    expected=original.score(example['prompt'],example['patch_index'],example['state_features'],hidden=example.get('hidden'),probe_features=example.get('probe_features'))
+    assert restored.score(example['prompt'],example['patch_index'],example['state_features'],hidden=example.get('hidden'),probe_features=example.get('probe_features'))==expected
     with tempfile.TemporaryDirectory() as cwd:
         code='import sys;sys.path.insert(0,sys.argv[1]);from training.state_predictor import StatePredictor;StatePredictor(sys.argv[1]);assert "torch" not in sys.modules'
         done=subprocess.run([sys.executable,'-c',code,str(directory.resolve())],cwd=cwd,capture_output=True,text=True,timeout=30)

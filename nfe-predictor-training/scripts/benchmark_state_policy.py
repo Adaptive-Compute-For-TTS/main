@@ -16,6 +16,7 @@ def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('model','observations','output'):p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--threshold',type=float,required=True)
+    p.add_argument('--predictor-kind',choices=('state','solver'),default='state')
     p.add_argument('--cases',default='p001:42,p037:44,p038:45')
     p.add_argument('--prompt-manifest',type=Path,help='Frozen new prompt/seed cases; must not overlap source prompt IDs or exact texts')
     p.add_argument('--repeats',type=int,default=2)
@@ -28,12 +29,14 @@ def main():
     from adaptive_nfe.fixed_nfe import generate_fixed_nfe
     from training.pilot_capture import seed_all
     from training.state_predictor import StatePredictor
-    from training.state_policy_generation import generate_state_policy
+    from training.state_policy_generation import generate_state_policy,generate_solver_policy
     from scripts.generate_patch_pilot import load_pinned_runtime
     if not torch.cuda.is_available():raise RuntimeError('Use the separate functioning GPU collection environment')
     torch.set_num_threads(1);torch.use_deterministic_algorithms(True)
     torch.backends.cudnn.benchmark=False;torch.backends.cudnn.deterministic=True
     model=StatePredictor(a.model)
+    if (a.predictor_kind=='solver')!=bool(model.metadata.get('solver_probe_schema')):
+        raise ValueError('Predictor kind must match whether the model uses initial-denoiser features')
     data=[json.loads(l) for l in a.observations.read_text(encoding='utf-8').splitlines() if l.strip()]
     texts={r['prompt_id']:r['text'] for r in data}
     cases=[(pid,int(seed)) for pid,seed in (x.split(':') for x in a.cases.split(','))]
@@ -51,6 +54,7 @@ def main():
               'device':torch.cuda.get_device_name(0),'torch':str(torch.__version__),'hip':torch.version.hip,
               'timing_scope':'Synchronized generate wall time; one fixed32 warmup per case, alternating repeated order',
               'old_single_patch_labels_reused':False,'quality_pass':None}
+    identity['predictor_kind']=a.predictor_kind
     if a.prompt_manifest:
         identity.update(prompt_manifest_sha256=hashlib.sha256(a.prompt_manifest.read_bytes()).hexdigest(),
                         evaluation_scope='Frozen new prompts and seeds; human policy outcomes still unreviewed')
@@ -68,6 +72,7 @@ def main():
         if mode=='fixed_32':
             fixed=generate_fixed_nfe(runtime,nfe=32,executor=executor,**kw)
             result={'output':fixed.output,'nfe_per_patch':fixed.nfe_per_patch,'decisions':[]}
+        elif a.predictor_kind=='solver':result=generate_solver_policy(runtime,model,threshold=a.threshold,**kw)
         else:result=generate_state_policy(runtime,model,executor=executor,threshold=a.threshold,**kw)
         torch.cuda.synchronize();elapsed=time.perf_counter()-started
         audio=result['output']['audio'].detach().float().cpu().squeeze().numpy();rate=int(result['output']['sample_rate'])
@@ -99,6 +104,8 @@ def main():
                 group=[r for r in trials if r['prompt_id']==pid and r['seed']==seed and r['mode']==mode]
                 if len({r['audio_sha256'] for r in group})!=1 or any(r['nfe_per_patch']!=group[0]['nfe_per_patch'] for r in group):
                     raise RuntimeError('Same-seed policy replay was not exact')
+                if mode=='adaptive' and all(n==32 for n in group[0]['nfe_per_patch']) and group[0]['audio_sha256']!=ref[0]['audio_sha256']:
+                    raise RuntimeError('All-reference adaptive execution changed the canonical waveform')
                 median=statistics.median(r['wall_s'] for r in group)
                 summary.append({**group[0],'wall_s_median':median,'wall_s_min':min(r['wall_s'] for r in group),
                     'wall_s_max':max(r['wall_s'] for r in group),'repeated_waveform_hash_exact':True,

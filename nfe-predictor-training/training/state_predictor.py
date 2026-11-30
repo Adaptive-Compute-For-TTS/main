@@ -9,7 +9,8 @@ import numpy as np
 
 from features.patch_state import STATE_NAMES, STATE_SCHEMA
 from training.predictor_bundle import choose_nfe
-from training.state_dataset import state_vector
+from training.state_dataset import state_vector,feature_names
+from features.solver_probe import PROBE_SCHEMA
 
 
 class StatePredictor:
@@ -28,12 +29,14 @@ class StatePredictor:
         if self.metadata.get('state_feature_schema') != STATE_SCHEMA:
             raise ValueError('Wrong state feature version')
         self.recipe = self.metadata['recipe']
-        if self.recipe not in ('text5', 'text+state', 'text+hidden-pca4'):
-            raise ValueError('Unknown state model recipe')
+        expected_names=feature_names(self.recipe)
+        if self.recipe.endswith('+probe') and self.metadata.get('solver_probe_schema')!=PROBE_SCHEMA:
+            raise ValueError('Wrong initial-velocity feature version')
         self.projection = prep.get('hidden_projection')
         self.mean, self.std = np.asarray(prep['mean']), np.asarray(prep['std'])
         self.minimum, self.maximum = np.asarray(prep['min']), np.asarray(prep['max'])
-        width = {'text5': 6, 'text+state': 29, 'text+hidden-pca4': 10}[self.recipe]
+        width = len(expected_names)
+        if prep['feature_names']!=expected_names:raise ValueError('State model feature order mismatch')
         if (self.mean.shape != (width,) or self.std.shape != (width,)
                 or self.minimum.shape != (width,) or self.maximum.shape != (width,)
                 or not all(np.isfinite(x).all() for x in (self.mean, self.std, self.minimum, self.maximum))
@@ -47,11 +50,11 @@ class StatePredictor:
             if w.shape != (dims[i], dims[i+1]) or b.shape != (dims[i+1],) or not np.isfinite(w).all() or not np.isfinite(b).all():
                 raise ValueError('Invalid state model weights')
 
-    def score(self, prompt, patch_index, state_features, *, hidden=None):
+    def score(self, prompt, patch_index, state_features, *, hidden=None,probe_features=None):
         if set(state_features) != set(STATE_NAMES):
             raise ValueError('Supply exactly the versioned pre-patch state features')
         raw = state_vector(prompt, patch_index, state_features, recipe=self.recipe,
-                           hidden=hidden, projection=self.projection)
+                           hidden=hidden, projection=self.projection,probe_features=probe_features)
         value = (raw - self.mean) / self.std
         for i, (w, b) in enumerate(self.weights):
             value = value @ w + b
@@ -66,7 +69,7 @@ class StatePredictor:
                 'state_feature_schema': STATE_SCHEMA, 'deployment_ready': False,
                 'probability_semantics': 'uncalibrated_pass_estimates'}
 
-    def recommend(self, prompt, patch_index, state_features, *, hidden=None, experimental=False, threshold=.95):
-        scores = self.score(prompt, patch_index, state_features, hidden=hidden)
+    def recommend(self, prompt, patch_index, state_features, *, hidden=None,probe_features=None, experimental=False, threshold=.95):
+        scores = self.score(prompt, patch_index, state_features, hidden=hidden,probe_features=probe_features)
         return {**scores, **choose_nfe(scores['pass_probabilities'], self.supported, threshold=threshold,
                    experimental=experimental, outside_training_feature_range=scores['outside_training_feature_range'])}

@@ -8,6 +8,8 @@ import torch
 
 from features.solver_probe import PROBE_NAMES,summarize_probe
 from training.solver_probe import probe_and_integrate
+from training.state_dataset import state_vector,feature_names
+from features.patch_state import summarize_hidden
 
 spec=importlib.util.spec_from_file_location('probe_canonical_euler',Path(__file__).resolve().parents[2]/'gpu-executor/src/adaptive_nfe/ode.py')
 ode=importlib.util.module_from_spec(spec);spec.loader.exec_module(ode)
@@ -44,3 +46,10 @@ def test_selector_can_choose_after_first_evaluation_without_extra_calls():
 def test_invalid_probe_values_are_rejected():
     with pytest.raises(ValueError):summarize_probe(np.zeros(8),np.full(8,np.nan))
     with pytest.raises(ValueError):summarize_probe(np.zeros(8),np.zeros(9))
+
+
+def test_physical_probe_recipe_is_versioned_and_has_no_audio_input():
+    probe=summarize_probe(np.arange(32),np.ones(32))
+    values=state_vector('Hello',0,summarize_hidden(np.ones(32)),recipe='text+probe',probe_features=probe)
+    assert values.shape==(28,) and len(feature_names('text+probe'))==28
+    with pytest.raises(ValueError):state_vector('Hello',0,{},recipe='text+probe')

@@ -17,13 +17,13 @@ from experiments.patch_state import sha, write, read_rows
 from experiments.partial_review import metrics, selection_diagnostic, _audit_known_reviews
 from experiments.ablation_train import SplitArrays, fit_standardizer
 from features.patch_state import STATE_SCHEMA
-from training.state_dataset import bind_states, fit_hidden_pca, state_vector
+from training.state_dataset import bind_states,bind_solver_states, fit_hidden_pca, state_vector
 from training.targets import read_observations, build_targets
 from training.contracts import CANDIDATE_NFES
 from training.tree_inference import predict_tree
 
 
-def run(observations,capture,output):
+def run(observations,capture,output,*,recipes=('text5','text+state','text+hidden-pca4')):
     import sklearn
     from sklearn.tree import DecisionTreeClassifier
     from sklearn.ensemble import RandomForestClassifier
@@ -39,6 +39,7 @@ def run(observations,capture,output):
     for protocol in {r['label_protocol'] for r in data if r['quality_pass'] is not None}:
         _audit_known_reviews([r for r in data if r['quality_pass'] is not None and r['label_protocol']==protocol])
     state=bind_states(data,read_rows(capture/'state_features.jsonl'))
+    if any(recipe.endswith('+probe') for recipe in recipes):state=bind_solver_states(data,read_rows(capture/'state_features.jsonl'))
     examples=[e for e in build_targets(data) if any(e.mask)]
     families=sorted({e.prompt_family_id for e in examples})
     cache={}
@@ -51,14 +52,15 @@ def run(observations,capture,output):
     models=[];predictions=[];skipped=[]
     folds=[('all-reviewed-train-only',examples,examples)]+[(f'heldout-{f}',[e for e in examples if e.prompt_family_id!=f],[e for e in examples if e.prompt_family_id==f]) for f in families]
     for fold,train,evaluated in folds:
-        for recipe in ('text5','text+state','text+hidden-pca4'):
+        for recipe in recipes:
             projection=None
-            if recipe=='text+hidden-pca4':
+            if recipe.startswith('text+hidden-pca4'):
                 try:projection=fit_hidden_pca(np.stack([hidden(e) for e in train]))
                 except ValueError as exc:
                     skipped.append({'fold':fold,'recipe':recipe,'reason':str(exc)});continue
             def raw(group):return np.stack([state_vector(e.text,e.patch_index,state[e.comparison_id]['state_features'],recipe=recipe,
-                hidden=hidden(e) if projection is not None else None,projection=projection) for e in group])
+                hidden=hidden(e) if projection is not None else None,projection=projection,
+                probe_features=state[e.comparison_id].get('solver_probe_features')) for e in group])
             x=raw(train);mean,std=fit_standardizer(x);x=(x-mean)/std
             xt=(raw(evaluated)-mean)/std
             a=SplitArrays(x,np.asarray([e.targets for e in train]),np.asarray([e.mask for e in train]))
@@ -131,7 +133,8 @@ def run(observations,capture,output):
 def main():
     p=argparse.ArgumentParser(description=__doc__)
     for name in ('observations','capture','output'):p.add_argument('--'+name,type=Path,required=True)
-    a=p.parse_args();r=run(a.observations,a.capture,a.output)
+    p.add_argument('--recipes',default='text5,text+state,text+hidden-pca4')
+    a=p.parse_args();r=run(a.observations,a.capture,a.output,recipes=tuple(a.recipes.split(',')))
     print(json.dumps({'saved_models':r['saved_models'],'comparison':r['comparison']},indent=2))
 
 
