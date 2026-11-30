@@ -24,6 +24,9 @@ format:
   and the NFE sweep on the toy model.
 - Done: `dots_model.py` wrapper and the `run_tts_eval` driver for real dots.tts.
 - Next: first `run_tts_eval` run on the GPU box with the benchmark prompts file.
+- In progress: adaptation-cost telemetry (per-stage spans, eval counter,
+  patch table). Schema proposed below in "Adaptation cost (schema v2)";
+  not implemented yet.
 
 ## Setup
 
@@ -396,3 +399,128 @@ One row per prompt, in this order:
 
 `latency_s` is `metrics.timing.latency_s`, `audio_s` and `rtf` come from
 `metrics.audio`, and `peak_vram_mb` is `metrics.memory.peak_allocated_mb`.
+
+## Adaptation cost (schema v2, proposed — not implemented yet)
+
+Purpose: decide whether lower NFE from the adaptive scheduler gives real
+latency savings, or whether per-patch adaptation overhead eats them.
+
+dots.tts generates audio as a sequence of latent patches. With the adaptive
+scheduler, each patch runs four stages: **feature_extraction** → **prediction**
+(difficulty) → **budget_switch** (choose NFE, switch budget / prepare cache) →
+**generation** (the flow-matching head, NFE steps). The run-record gains a
+`metrics.adaptation` block with per-stage totals, and a separate patch table
+gets one row per patch.
+
+### Design decisions
+
+1. **Additive; `schema_version` 1 → 2.** Every v1 field is unchanged. Readers
+   that ignore `metrics.adaptation` keep working; the version tells them which
+   records have it.
+2. **Fixed stage vocabulary.** The four names above are the only stage names,
+   so columns are stable across teams. Adaptation overhead = `feature_extraction`
+   + `prediction` + `budget_switch`. Time inside the run window not covered by any
+   stage is reported as `unattributed_ms` rather than folded into a stage, so
+   stages + unattributed always equal the total, and a missing span is visible.
+3. **Evals are counted, not configured.** `total_evals` comes from a forward
+   hook on the flow-matching head. `nfe_sum` is what the scheduler said it chose.
+   `evals_match` flags disagreement, which is the proof that NFE actually changed
+   (and catches e.g. CFG running the head twice per step).
+4. **The break-even number is in the record.** `generation_ms_per_eval` gives
+   the estimated savings `(baseline_evals − total_evals) × generation_ms_per_eval`
+   to set against `adaptation_overhead_ms`. For a direct measurement, compare
+   against the fixed-NFE run named in `config.baseline_run_id`.
+5. **GPU times are critical-path times.** On GPU, stage times are CUDA-event
+   intervals on the stream, resolved once at the end of the run (no sync per
+   stage or patch). CPU-side work that overlaps already-queued GPU work therefore
+   costs ~0, which is the right answer to "does this add latency?". On CPU,
+   stages use `perf_counter`. `timer` records which.
+6. **Per-stage memory without syncs.** The caching allocator's peak counters
+   live on the host, so reading/resetting them at stage boundaries does not wait
+   for the GPU. The run peak is the max over stage peaks, so `metrics.memory`
+   stays correct. `"n/a"` on CPU.
+7. **Patch table is CSV.** No new dependency (Parquet would need `pyarrow`),
+   matches the existing CSVs, and a run is at most a few hundred patches.
+8. Existing conventions hold: `"n/a"` for missing values, units in key names,
+   MiB, full precision.
+
+### `config` additions
+
+| Field | Type | Meaning |
+|---|---|---|
+| `nfe_mode` | str | `"fixed"` or `"adaptive"` |
+| `nfe` | int or `"n/a"` | the fixed NFE; `"n/a"` for adaptive runs |
+| `scheduler` | str | scheduler name/version; `"none"` for fixed runs |
+| `baseline_run_id` | str or `"n/a"` | fixed-NFE run of the same prompt to compare against |
+| `telemetry` | str | `"on"` or `"off"` (off runs measure the instrument's own overhead) |
+
+### `metrics.adaptation`
+
+| Field | Type | Meaning |
+|---|---|---|
+| `total_ms` | float | run window: first span start → last span end |
+| `stages` | object | per stage name → `{total_ms, mean_ms, max_ms, calls, pct_of_total, peak_allocated_mb}` |
+| `unattributed_ms` | float | `total_ms − Σ stages[*].total_ms` (loop glue, untimed code) |
+| `adaptation_overhead_ms` | float | `feature_extraction + prediction + budget_switch` |
+| `adaptation_overhead_pct` | float | `100 × adaptation_overhead_ms / total_ms` |
+| `overhead_per_patch_ms` | float | `adaptation_overhead_ms / patch_count` |
+| `patch_count` | int | patches generated |
+| `total_evals` | int | flow-head forward calls counted by the hook |
+| `nfe_sum` | int | Σ scheduler-chosen NFE over patches |
+| `evals_per_step` | int | head calls per ODE step (1 for the toy model; 2 if dots.tts runs CFG as two calls) |
+| `evals_match` | bool | `total_evals == nfe_sum × evals_per_step` |
+| `nfe_mean`, `nfe_min`, `nfe_max` | float, int, int | per-patch NFE distribution |
+| `generation_ms_per_eval` | float | `stages.generation.total_ms / total_evals` |
+| `timer` | str | `cuda_event` or `perf_counter` |
+| `patch_table` | str | file name of the patch CSV holding this run's rows |
+| `telemetry_resolve_ms` | float | cost of resolving recorded events at end of run (outside the window) |
+
+Example (CPU, adaptive, toy model; numbers illustrative):
+
+```json
+"adaptation": {
+  "total_ms": 812.4,
+  "stages": {
+    "feature_extraction": {"total_ms": 21.0, "mean_ms": 0.66, "max_ms": 1.2, "calls": 32, "pct_of_total": 2.58, "peak_allocated_mb": "n/a"},
+    "prediction":         {"total_ms": 14.2, "mean_ms": 0.44, "max_ms": 0.9, "calls": 32, "pct_of_total": 1.75, "peak_allocated_mb": "n/a"},
+    "budget_switch":      {"total_ms": 9.8,  "mean_ms": 0.31, "max_ms": 0.7, "calls": 32, "pct_of_total": 1.21, "peak_allocated_mb": "n/a"},
+    "generation":         {"total_ms": 761.3, "mean_ms": 23.79, "max_ms": 41.0, "calls": 32, "pct_of_total": 93.71, "peak_allocated_mb": "n/a"}
+  },
+  "unattributed_ms": 6.1,
+  "adaptation_overhead_ms": 45.0,
+  "adaptation_overhead_pct": 5.54,
+  "overhead_per_patch_ms": 1.41,
+  "patch_count": 32,
+  "total_evals": 288,
+  "nfe_sum": 288,
+  "evals_per_step": 1,
+  "evals_match": true,
+  "nfe_mean": 9.0, "nfe_min": 4, "nfe_max": 16,
+  "generation_ms_per_eval": 2.64,
+  "timer": "perf_counter",
+  "patch_table": "patches_20261130_141500.csv",
+  "telemetry_resolve_ms": 0.4
+}
+```
+
+### Patch table: `patches_<sweep_id|eval_id>.csv`
+
+One row per patch, one file per sweep or eval; `(run_id, patch_idx)` is unique.
+Columns, in order:
+
+| Column | Type | Meaning |
+|---|---|---|
+| `run_id` | str | joins to `run_<run_id>.json` |
+| `patch_idx` | int | 0-based generation order |
+| `nfe` | int | NFE the scheduler chose for this patch |
+| `evals` | int | hook-counted head calls during this patch's generation |
+| `time_ms` | float | whole patch: sum of its four stage times |
+| `feature_extraction_ms` | float | this patch's feature extraction time |
+| `prediction_ms` | float | this patch's difficulty prediction time |
+| `budget_switch_ms` | float | this patch's budget switch / cache prep time |
+| `generation_ms` | float | this patch's flow-head generation time |
+| `mem_mb` | float or `"n/a"` | peak allocated MiB during this patch |
+
+Fixed-NFE runs write `0.0` in the three adaptation-stage columns (the stage
+did not run, so its cost really is zero), not `"n/a"`, so adaptive and fixed
+rows compare directly.
