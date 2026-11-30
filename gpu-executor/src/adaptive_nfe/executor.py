@@ -19,10 +19,14 @@ from dots_tts.modules.backbone.dit_inference import DiTInferenceContext, EagerDi
 
 from adaptive_nfe.ode import euler_integrate
 from adaptive_nfe.optimized import decode_patch_optimized
+from adaptive_nfe.slot_cache import decode_patch_slots
 
 
 class Executor:
-    def __init__(self, model) -> None:
+    def __init__(self, model, *, slot_cache: bool = False) -> None:
+        # slot_cache: on the optimized path, keep one 32-slot KV cache so patches can change NFE without a
+        # rebuild (slot_cache.py). NFEs must then divide 32. Off: stock behaviour, rebuild on every change.
+        self.slot_cache = bool(slot_cache)
         # Same context dots.tts builds in DotsTtsModel._get_dit_solver (fusing the DiT is idempotent).
         self.runner = EagerDiTRunner(context=DiTInferenceContext.from_core(model.core))
 
@@ -80,5 +84,5 @@ class Executor:
 
     def decode_patch_optimized(self, **kwargs) -> torch.Tensor:
         """Optimized path (optimize=True). The dots.tts hook passes the solver and this request's
-        DiTSolverState along with the decode_patch arguments; see optimized.py."""
-        return decode_patch_optimized(**kwargs)
+        DiTSolverState along with the decode_patch arguments; see optimized.py (or slot_cache.py)."""
+        return decode_patch_slots(**kwargs) if self.slot_cache else decode_patch_optimized(**kwargs)
