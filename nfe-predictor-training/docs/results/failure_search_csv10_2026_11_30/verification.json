@@ -1,0 +1,51 @@
+{
+  "date": "2026-11-30",
+  "main_cpu_suite": {
+    "passed": 245,
+    "failed": 0,
+    "skipped": 5,
+    "seconds": 29.73
+  },
+  "shared_branch_suite": {
+    "passed": 194,
+    "failed": 0,
+    "skipped": 3
+  },
+  "actual_csv10_train_only_smoke": {
+    "labels": 46,
+    "comparisons": 13,
+    "families": 3,
+    "epochs": 20,
+    "initial_loss": 0.7069427371025085,
+    "final_loss": 0.5713504552841187,
+    "masked_logits_zero_gradient": true,
+    "checkpoint_reload_exact": true
+  },
+  "mac_execution": false,
+  "human_labels_invented": 0,
+  "final_quality_protocol_approved": false,
+  "automatic_checks_are_not_listening": true,
+  "new_discovery_human_reviews": 0,
+  "new_discovery_status": "Collection in progress; the four-budget preview is complete and scored",
+  "gpu_attempts": [
+    "Initial reference-equivalence mismatch: stopped and excluded",
+    "Second incomplete attempt stopped before collection; retained diagnostics",
+    "Working recorded ROCm runner: CPU thread count one, canonical reference equivalence exact"
+  ],
+  "sources": {
+    "C:\\Users\\Rababb\\Downloads\\WATai_NFE_Failure_Search_FINAL_2026-11-30\\summary.json": "7e39bee1d9556ec9055a8a91b5aa5f35584b1ebb7ddcaa20e993be3de4b53225",
+    "C:\\Users\\Rababb\\Downloads\\WATai_NFE_Failure_Search_FINAL_2026-11-30\\findings.jsonl": "38d9d2968d3875b21a3618756978aa85bedc6832a5398e209d18ebeb79e8cf12",
+    "nfe-predictor-training\\artifacts\\failure-search-2026-11-30\\review-refresh-csv10\\diagnostics.jsonl": "ea805d948bf1717cf0671a59f811099d657763a9d6bb313ec63a87fe90d7d56e",
+    "nfe-predictor-training\\artifacts\\failure-search-2026-11-30\\review-refresh-csv10\\review_refresh_provenance.json": "a2bfdca5816a2b4dc3944f5846b37bfeaee3f318afb68188af8031ba8871b14d",
+    "nfe-predictor-training\\artifacts\\failure-search-2026-11-30\\csv10-model-audit\\offline_evaluation.json": "9004886f16484170b005c47125e1d6a3b5e8d5b76a423c5191f36cf692c78295",
+    "nfe-predictor-training\\artifacts\\failure-search-2026-11-30\\prior-v1-on-csv10\\offline_evaluation.json": "8f1a604e1e4612df2f504f1d5f036fb5f79af5ff3316c5f2ee3c26aff53dd31d",
+    "nfe-predictor-training\\artifacts\\partial-human-feature-study-csv10\\report.json": "9afe94fd007723e46d2926ca79459ba3be2dd18d6f030cccfd444ff232f9d75d",
+    "nfe-predictor-training\\artifacts\\failure-search-2026-11-30\\csv10-feature-policy-audit\\report.json": "96e7c5bc3340f2ca6ec5600040620a7fc535d57c1a640b5568a7e6985b9b0fab",
+    "nfe-predictor-training\\artifacts\\failure-search-2026-11-30\\csv10-feature-policy-audit\\summary.csv": "529653df5f943d0c111a5c4c1cfe840bfd7800bf0632e9b4fb494548726c3e4d",
+    "nfe-predictor-training\\artifacts\\failure-search-2026-11-30\\csv10-tony-parity.json": "aeb9bb828b3960b9c9eabb53f6a459704a53cb9ef7b54dad267f640a70c2238b",
+    "nfe-predictor-training\\artifacts\\failure-search-2026-11-30\\csv10-selector-stress.json": "2faec8d6250d534fae4abd28327ad22b480a011bc47878c0e03bf508a28d3c20",
+    "nfe-predictor-training\\artifacts\\failure-search-2026-11-30\\early-context-1\\acoustic\\diagnostics.jsonl": "f47c987e0a3d4275350b391cc1aa0a290abe28b53aec0abf3e4b673c6bcc9df0",
+    "nfe-predictor-training\\artifacts\\failure-search-2026-11-30\\early-context-1\\observations.scored.jsonl": "af938e03dd48563bcfcd7f28be4fbc6beccb81ac06e1dacea8fd799791e8b679",
+    ".local\\predictor-handoff\\team_branch_data_audit.json": "adbfcdb75aa08a382b9431cfe0db74dd9d36451783cf5e9d1ce1bc2a2969d134"
+  }
+}

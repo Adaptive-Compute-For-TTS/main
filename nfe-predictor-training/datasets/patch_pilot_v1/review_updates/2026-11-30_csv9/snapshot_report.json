@@ -1,0 +1,132 @@
+{
+  "approval_scope": "User-authorized initial testing only; not final team approval",
+  "automatic_checks": {
+    "audio_sample_hashes_and_prefixes_verified": true,
+    "automated_results_used_as_human_judgments": false,
+    "automatic_screen_counts": {
+      "fail": 0,
+      "pass": 264,
+      "unknown": 24
+    },
+    "rows": 288,
+    "source_executor_equivalence_verified": true,
+    "unique_original_wavs_checked": 240
+  },
+  "checkpoint_roundtrip_bitwise_equal": true,
+  "created_utc": "2026-11-30T08:05:13.605174+00:00",
+  "deployment_ready": false,
+  "final_training_loss": 0.5608280897140503,
+  "human_verdicts": {
+    "fail": 7,
+    "pass": 33,
+    "unknown": 2
+  },
+  "independent_train_validation_test_ready": false,
+  "initial_training_loss": 0.7020939588546753,
+  "known_patch_comparisons": 11,
+  "measured_fail": 7,
+  "measured_pass": 33,
+  "numpy_export_matches_torch": true,
+  "observations": 288,
+  "observed_loss_entries": 40,
+  "protocol_version": "rababb-human-listening-initial-test-v1",
+  "reviewed_families": [
+    "p001",
+    "p004"
+  ],
+  "reviewed_rows": 42,
+  "same_machine_repeat_bitwise_equal": true,
+  "source_csv": "listening_reviews (9).csv",
+  "source_csv_sha256": "e4a6a34a10842d497e7e871729b873ca0834f0c2bcd0050d7d427a1b58f54ed0",
+  "train_only_epochs": 20,
+  "unknown": 248,
+  "unknown_logits_have_zero_loss_gradient": true,
+  "unreviewed": 246,
+  "review_changes_from_csv7": [
+    {
+      "comparison_id": "patch-71b57205253780135d31",
+      "nfe": 4,
+      "prompt_id": "p001",
+      "patch_index": 0,
+      "old_verdict": "pass",
+      "new_verdict": "fail",
+      "old_quality_pass": true,
+      "new_quality_pass": false,
+      "notes": "Weird intonation",
+      "reviewed_at": "2026-11-30T07:32:33.254Z"
+    },
+    {
+      "comparison_id": "patch-71b57205253780135d31",
+      "nfe": 16,
+      "prompt_id": "p001",
+      "patch_index": 0,
+      "old_verdict": "pass",
+      "new_verdict": "unknown",
+      "old_quality_pass": true,
+      "new_quality_pass": null,
+      "notes": "Slightly off intonation",
+      "reviewed_at": "2026-11-30T07:33:04.089Z"
+    },
+    {
+      "comparison_id": "patch-93d196e637cc2fdccab1",
+      "nfe": 4,
+      "prompt_id": "p001",
+      "patch_index": 8,
+      "old_verdict": "pass",
+      "new_verdict": "fail",
+      "old_quality_pass": true,
+      "new_quality_pass": false,
+      "notes": "Bad intonation and weird tremorish sound",
+      "reviewed_at": "2026-11-30T07:33:31.889Z"
+    },
+    {
+      "comparison_id": "patch-93d196e637cc2fdccab1",
+      "nfe": 8,
+      "prompt_id": "p001",
+      "patch_index": 8,
+      "old_verdict": "pass",
+      "new_verdict": "fail",
+      "old_quality_pass": true,
+      "new_quality_pass": false,
+      "notes": "Slightly off intonation",
+      "reviewed_at": "2026-11-30T07:59:47.174Z"
+    },
+    {
+      "comparison_id": "patch-cf65abef0588e3337355",
+      "nfe": 4,
+      "prompt_id": "p001",
+      "patch_index": 0,
+      "old_verdict": "pass",
+      "new_verdict": "fail",
+      "old_quality_pass": true,
+      "new_quality_pass": false,
+      "notes": "Slightly off intonation",
+      "reviewed_at": "2026-11-30T08:01:36.372Z"
+    },
+    {
+      "comparison_id": "patch-dc0d98b543b96f93a5bf",
+      "nfe": 8,
+      "prompt_id": "p001",
+      "patch_index": 7,
+      "old_verdict": "pass",
+      "new_verdict": "fail",
+      "old_quality_pass": true,
+      "new_quality_pass": false,
+      "notes": "Too high pitch at end",
+      "reviewed_at": "2026-11-30T08:02:19.384Z"
+    },
+    {
+      "comparison_id": "patch-dc0d98b543b96f93a5bf",
+      "nfe": 16,
+      "prompt_id": "p001",
+      "patch_index": 7,
+      "old_verdict": "not_reviewed",
+      "new_verdict": "pass",
+      "old_quality_pass": null,
+      "new_quality_pass": true,
+      "notes": "",
+      "reviewed_at": "2026-11-30T08:02:47.992Z"
+    }
+  ],
+  "model_scope": "Train-only smoke; an updated versioned research candidate is built separately"
+}

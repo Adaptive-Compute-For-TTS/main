@@ -1,0 +1,487 @@
+{
+  "schema": "nfe-failure-discovery-v1",
+  "source_sha256": "1d492c25fc01d8fa32016026b1909571bcde57cd5d887fa8adcc38d6ba351517",
+  "diagnostics_sha256": "ea805d948bf1717cf0671a59f811099d657763a9d6bb313ec63a87fe90d7d56e",
+  "by_budget": {
+    "4": {
+      "observations": 72,
+      "automatic_status_counts": {
+        "flagged_for_listening": 21,
+        "no_issue_detected": 45,
+        "reference_problem": 6
+      },
+      "human_pass": 8,
+      "human_fail": 5,
+      "human_unknown": 59,
+      "known_passes_flagged": 1,
+      "known_failures_flagged": 5
+    },
+    "8": {
+      "observations": 72,
+      "automatic_status_counts": {
+        "flagged_for_listening": 17,
+        "no_issue_detected": 49,
+        "reference_problem": 6
+      },
+      "human_pass": 7,
+      "human_fail": 3,
+      "human_unknown": 62,
+      "known_passes_flagged": 1,
+      "known_failures_flagged": 1
+    },
+    "16": {
+      "observations": 72,
+      "automatic_status_counts": {
+        "flagged_for_listening": 7,
+        "no_issue_detected": 59,
+        "reference_problem": 6
+      },
+      "human_pass": 10,
+      "human_fail": 1,
+      "human_unknown": 61,
+      "known_passes_flagged": 1,
+      "known_failures_flagged": 0
+    },
+    "32": {
+      "observations": 72,
+      "automatic_status_counts": {
+        "no_issue_detected": 66,
+        "reference_problem": 6
+      },
+      "human_pass": 12,
+      "human_fail": 0,
+      "human_unknown": 60,
+      "known_passes_flagged": 0,
+      "known_failures_flagged": 0
+    }
+  },
+  "possible_low_budget_recoveries": [
+    {
+      "comparison_id": "patch-f6c20d989c79e6a86250",
+      "prompt_id": "p021",
+      "seed": 42,
+      "patch_index": 0,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        16
+      ],
+      "search_priority": 2.2589369297027586,
+      "human_confirmed_recovery": false
+    },
+    {
+      "comparison_id": "patch-660818b6955473e79498",
+      "prompt_id": "p013",
+      "seed": 43,
+      "patch_index": 0,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        16
+      ],
+      "search_priority": 2.1768324851989744,
+      "human_confirmed_recovery": false
+    },
+    {
+      "comparison_id": "patch-93d196e637cc2fdccab1",
+      "prompt_id": "p001",
+      "seed": 42,
+      "patch_index": 8,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        16
+      ],
+      "search_priority": 1.9880401849746705,
+      "human_confirmed_recovery": true
+    },
+    {
+      "comparison_id": "patch-ece6cf12cc9c7e02742f",
+      "prompt_id": "p040",
+      "seed": 42,
+      "patch_index": 0,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        16
+      ],
+      "search_priority": 1.932326889038086,
+      "human_confirmed_recovery": false
+    },
+    {
+      "comparison_id": "patch-106447468fd52bf23e6e",
+      "prompt_id": "p004",
+      "seed": 43,
+      "patch_index": 0,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        16
+      ],
+      "search_priority": 1.7503629684448243,
+      "human_confirmed_recovery": true
+    },
+    {
+      "comparison_id": "patch-f57c580cc791f4bb5a4d",
+      "prompt_id": "p049",
+      "seed": 43,
+      "patch_index": 0,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        16
+      ],
+      "search_priority": 1.555941915512085,
+      "human_confirmed_recovery": false
+    },
+    {
+      "comparison_id": "patch-fc6b85dab4e4666c2dbf",
+      "prompt_id": "p028",
+      "seed": 43,
+      "patch_index": 0,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        16
+      ],
+      "search_priority": 1.4782578945159912,
+      "human_confirmed_recovery": false
+    },
+    {
+      "comparison_id": "patch-03bacc15bd8a00a8c105",
+      "prompt_id": "p010",
+      "seed": 42,
+      "patch_index": 0,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        16
+      ],
+      "search_priority": 1.3584249496459961,
+      "human_confirmed_recovery": false
+    },
+    {
+      "comparison_id": "patch-2cda84da9792b9a36956",
+      "prompt_id": "p028",
+      "seed": 42,
+      "patch_index": 0,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        8,
+        16
+      ],
+      "search_priority": 1.2809306144714356,
+      "human_confirmed_recovery": false
+    },
+    {
+      "comparison_id": "patch-c6f8c3cfdfc824e6974f",
+      "prompt_id": "p021",
+      "seed": 43,
+      "patch_index": 0,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        8,
+        16
+      ],
+      "search_priority": 1.2451618194580079,
+      "human_confirmed_recovery": false
+    },
+    {
+      "comparison_id": "patch-b2d4383cacb4f1074d45",
+      "prompt_id": "p031",
+      "seed": 42,
+      "patch_index": 0,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        8,
+        16
+      ],
+      "search_priority": 1.1621409416198731,
+      "human_confirmed_recovery": false
+    },
+    {
+      "comparison_id": "patch-ec0e4f4a35c8dbb14a5e",
+      "prompt_id": "p038",
+      "seed": 42,
+      "patch_index": 0,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        8,
+        16
+      ],
+      "search_priority": 1.0941460609436036,
+      "human_confirmed_recovery": false
+    },
+    {
+      "comparison_id": "patch-696e0123fae3f916734b",
+      "prompt_id": "p049",
+      "seed": 42,
+      "patch_index": 0,
+      "flagged_nfe": 4,
+      "cleaner_screen_budgets": [
+        8,
+        16
+      ],
+      "search_priority": 1.0623172521591187,
+      "human_confirmed_recovery": false
+    }
+  ],
+  "actual_reviewed_low_budget_recoveries": [
+    {
+      "comparison_id": "patch-71b57205253780135d31",
+      "prompt_id": "p001",
+      "seed": 42,
+      "patch_index": 0,
+      "reviewed_nfe4_failure": true,
+      "observed_passing_higher_budgets": [
+        32
+      ],
+      "lowest_observed_passing_budget": 32,
+      "unresolved_tested_lower_budgets": [
+        8,
+        16
+      ],
+      "all_tested_lower_budgets_reviewed_fail": false,
+      "scope": "Observed tested budgets only; no optimality claim for untested heads"
+    },
+    {
+      "comparison_id": "patch-93d196e637cc2fdccab1",
+      "prompt_id": "p001",
+      "seed": 42,
+      "patch_index": 8,
+      "reviewed_nfe4_failure": true,
+      "observed_passing_higher_budgets": [
+        16,
+        32
+      ],
+      "lowest_observed_passing_budget": 16,
+      "unresolved_tested_lower_budgets": [],
+      "all_tested_lower_budgets_reviewed_fail": true,
+      "scope": "Observed tested budgets only; no optimality claim for untested heads"
+    },
+    {
+      "comparison_id": "patch-cf65abef0588e3337355",
+      "prompt_id": "p001",
+      "seed": 43,
+      "patch_index": 0,
+      "reviewed_nfe4_failure": true,
+      "observed_passing_higher_budgets": [
+        32
+      ],
+      "lowest_observed_passing_budget": 32,
+      "unresolved_tested_lower_budgets": [],
+      "all_tested_lower_budgets_reviewed_fail": true,
+      "scope": "Observed tested budgets only; no optimality claim for untested heads"
+    },
+    {
+      "comparison_id": "patch-106447468fd52bf23e6e",
+      "prompt_id": "p004",
+      "seed": 43,
+      "patch_index": 0,
+      "reviewed_nfe4_failure": true,
+      "observed_passing_higher_budgets": [
+        16,
+        32
+      ],
+      "lowest_observed_passing_budget": 16,
+      "unresolved_tested_lower_budgets": [
+        8
+      ],
+      "all_tested_lower_budgets_reviewed_fail": false,
+      "scope": "Observed tested budgets only; no optimality claim for untested heads"
+    }
+  ],
+  "actual_human_failure_cases": [
+    {
+      "comparison_id": "patch-71b57205253780135d31",
+      "prompt_id": "p001",
+      "seed": 42,
+      "patch_index": 0,
+      "nfe": 4,
+      "text": "The kettle is already on the stove.",
+      "automatic_status": "flagged_for_listening",
+      "automatic_issues": [
+        "aligned_spectral_difference_at_least_6db"
+      ],
+      "reference_issues": [],
+      "missing_evidence": [],
+      "search_priority": 1.757454013824463,
+      "naturalness_drop": 0.24612712860107422,
+      "aligned_spectral_difference_db": 6.935361385345459,
+      "ending_spectral_difference_db": 5.7166361808776855,
+      "human_quality_pass": false,
+      "human_review_status": "fail",
+      "new_listening_label_created": false
+    },
+    {
+      "comparison_id": "patch-93d196e637cc2fdccab1",
+      "prompt_id": "p001",
+      "seed": 42,
+      "patch_index": 8,
+      "nfe": 4,
+      "text": "The kettle is already on the stove.",
+      "automatic_status": "flagged_for_listening",
+      "automatic_issues": [
+        "naturalness_drop_at_least_0.5"
+      ],
+      "reference_issues": [],
+      "missing_evidence": [],
+      "search_priority": 1.9880401849746705,
+      "naturalness_drop": 0.580885648727417,
+      "aligned_spectral_difference_db": 3.016648054122925,
+      "ending_spectral_difference_db": 5.2460408210754395,
+      "human_quality_pass": false,
+      "human_review_status": "fail",
+      "new_listening_label_created": false
+    },
+    {
+      "comparison_id": "patch-93d196e637cc2fdccab1",
+      "prompt_id": "p001",
+      "seed": 42,
+      "patch_index": 8,
+      "nfe": 8,
+      "text": "The kettle is already on the stove.",
+      "automatic_status": "no_issue_detected",
+      "automatic_issues": [],
+      "reference_issues": [],
+      "missing_evidence": [],
+      "search_priority": 0.9583814144134521,
+      "naturalness_drop": 0.21413493156433105,
+      "aligned_spectral_difference_db": 2.3343734741210938,
+      "ending_spectral_difference_db": 2.9667420387268066,
+      "human_quality_pass": false,
+      "human_review_status": "fail",
+      "new_listening_label_created": false
+    },
+    {
+      "comparison_id": "patch-cf65abef0588e3337355",
+      "prompt_id": "p001",
+      "seed": 43,
+      "patch_index": 0,
+      "nfe": 4,
+      "text": "The kettle is already on the stove.",
+      "automatic_status": "flagged_for_listening",
+      "automatic_issues": [
+        "aligned_spectral_difference_at_least_6db",
+        "ending_spectral_difference_at_least_6db"
+      ],
+      "reference_issues": [],
+      "missing_evidence": [],
+      "search_priority": 1.4883307933807373,
+      "naturalness_drop": -0.5159227848052979,
+      "aligned_spectral_difference_db": 8.283058166503906,
+      "ending_spectral_difference_db": 6.600249767303467,
+      "human_quality_pass": false,
+      "human_review_status": "fail",
+      "new_listening_label_created": false
+    },
+    {
+      "comparison_id": "patch-cf65abef0588e3337355",
+      "prompt_id": "p001",
+      "seed": 43,
+      "patch_index": 0,
+      "nfe": 8,
+      "text": "The kettle is already on the stove.",
+      "automatic_status": "flagged_for_listening",
+      "automatic_issues": [
+        "aligned_spectral_difference_at_least_6db"
+      ],
+      "reference_issues": [],
+      "missing_evidence": [],
+      "search_priority": 2.2817940711975098,
+      "naturalness_drop": 0.4492368698120117,
+      "aligned_spectral_difference_db": 8.134357452392578,
+      "ending_spectral_difference_db": 5.698845863342285,
+      "human_quality_pass": false,
+      "human_review_status": "fail",
+      "new_listening_label_created": false
+    },
+    {
+      "comparison_id": "patch-cf65abef0588e3337355",
+      "prompt_id": "p001",
+      "seed": 43,
+      "patch_index": 0,
+      "nfe": 16,
+      "text": "The kettle is already on the stove.",
+      "automatic_status": "no_issue_detected",
+      "automatic_issues": [],
+      "reference_issues": [],
+      "missing_evidence": [],
+      "search_priority": 0.692533802986145,
+      "naturalness_drop": -0.06771206855773926,
+      "aligned_spectral_difference_db": 2.767277956008911,
+      "ending_spectral_difference_db": 4.158060073852539,
+      "human_quality_pass": false,
+      "human_review_status": "fail",
+      "new_listening_label_created": false
+    },
+    {
+      "comparison_id": "patch-dc0d98b543b96f93a5bf",
+      "prompt_id": "p001",
+      "seed": 43,
+      "patch_index": 7,
+      "nfe": 8,
+      "text": "The kettle is already on the stove.",
+      "automatic_status": "no_issue_detected",
+      "automatic_issues": [],
+      "reference_issues": [],
+      "missing_evidence": [],
+      "search_priority": 0.9211653232574463,
+      "naturalness_drop": 0.10473465919494629,
+      "aligned_spectral_difference_db": 2.5618271827697754,
+      "ending_spectral_difference_db": 4.555132865905762,
+      "human_quality_pass": false,
+      "human_review_status": "fail",
+      "new_listening_label_created": false
+    },
+    {
+      "comparison_id": "patch-106447468fd52bf23e6e",
+      "prompt_id": "p004",
+      "seed": 43,
+      "patch_index": 0,
+      "nfe": 4,
+      "text": "After the meeting ended, she packed her notes into a canvas bag and caught the last bus downtown.",
+      "automatic_status": "flagged_for_listening",
+      "automatic_issues": [
+        "aligned_spectral_difference_at_least_6db"
+      ],
+      "reference_issues": [],
+      "missing_evidence": [],
+      "search_priority": 1.7503629684448243,
+      "naturalness_drop": 0.2611513137817383,
+      "aligned_spectral_difference_db": 8.13133430480957,
+      "ending_spectral_difference_db": 4.149269104003906,
+      "human_quality_pass": false,
+      "human_review_status": "fail",
+      "new_listening_label_created": false
+    },
+    {
+      "comparison_id": "patch-03bacc15bd8a00a8c105",
+      "prompt_id": "p010",
+      "seed": 42,
+      "patch_index": 0,
+      "nfe": 4,
+      "text": "Your total comes to $42.75.",
+      "automatic_status": "flagged_for_listening",
+      "automatic_issues": [
+        "aligned_spectral_difference_at_least_6db",
+        "ending_spectral_difference_at_least_6db"
+      ],
+      "reference_issues": [],
+      "missing_evidence": [],
+      "search_priority": 1.3584249496459961,
+      "naturalness_drop": -0.7119901180267334,
+      "aligned_spectral_difference_db": 7.520519733428955,
+      "ending_spectral_difference_db": 6.063729763031006,
+      "human_quality_pass": false,
+      "human_review_status": "fail",
+      "new_listening_label_created": false
+    }
+  ],
+  "review_queue_contexts": 10,
+  "review_queue_rows": 40,
+  "human_labels_created": 0,
+  "quality_team_protocol_approved": false,
+  "purpose": "Exploratory case discovery; not representative evaluation or training labels",
+  "automatic_thresholds": {
+    "wer_absolute": 0.1,
+    "cer_absolute": 0.1,
+    "naturalness_drop": 0.5,
+    "spectral_difference_db": 6.0,
+    "ending_difference_db": 6.0
+  },
+  "thresholds_calibrated": false,
+  "human_listening_performed_by_agent": false
+}

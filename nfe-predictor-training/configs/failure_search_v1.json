@@ -1,0 +1,10 @@
+{
+  "schema_version": "patch-nfe-v1",
+  "purpose": "Exploratory failure discovery, not a representative or final test set; no automatic human labels",
+  "prompt_ids": ["p010", "p037", "p047"],
+  "seeds": [44],
+  "budgets": [4, 8, 16, 32],
+  "reference_nfe": 32,
+  "target_patches": 3,
+  "speaker_id": "single_voice_pilot"
+}

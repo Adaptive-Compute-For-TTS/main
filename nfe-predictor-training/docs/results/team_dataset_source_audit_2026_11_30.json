@@ -1,0 +1,268 @@
+{
+  "checked_date": "2026-11-30",
+  "scope": "Eight relevant organization repositories at recorded main commits plus 27 fetched monorepo branches. Unpublished files and uninspected external storage are not covered.",
+  "repositories": [
+    {
+      "repository": "Adaptive-Compute-For-TTS/ml-evals",
+      "commit": "7eb518f737f91e691e6ee870c5f2316e65c428c2",
+      "tree_truncated": false,
+      "tracked_files": 6,
+      "tracked_audio_files": 0,
+      "assessment": "Single fixed-budget full-utterance baseline; no reviewed patch targets"
+    },
+    {
+      "repository": "Adaptive-Compute-For-TTS/tts_eval_org",
+      "commit": "810fa7520d7b89142f98bfcd3889172f4717a704",
+      "tree_truncated": false,
+      "tracked_files": 29,
+      "tracked_audio_files": 0,
+      "assessment": "Whole-clip ASR/scoring results; useful diagnostics and prompts"
+    },
+    {
+      "repository": "Adaptive-Compute-For-TTS/watai_exp",
+      "commit": "1ef680cf2240f9ed2fa43c5fa3d1189da4ee3433",
+      "tree_truncated": false,
+      "tracked_files": 1301,
+      "tracked_audio_files": 1091,
+      "assessment": "Archived full-utterance WAV sweeps; conditioning/cap caveats; not controlled patch comparisons"
+    },
+    {
+      "repository": "Adaptive-Compute-For-TTS/prompts",
+      "commit": "904a0b158602e6e87b23f46fa4ef99fb4739641f",
+      "tree_truncated": false,
+      "tracked_files": 3,
+      "tracked_audio_files": 0,
+      "assessment": "Prompt text only; reusable for collection, not quality labels"
+    },
+    {
+      "repository": "Adaptive-Compute-For-TTS/dots-tts-kv-analysis",
+      "commit": "4d4549aa8c7b247c935bbe1f57bfac18899ab65f",
+      "tree_truncated": false,
+      "tracked_files": 3,
+      "tracked_audio_files": 0,
+      "assessment": "Analysis notebook/code; no published reviewed patch-label data in main tree"
+    },
+    {
+      "repository": "Adaptive-Compute-For-TTS/adaptive-nfe",
+      "commit": "c2605471eb6a4cfb1afb562cac6bd4f9bb11ad38",
+      "tree_truncated": false,
+      "tracked_files": 28,
+      "tracked_audio_files": 0,
+      "assessment": "Executor and timing code/results; no reviewed quality targets"
+    },
+    {
+      "repository": "Adaptive-Compute-For-TTS/GpuTelem",
+      "commit": "2c8943bedece3ab5f39184449b11f74adc2778c5",
+      "tree_truncated": false,
+      "tracked_files": 14,
+      "tracked_audio_files": 0,
+      "assessment": "Telemetry code; no reviewed patch-label data in main tree"
+    },
+    {
+      "repository": "Adaptive-Compute-For-TTS/kernel-profiling",
+      "commit": "ff6a9bb72bee66ac0464171be01057a4140d6a6b",
+      "tree_truncated": false,
+      "tracked_files": 5,
+      "tracked_audio_files": 0,
+      "assessment": "Profiling code; no reviewed patch-label data in main tree"
+    }
+  ],
+  "published_request_label_source": {
+    "repository": "Adaptive-Compute-For-TTS/main",
+    "commit": "1f5bc3cc1169d6d011782a1da0a7ba769be3e76a",
+    "path": "quality-evals/labels/results/nfe_benchmark_xvector/label_report.json",
+    "blob_sha": "fc8ac9674ead999b570d05994da42c1b014332d1",
+    "unit": "whole-utterance request",
+    "report": {
+      "generated_at": "2026-11-29T23:48:44+00:00",
+      "policy": {
+        "max_wer": 0.1,
+        "max_cer": 0.1,
+        "max_delta_wer": 0.05,
+        "max_delta_cer": 0.03,
+        "reference_nfe": 32,
+        "protocol_version": "request-intelligibility-unapproved-v1",
+        "team_approved": false
+      },
+      "asr_models": [
+        "small"
+      ],
+      "budgets": [
+        4,
+        6,
+        8,
+        10,
+        12,
+        16,
+        20,
+        24,
+        32
+      ],
+      "clips": 486,
+      "requests": 54,
+      "clip_labels": {
+        "false": 45,
+        "none": 167,
+        "true": 274
+      },
+      "clip_reasons": {
+        "candidate_truncated_at_cap": 157,
+        "fails_absolute": 39,
+        "fails_delta_only": 4,
+        "fails_only_on_misheard_words": 6,
+        "fails_repetition": 1,
+        "listening_fail": 1,
+        "listening_pass": 2,
+        "pass": 240,
+        "pass_reference": 32,
+        "reference_invalid": 2,
+        "truncation_unconfirmed": 2
+      },
+      "per_nfe": {
+        "4": {
+          "clips": 54,
+          "known": 36,
+          "unknown": 18,
+          "pass": 32,
+          "fail": 4,
+          "pass_rate_of_known": 0.8889
+        },
+        "6": {
+          "clips": 54,
+          "known": 35,
+          "unknown": 19,
+          "pass": 29,
+          "fail": 6,
+          "pass_rate_of_known": 0.8286
+        },
+        "8": {
+          "clips": 54,
+          "known": 35,
+          "unknown": 19,
+          "pass": 30,
+          "fail": 5,
+          "pass_rate_of_known": 0.8571
+        },
+        "10": {
+          "clips": 54,
+          "known": 37,
+          "unknown": 17,
+          "pass": 32,
+          "fail": 5,
+          "pass_rate_of_known": 0.8649
+        },
+        "12": {
+          "clips": 54,
+          "known": 36,
+          "unknown": 18,
+          "pass": 31,
+          "fail": 5,
+          "pass_rate_of_known": 0.8611
+        },
+        "16": {
+          "clips": 54,
+          "known": 34,
+          "unknown": 20,
+          "pass": 28,
+          "fail": 6,
+          "pass_rate_of_known": 0.8235
+        },
+        "20": {
+          "clips": 54,
+          "known": 36,
+          "unknown": 18,
+          "pass": 30,
+          "fail": 6,
+          "pass_rate_of_known": 0.8333
+        },
+        "24": {
+          "clips": 54,
+          "known": 35,
+          "unknown": 19,
+          "pass": 30,
+          "fail": 5,
+          "pass_rate_of_known": 0.8571
+        },
+        "32": {
+          "clips": 54,
+          "known": 35,
+          "unknown": 19,
+          "pass": 32,
+          "fail": 3,
+          "pass_rate_of_known": 0.9143
+        }
+      },
+      "asr_agreement": null,
+      "listening_reviews": {
+        "reviewed": 3,
+        "label_changed": [
+          "p015 nfe12: None -> True",
+          "p020 nfe4: None -> True"
+        ],
+        "auto_label_confirmed": 1
+      },
+      "request_status": {
+        "no_acceptable_candidate": 2,
+        "target": 34,
+        "target_upper_bound": 1,
+        "unknown": 17
+      },
+      "no_acceptable_reason": {
+        "nfe_invariant_errors": 2
+      },
+      "min_pass_nfe": {
+        "4": 32,
+        "10": 2,
+        "32": 1
+      },
+      "non_monotone_rate_of_targets": 0.2571,
+      "lowest_budget_passes_rate_of_targets": 0.9143,
+      "requests_with_no_known_label": 17
+    }
+  },
+  "hard_case_leads": [
+    {
+      "prompt_id": "p019",
+      "min_pass_nfe": null,
+      "status": "no_acceptable_candidate",
+      "use": "Prompt selection only; collect matched patch interventions before assigning patch labels"
+    },
+    {
+      "prompt_id": "p022",
+      "min_pass_nfe": 10,
+      "status": "target",
+      "use": "Prompt selection only; collect matched patch interventions before assigning patch labels"
+    },
+    {
+      "prompt_id": "p023",
+      "min_pass_nfe": 32,
+      "status": "target",
+      "use": "Prompt selection only; collect matched patch interventions before assigning patch labels"
+    },
+    {
+      "prompt_id": "p043",
+      "min_pass_nfe": 10,
+      "status": "target_upper_bound",
+      "use": "Prompt selection only; collect matched patch interventions before assigning patch labels"
+    },
+    {
+      "prompt_id": "p050",
+      "min_pass_nfe": null,
+      "status": "no_acceptable_candidate",
+      "use": "Prompt selection only; collect matched patch interventions before assigning patch labels"
+    }
+  ],
+  "afreed_branch": {
+    "ref": "feature/nfe-text-representations",
+    "commit": "de6196c3f65b32de50526edde9ed4bb0b8eeab40",
+    "use": "Shared features and ablation code already reused; patch_experiment_example.jsonl is planned with null labels"
+  },
+  "eason_branch": {
+    "ref": "experiment-framework",
+    "commit": "e693a3c70f378ad53ab10ba07a2773dbdc54ce2c",
+    "use": "Experiment utilities; framework/data.py real-data loader is NotImplemented and synthetic hidden_proxy is artificial"
+  },
+  "additional_compatible_reviewed_patch_datasets_found": 0,
+  "training_rows_imported": 0,
+  "human_labels_created": 0
+}

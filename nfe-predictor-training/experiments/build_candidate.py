@@ -9,6 +9,7 @@ import argparse
 import hashlib
 import json
 from pathlib import Path
+import re
 import shutil
 import subprocess
 import sys
@@ -28,7 +29,9 @@ PROJECT = Path(__file__).resolve().parents[1]
 
 
 def build_candidate(observations, output, *, epoch_budgets=(20, 100, 300),
-                    seeds=(42, 43, 44), profile_repeats=1000):
+                    seeds=(42, 43, 44), profile_repeats=1000, version='v1'):
+    if not isinstance(version,str) or not re.fullmatch(r'[A-Za-z0-9][A-Za-z0-9_-]{0,63}',version):
+        raise ValueError('Candidate version must be a safe filename tag')
     observations, output = Path(observations).resolve(), Path(output).resolve()
     if output.exists():
         raise ValueError('Use a new output directory; existing candidate releases are never overwritten')
@@ -50,7 +53,8 @@ def build_candidate(observations, output, *, epoch_budgets=(20, 100, 300),
     choice = min(reports, key=lambda r: (r['mean_development_brier'], r['epochs']))
     chosen_study = output / choice['directory']
     directory = chosen_study / 'models/all-reviewed-train-only/spec-0-seed-42'
-    bundle = output / 'NFE_Predictor_v1_Candidate'
+    bundle_name=f'NFE_Predictor_{version}_Candidate'
+    bundle = output / bundle_name
     bundle.mkdir()
     for filename in ('model.npz', 'checkpoint.pt', 'metadata.json', 'preprocessing.json', 'history.json'):
         shutil.copy2(directory / filename, bundle / filename)
@@ -60,7 +64,7 @@ def build_candidate(observations, output, *, epoch_budgets=(20, 100, 300),
     raw = np.asarray([[*([extract_features(e.text)[name] for name in FEATURE_NAMES]), e.patch_index]
                       for e in known], dtype=np.float64)
     metadata = json.loads((bundle / 'metadata.json').read_text(encoding='utf-8'))
-    metadata.update(model_version='watai-nfe-predictor-v1-candidate',
+    metadata.update(model_version=f'watai-nfe-predictor-{version}-candidate',
                     candidate_selected=True, final_model_selected=False,
                     selection_method='lowest_mean_development_family_holdout_brier_then_fewer_epochs',
                     seed_selection='fixed_42_not_chosen_by_score',
@@ -109,14 +113,15 @@ def build_candidate(observations, output, *, epoch_budgets=(20, 100, 300),
         'mac_execution_claimed': False,
     }
     write_json(bundle / 'validation.json', validation)
+    source_arg=observations.relative_to(PROJECT).as_posix() if observations.is_relative_to(PROJECT) else str(observations)
     write_json(bundle / 'reproduce.json', {
         'repository': 'https://github.com/Adaptive-Compute-For-TTS/main',
         'branch': subprocess.check_output(['git', 'rev-parse', '--abbrev-ref', 'HEAD'], cwd=PROJECT, text=True).strip(),
-        'command': 'python -m experiments.build_candidate --observations datasets/patch_pilot_v1/initial_handoff/observations.training_v2.jsonl --output artifacts/candidate-new',
+        'command': f'python -m experiments.build_candidate --observations "{source_arg}" --output artifacts/candidate-new --version {version}',
         'epoch_budgets': list(epoch_budgets), 'seeds': list(seeds),
         'source_sha256': validation['source_sha256'],
         'cross_platform_bitwise_equality_claimed': False})
-    (bundle / 'README.md').write_text('''# WatAI NFE Predictor v1: trained candidate
+    (bundle / 'README.md').write_text('''# WatAI NFE Predictor __VERSION__: trained candidate
 
 This package contains actual trained MLP weights and frozen preprocessing.
 It is a research candidate, not a quality-validated final model. Read validation.json.
@@ -154,7 +159,7 @@ Mac wheel compatibility was reviewed, not executed; cross-platform bits may diff
 
 SHA256.json binds all files. Never change preprocessing without retraining.
 checkpoint.pt is for CPU evaluation; inference uses model.npz without pickle.
-''', encoding='utf-8')
+'''.replace('__VERSION__',version), encoding='utf-8')
     write_json(bundle / 'SHA256.json', {
         p.relative_to(bundle).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest()
         for p in sorted(bundle.rglob('*')) if p.is_file()})
@@ -183,11 +188,11 @@ checkpoint.pt is for CPU evaluation; inference uses model.npz without pickle.
     if default_result['nfe'] != 32 or default_result['selection_mode'] != 'reference_fallback':
         raise AssertionError('Unvalidated candidate did not use the reference default')
     # The standalone smoke may create __pycache__; only manifest-bound files go in the ZIP.
-    archive = output / 'WATai_NFE_Predictor_v1_Candidate.zip'
+    archive = output / f'WATai_NFE_Predictor_{version}_Candidate.zip'
     manifest = json.loads((bundle / 'SHA256.json').read_text(encoding='utf-8'))
     with zipfile.ZipFile(archive, 'w', zipfile.ZIP_DEFLATED) as z:
         for relative in sorted([*manifest, 'SHA256.json']):
-            z.write(bundle / relative, f'NFE_Predictor_v1_Candidate/{relative}')
+            z.write(bundle / relative, f'{bundle_name}/{relative}')
     with zipfile.ZipFile(archive) as z:
         if z.testzip() is not None:
             raise ValueError('Candidate archive integrity failure')
@@ -202,8 +207,9 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--observations', type=Path, required=True)
     parser.add_argument('--output', type=Path, required=True)
+    parser.add_argument('--version',default='v1',help='Safe filename tag for an immutable candidate version')
     args = parser.parse_args(argv)
-    result = build_candidate(args.observations, args.output)
+    result = build_candidate(args.observations, args.output,version=args.version)
     print(json.dumps({k: v for k, v in result.items() if k != 'validation'}, indent=2))
     return 0
 

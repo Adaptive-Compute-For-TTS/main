@@ -1,0 +1,409 @@
+{
+  "source_sha256": "1d492c25fc01d8fa32016026b1909571bcde57cd5d887fa8adcc38d6ba351517",
+  "model_sha256": "f1eea684c2efeb5f11b14d5fe8a5e8f5eadfec60cd72c3e856e68e007f592182",
+  "cost_sha256": "b3f9513a118262d0ae405bda66a5f61b7b679f0ebaf478c7d73ebe284b0bb97f",
+  "acoustic_sha256": "ea805d948bf1717cf0671a59f811099d657763a9d6bb313ec63a87fe90d7d56e",
+  "observations": 288,
+  "comparisons": 72,
+  "known_labels": 46,
+  "reviewed_families": [
+    "p001",
+    "p004",
+    "p010"
+  ],
+  "target_audit": {
+    "minimum_observed_passing_nfe_counts": {
+      "4": 8,
+      "16": 2,
+      "32": 2
+    },
+    "contexts_with_any_reviewed_failure": 6,
+    "contexts_where_4_fails_and_higher_budget_passes": 4,
+    "meaning": "Observed minima only; unknown budgets are not assumed passing or failing"
+  },
+  "policies": {
+    "reference_default": {
+      "comparisons": 72,
+      "known_pass": 12,
+      "known_fail": 0,
+      "unknown": 60,
+      "label_coverage": 0.16666666666666666,
+      "failure_rate_among_reviewed": 0.0,
+      "possible_full_cohort_failure_rate_bounds": [
+        0.0,
+        0.8333333333333334
+      ],
+      "bounds_are_not_confidence_intervals": true,
+      "known_outcomes_outside_training_comparisons": 3,
+      "known_outcomes_outside_training_families": 0,
+      "paired_with_reviewed_reference": 12,
+      "nfe_counts": {
+        "32": 72
+      },
+      "reference_emitted_nfe": 65472,
+      "selected_emitted_nfe": 65472,
+      "isolated_intervention_nfe_saved_fraction": 0.0,
+      "mean_target_nfe": 32.0,
+      "usable_reference_acoustic_pairs": 66,
+      "changed_usable_reference_pairs": 0,
+      "mean_tts_naturalness_delta_candidate_minus_reference": 0.0,
+      "mean_tts_naturalness_delta_changed_only": null,
+      "mean_auxiliary_quality_delta": 0.0,
+      "mean_aligned_log_mel_error_db": 0.0,
+      "mean_wer_delta": 0.0
+    },
+    "fixed_4": {
+      "comparisons": 72,
+      "known_pass": 8,
+      "known_fail": 5,
+      "unknown": 59,
+      "label_coverage": 0.18055555555555555,
+      "failure_rate_among_reviewed": 0.38461538461538464,
+      "possible_full_cohort_failure_rate_bounds": [
+        0.06944444444444445,
+        0.8888888888888888
+      ],
+      "bounds_are_not_confidence_intervals": true,
+      "known_outcomes_outside_training_comparisons": 4,
+      "known_outcomes_outside_training_families": 1,
+      "paired_with_reviewed_reference": 12,
+      "nfe_counts": {
+        "4": 72
+      },
+      "reference_emitted_nfe": 65472,
+      "selected_emitted_nfe": 63232,
+      "isolated_intervention_nfe_saved_fraction": 0.03421309872922773,
+      "mean_target_nfe": 4.0,
+      "usable_reference_acoustic_pairs": 66,
+      "changed_usable_reference_pairs": 66,
+      "mean_tts_naturalness_delta_candidate_minus_reference": -0.01811613819815896,
+      "mean_tts_naturalness_delta_changed_only": -0.01811613819815896,
+      "mean_auxiliary_quality_delta": -0.09310720183632591,
+      "mean_aligned_log_mel_error_db": 3.337950265036313,
+      "mean_wer_delta": -0.0008909090909090909
+    },
+    "fixed_8": {
+      "comparisons": 72,
+      "known_pass": 7,
+      "known_fail": 3,
+      "unknown": 62,
+      "label_coverage": 0.1388888888888889,
+      "failure_rate_among_reviewed": 0.3,
+      "possible_full_cohort_failure_rate_bounds": [
+        0.041666666666666664,
+        0.9027777777777778
+      ],
+      "bounds_are_not_confidence_intervals": true,
+      "known_outcomes_outside_training_comparisons": 2,
+      "known_outcomes_outside_training_families": 0,
+      "paired_with_reviewed_reference": 10,
+      "nfe_counts": {
+        "8": 72
+      },
+      "reference_emitted_nfe": 65472,
+      "selected_emitted_nfe": 63136,
+      "isolated_intervention_nfe_saved_fraction": 0.03567937438905178,
+      "mean_target_nfe": 8.0,
+      "usable_reference_acoustic_pairs": 66,
+      "changed_usable_reference_pairs": 66,
+      "mean_tts_naturalness_delta_candidate_minus_reference": -0.04516538345452511,
+      "mean_tts_naturalness_delta_changed_only": -0.04516538345452511,
+      "mean_auxiliary_quality_delta": -0.0025186430324207654,
+      "mean_aligned_log_mel_error_db": 2.745485367898845,
+      "mean_wer_delta": 0.0
+    },
+    "fixed_16": {
+      "comparisons": 72,
+      "known_pass": 10,
+      "known_fail": 1,
+      "unknown": 61,
+      "label_coverage": 0.1527777777777778,
+      "failure_rate_among_reviewed": 0.09090909090909091,
+      "possible_full_cohort_failure_rate_bounds": [
+        0.013888888888888888,
+        0.8611111111111112
+      ],
+      "bounds_are_not_confidence_intervals": true,
+      "known_outcomes_outside_training_comparisons": 3,
+      "known_outcomes_outside_training_families": 0,
+      "paired_with_reviewed_reference": 11,
+      "nfe_counts": {
+        "16": 72
+      },
+      "reference_emitted_nfe": 65472,
+      "selected_emitted_nfe": 63776,
+      "isolated_intervention_nfe_saved_fraction": 0.02590420332355814,
+      "mean_target_nfe": 16.0,
+      "usable_reference_acoustic_pairs": 66,
+      "changed_usable_reference_pairs": 66,
+      "mean_tts_naturalness_delta_candidate_minus_reference": 0.00814421610398726,
+      "mean_tts_naturalness_delta_changed_only": 0.00814421610398726,
+      "mean_auxiliary_quality_delta": -0.007017496860388554,
+      "mean_aligned_log_mel_error_db": 1.9059640410937189,
+      "mean_wer_delta": 0.0
+    },
+    "fixed_32": {
+      "comparisons": 72,
+      "known_pass": 12,
+      "known_fail": 0,
+      "unknown": 60,
+      "label_coverage": 0.16666666666666666,
+      "failure_rate_among_reviewed": 0.0,
+      "possible_full_cohort_failure_rate_bounds": [
+        0.0,
+        0.8333333333333334
+      ],
+      "bounds_are_not_confidence_intervals": true,
+      "known_outcomes_outside_training_comparisons": 3,
+      "known_outcomes_outside_training_families": 0,
+      "paired_with_reviewed_reference": 12,
+      "nfe_counts": {
+        "32": 72
+      },
+      "reference_emitted_nfe": 65472,
+      "selected_emitted_nfe": 65472,
+      "isolated_intervention_nfe_saved_fraction": 0.0,
+      "mean_target_nfe": 32.0,
+      "usable_reference_acoustic_pairs": 66,
+      "changed_usable_reference_pairs": 0,
+      "mean_tts_naturalness_delta_candidate_minus_reference": 0.0,
+      "mean_tts_naturalness_delta_changed_only": null,
+      "mean_auxiliary_quality_delta": 0.0,
+      "mean_aligned_log_mel_error_db": 0.0,
+      "mean_wer_delta": 0.0
+    },
+    "guarded_t0.5": {
+      "comparisons": 72,
+      "known_pass": 8,
+      "known_fail": 4,
+      "unknown": 60,
+      "label_coverage": 0.16666666666666666,
+      "failure_rate_among_reviewed": 0.3333333333333333,
+      "possible_full_cohort_failure_rate_bounds": [
+        0.05555555555555555,
+        0.8888888888888888
+      ],
+      "bounds_are_not_confidence_intervals": true,
+      "known_outcomes_outside_training_comparisons": 3,
+      "known_outcomes_outside_training_families": 0,
+      "paired_with_reviewed_reference": 12,
+      "nfe_counts": {
+        "4": 12,
+        "32": 60
+      },
+      "reference_emitted_nfe": 65472,
+      "selected_emitted_nfe": 65008,
+      "isolated_intervention_nfe_saved_fraction": 0.007086999022482887,
+      "mean_target_nfe": 27.333333333333332,
+      "usable_reference_acoustic_pairs": 66,
+      "changed_usable_reference_pairs": 12,
+      "mean_tts_naturalness_delta_candidate_minus_reference": -0.014806494568333481,
+      "mean_tts_naturalness_delta_changed_only": -0.08143572012583415,
+      "mean_auxiliary_quality_delta": -0.010205767371437767,
+      "mean_aligned_log_mel_error_db": 0.6089755343350537,
+      "mean_wer_delta": 0.0
+    },
+    "guarded_t0.75": {
+      "comparisons": 72,
+      "known_pass": 8,
+      "known_fail": 4,
+      "unknown": 60,
+      "label_coverage": 0.16666666666666666,
+      "failure_rate_among_reviewed": 0.3333333333333333,
+      "possible_full_cohort_failure_rate_bounds": [
+        0.05555555555555555,
+        0.8888888888888888
+      ],
+      "bounds_are_not_confidence_intervals": true,
+      "known_outcomes_outside_training_comparisons": 3,
+      "known_outcomes_outside_training_families": 0,
+      "paired_with_reviewed_reference": 12,
+      "nfe_counts": {
+        "4": 12,
+        "32": 60
+      },
+      "reference_emitted_nfe": 65472,
+      "selected_emitted_nfe": 65008,
+      "isolated_intervention_nfe_saved_fraction": 0.007086999022482887,
+      "mean_target_nfe": 27.333333333333332,
+      "usable_reference_acoustic_pairs": 66,
+      "changed_usable_reference_pairs": 12,
+      "mean_tts_naturalness_delta_candidate_minus_reference": -0.014806494568333481,
+      "mean_tts_naturalness_delta_changed_only": -0.08143572012583415,
+      "mean_auxiliary_quality_delta": -0.010205767371437767,
+      "mean_aligned_log_mel_error_db": 0.6089755343350537,
+      "mean_wer_delta": 0.0
+    },
+    "guarded_t0.9": {
+      "comparisons": 72,
+      "known_pass": 8,
+      "known_fail": 4,
+      "unknown": 60,
+      "label_coverage": 0.16666666666666666,
+      "failure_rate_among_reviewed": 0.3333333333333333,
+      "possible_full_cohort_failure_rate_bounds": [
+        0.05555555555555555,
+        0.8888888888888888
+      ],
+      "bounds_are_not_confidence_intervals": true,
+      "known_outcomes_outside_training_comparisons": 3,
+      "known_outcomes_outside_training_families": 0,
+      "paired_with_reviewed_reference": 12,
+      "nfe_counts": {
+        "4": 12,
+        "32": 60
+      },
+      "reference_emitted_nfe": 65472,
+      "selected_emitted_nfe": 65008,
+      "isolated_intervention_nfe_saved_fraction": 0.007086999022482887,
+      "mean_target_nfe": 27.333333333333332,
+      "usable_reference_acoustic_pairs": 66,
+      "changed_usable_reference_pairs": 12,
+      "mean_tts_naturalness_delta_candidate_minus_reference": -0.014806494568333481,
+      "mean_tts_naturalness_delta_changed_only": -0.08143572012583415,
+      "mean_auxiliary_quality_delta": -0.010205767371437767,
+      "mean_aligned_log_mel_error_db": 0.6089755343350537,
+      "mean_wer_delta": 0.0
+    },
+    "guarded_t0.95": {
+      "comparisons": 72,
+      "known_pass": 8,
+      "known_fail": 4,
+      "unknown": 60,
+      "label_coverage": 0.16666666666666666,
+      "failure_rate_among_reviewed": 0.3333333333333333,
+      "possible_full_cohort_failure_rate_bounds": [
+        0.05555555555555555,
+        0.8888888888888888
+      ],
+      "bounds_are_not_confidence_intervals": true,
+      "known_outcomes_outside_training_comparisons": 3,
+      "known_outcomes_outside_training_families": 0,
+      "paired_with_reviewed_reference": 12,
+      "nfe_counts": {
+        "4": 12,
+        "32": 60
+      },
+      "reference_emitted_nfe": 65472,
+      "selected_emitted_nfe": 65008,
+      "isolated_intervention_nfe_saved_fraction": 0.007086999022482887,
+      "mean_target_nfe": 27.333333333333332,
+      "usable_reference_acoustic_pairs": 66,
+      "changed_usable_reference_pairs": 12,
+      "mean_tts_naturalness_delta_candidate_minus_reference": -0.014806494568333481,
+      "mean_tts_naturalness_delta_changed_only": -0.08143572012583415,
+      "mean_auxiliary_quality_delta": -0.010205767371437767,
+      "mean_aligned_log_mel_error_db": 0.6089755343350537,
+      "mean_wer_delta": 0.0
+    },
+    "guarded_t0.99": {
+      "comparisons": 72,
+      "known_pass": 11,
+      "known_fail": 1,
+      "unknown": 60,
+      "label_coverage": 0.16666666666666666,
+      "failure_rate_among_reviewed": 0.08333333333333333,
+      "possible_full_cohort_failure_rate_bounds": [
+        0.013888888888888888,
+        0.8472222222222222
+      ],
+      "bounds_are_not_confidence_intervals": true,
+      "known_outcomes_outside_training_comparisons": 3,
+      "known_outcomes_outside_training_families": 0,
+      "paired_with_reviewed_reference": 12,
+      "nfe_counts": {
+        "4": 6,
+        "32": 66
+      },
+      "reference_emitted_nfe": 65472,
+      "selected_emitted_nfe": 65112,
+      "isolated_intervention_nfe_saved_fraction": 0.005498533724340171,
+      "mean_target_nfe": 29.666666666666668,
+      "usable_reference_acoustic_pairs": 66,
+      "changed_usable_reference_pairs": 6,
+      "mean_tts_naturalness_delta_candidate_minus_reference": -0.006771485010782878,
+      "mean_tts_naturalness_delta_changed_only": -0.07448633511861165,
+      "mean_auxiliary_quality_delta": -0.0029077385411118016,
+      "mean_aligned_log_mel_error_db": 0.2988836905629386,
+      "mean_wer_delta": 0.0
+    },
+    "guarded_t0.999": {
+      "comparisons": 72,
+      "known_pass": 12,
+      "known_fail": 0,
+      "unknown": 60,
+      "label_coverage": 0.16666666666666666,
+      "failure_rate_among_reviewed": 0.0,
+      "possible_full_cohort_failure_rate_bounds": [
+        0.0,
+        0.8333333333333334
+      ],
+      "bounds_are_not_confidence_intervals": true,
+      "known_outcomes_outside_training_comparisons": 3,
+      "known_outcomes_outside_training_families": 0,
+      "paired_with_reviewed_reference": 12,
+      "nfe_counts": {
+        "32": 72
+      },
+      "reference_emitted_nfe": 65472,
+      "selected_emitted_nfe": 65472,
+      "isolated_intervention_nfe_saved_fraction": 0.0,
+      "mean_target_nfe": 32.0,
+      "usable_reference_acoustic_pairs": 66,
+      "changed_usable_reference_pairs": 0,
+      "mean_tts_naturalness_delta_candidate_minus_reference": 0.0,
+      "mean_tts_naturalness_delta_changed_only": null,
+      "mean_auxiliary_quality_delta": 0.0,
+      "mean_aligned_log_mel_error_db": 0.0,
+      "mean_wer_delta": 0.0
+    },
+    "unguarded_diagnostic_t0.95": {
+      "comparisons": 72,
+      "known_pass": 8,
+      "known_fail": 5,
+      "unknown": 59,
+      "label_coverage": 0.18055555555555555,
+      "failure_rate_among_reviewed": 0.38461538461538464,
+      "possible_full_cohort_failure_rate_bounds": [
+        0.06944444444444445,
+        0.8888888888888888
+      ],
+      "bounds_are_not_confidence_intervals": true,
+      "known_outcomes_outside_training_comparisons": 4,
+      "known_outcomes_outside_training_families": 1,
+      "paired_with_reviewed_reference": 12,
+      "nfe_counts": {
+        "4": 72
+      },
+      "reference_emitted_nfe": 65472,
+      "selected_emitted_nfe": 63232,
+      "isolated_intervention_nfe_saved_fraction": 0.03421309872922773,
+      "mean_target_nfe": 4.0,
+      "usable_reference_acoustic_pairs": 66,
+      "changed_usable_reference_pairs": 66,
+      "mean_tts_naturalness_delta_candidate_minus_reference": -0.01811613819815896,
+      "mean_tts_naturalness_delta_changed_only": -0.01811613819815896,
+      "mean_auxiliary_quality_delta": -0.09310720183632591,
+      "mean_aligned_log_mel_error_db": 3.337950265036313,
+      "mean_wer_delta": -0.0008909090909090909
+    }
+  },
+  "thresholds_prespecified_not_fitted": [
+    0.5,
+    0.75,
+    0.9,
+    0.95,
+    0.99,
+    0.999
+  ],
+  "development_folds": [],
+  "quality_labels_created": 0,
+  "deployment_ready": false,
+  "limitations": [
+    "Human labels are sparse and correlated; unknowns are not counted as successes.",
+    "Current candidate policy metrics reuse training comparisons.",
+    "Development folds were already used to choose training epochs; they are not untouched final evaluation.",
+    "Acoustic scores are post-generation proxies, not replacements for human labels.",
+    "Emitted NFE counts are isolated interventions, not whole adaptive-trajectory speedups."
+  ]
+}

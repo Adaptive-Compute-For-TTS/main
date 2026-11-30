@@ -1,0 +1,193 @@
+{
+  "branches": [
+    {
+      "ref": "origin",
+      "commit": "1f5bc3cc1169d6d011782a1da0a7ba769be3e76a"
+    },
+    {
+      "ref": "origin/benchmarking-ttsbench",
+      "commit": "92888b4f3b0005667116d3a6a7f6caa254c47011"
+    },
+    {
+      "ref": "origin/ci-tests",
+      "commit": "fe82f7b84ef64349b4bf6ee58351e444b7793830"
+    },
+    {
+      "ref": "origin/codex/local-tts-frontend-backend-infra",
+      "commit": "a4dac696a030b2ba19f23429aa0d11b7bcc0627f"
+    },
+    {
+      "ref": "origin/experiment-framework",
+      "commit": "e693a3c70f378ad53ab10ba07a2773dbdc54ce2c"
+    },
+    {
+      "ref": "origin/feature/nfe-predictor-training",
+      "commit": "b353ade7487e889b7649394f05bcfc7794766896"
+    },
+    {
+      "ref": "origin/feature/nfe-text-representations",
+      "commit": "de6196c3f65b32de50526edde9ed4bb0b8eeab40"
+    },
+    {
+      "ref": "origin/gpu-executor-migrate",
+      "commit": "571e598e9e0239bd11f40ae24c2bf915f4d25196"
+    },
+    {
+      "ref": "origin/gpu-executor-optimized",
+      "commit": "0d399072655d27e0e660b58fe038d4473b6d971a"
+    },
+    {
+      "ref": "origin/gpu-telemetry-harness",
+      "commit": "2bb997022e4631b5a7a82e5d15397838cdf59c61"
+    },
+    {
+      "ref": "origin/gpu-workers-core",
+      "commit": "3ed1dfa2279f4d78bf05c0ffb3442d030d11279b"
+    },
+    {
+      "ref": "origin/gpu-workers-quality-hook",
+      "commit": "e1cf7eeb5fec1f787ca65eda94d78b3dbab5ee35"
+    },
+    {
+      "ref": "origin/kernel-profiling",
+      "commit": "c621e878e3939b98a567b5175002dc7adab4e865"
+    },
+    {
+      "ref": "origin/kv-slot-cache",
+      "commit": "d5a39d25ce0d695f9becceffac3b6750c25dd4e7"
+    },
+    {
+      "ref": "origin/main",
+      "commit": "1f5bc3cc1169d6d011782a1da0a7ba769be3e76a"
+    },
+    {
+      "ref": "origin/nfe-calibration",
+      "commit": "f92fe4c4f582b85e6629f31b92de06d50f37de76"
+    },
+    {
+      "ref": "origin/nfe-predictor-inference",
+      "commit": "876d3d66eb47570f996d36d54e7d121973d39dc6"
+    },
+    {
+      "ref": "origin/quality-evals-av-pin",
+      "commit": "c95ea1abc97a9f5048aedaeb4c424a5d16d855e7"
+    },
+    {
+      "ref": "origin/quality-evals-labels",
+      "commit": "e19c9575db078bd48e0f0733c20031fb96aba3f6"
+    },
+    {
+      "ref": "origin/quality-evals-labels-followup",
+      "commit": "ff6597cfef71cade2193fba39008f336bc53aaa2"
+    },
+    {
+      "ref": "origin/quality-evals-min-rms",
+      "commit": "37f92aca3eafa93fca39346c41cc26ac2dc8d039"
+    },
+    {
+      "ref": "origin/quality-evals-per-run-eval",
+      "commit": "2d0dcd0decd28ad5504130c68257007fdaea033a"
+    },
+    {
+      "ref": "origin/quality-evals-refresh-wer",
+      "commit": "771bb343556075ab9511a9cd077aef3db45ee31a"
+    },
+    {
+      "ref": "origin/quality-evals-speaker-sim",
+      "commit": "76682f1ddd7be031bfb70c021a6356c6cbfbd790"
+    },
+    {
+      "ref": "origin/quality-evals-wer-cer",
+      "commit": "d7f126a0214eb596d338213f787dfa46708f1fd7"
+    },
+    {
+      "ref": "origin/rababb/feature/nfe-predictor-training",
+      "commit": "eb4bd81fa152da569d98685072f79b2321be082c"
+    },
+    {
+      "ref": "origin/wav-validation-core",
+      "commit": "51e80456c4f278e9b3e16a55e065f75fc640f900"
+    }
+  ],
+  "unique_data_blobs": 153,
+  "patch_jsonl_candidates": [
+    {
+      "path": "nfe-predictor-training/configs/patch_experiment_example.jsonl",
+      "blob_sha": "44f673481b24ddf38891820828d0fa24d4f13b00",
+      "branches": [
+        "origin/feature/nfe-predictor-training",
+        "origin/feature/nfe-text-representations",
+        "origin/rababb/feature/nfe-predictor-training"
+      ],
+      "rows": 3,
+      "schemas": [
+        "patch-nfe-v2"
+      ],
+      "known_quality_labels": 0,
+      "has_reviewed_patch_v2": false
+    },
+    {
+      "path": "nfe-predictor-training/datasets/patch_pilot_v1/collection_plan.jsonl",
+      "blob_sha": "5ed4323ef1a4a1bd1a015f362534f3c1af584b9e",
+      "branches": [
+        "origin/feature/nfe-predictor-training",
+        "origin/rababb/feature/nfe-predictor-training"
+      ],
+      "rows": 288,
+      "schemas": [
+        "patch-label-collection-plan-v1"
+      ],
+      "known_quality_labels": 0,
+      "has_reviewed_patch_v2": false
+    },
+    {
+      "path": "nfe-predictor-training/datasets/patch_pilot_v1/initial_handoff/observations.training_v2.jsonl",
+      "blob_sha": "a274c8f155ad1fe70ac3b643861ad099a1c3260e",
+      "branches": [
+        "origin/feature/nfe-predictor-training",
+        "origin/rababb/feature/nfe-predictor-training"
+      ],
+      "rows": 288,
+      "schemas": [
+        "patch-nfe-v2"
+      ],
+      "known_quality_labels": 29,
+      "has_reviewed_patch_v2": true
+    }
+  ],
+  "afreed_branch_data": [
+    {
+      "path": "nfe-predictor-training/configs/benchmark_54_split_v1.csv",
+      "blob_sha": "d5f8653135418fa7e032e41a260d9f914519b491",
+      "branches": [
+        "origin/feature/nfe-predictor-training",
+        "origin/feature/nfe-text-representations",
+        "origin/rababb/feature/nfe-predictor-training"
+      ],
+      "rows": 54,
+      "columns": [
+        "prompt_id",
+        "prompt_family_id",
+        "category",
+        "length_bucket",
+        "split"
+      ]
+    },
+    {
+      "path": "nfe-predictor-training/configs/patch_experiment_example.jsonl",
+      "blob_sha": "44f673481b24ddf38891820828d0fa24d4f13b00",
+      "branches": [
+        "origin/feature/nfe-predictor-training",
+        "origin/feature/nfe-text-representations",
+        "origin/rababb/feature/nfe-predictor-training"
+      ],
+      "rows": 3,
+      "schemas": [
+        "patch-nfe-v2"
+      ],
+      "known_quality_labels": 0,
+      "has_reviewed_patch_v2": false
+    }
+  ],
+  "eason_branch_framework_data": []
+}

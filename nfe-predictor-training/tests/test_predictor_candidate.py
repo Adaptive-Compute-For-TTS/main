@@ -76,3 +76,27 @@ def test_candidate_rejects_overwriting_and_seed_cherry_picking(candidate):
         build_candidate(DATA, directory)
     with pytest.raises(ValueError, match='fixed'):
         build_candidate(DATA, directory / 'bad-seeds', seeds=(43,))
+
+
+def test_versioned_candidate_reproduction_uses_the_actual_source(tmp_path):
+    import shutil
+    import zipfile
+    source=tmp_path/'reviewed-corrections.jsonl'
+    shutil.copyfile(DATA,source)
+    output=tmp_path/'versioned'
+    result=build_candidate(source,output,epoch_budgets=(1,),seeds=(42,),profile_repeats=2,version='v2-csv9-research')
+    bundle=output/'NFE_Predictor_v2-csv9-research_Candidate'
+    metadata=json.loads((bundle/'metadata.json').read_text())
+    assert metadata['model_version']=='watai-nfe-predictor-v2-csv9-research-candidate'
+    command=json.loads((bundle/'reproduce.json').read_text())['command']
+    assert str(source.resolve()) in command and '--version v2-csv9-research' in command
+    with zipfile.ZipFile(result['archive']) as archive:
+        assert all(name.startswith(bundle.name+'/') for name in archive.namelist())
+
+
+@pytest.mark.parametrize('version',['../outside','v2/unsafe','',None])
+def test_candidate_version_cannot_escape_the_output_directory(tmp_path,version):
+    output=tmp_path/'must-not-be-created'
+    with pytest.raises(ValueError,match='safe filename'):
+        build_candidate(DATA,output,version=version)
+    assert not output.exists()

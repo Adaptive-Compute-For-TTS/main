@@ -45,7 +45,8 @@ def test_invalid_cpu_thread_count_is_rejected():
         collector().execution_settings('cpu', None, 0)
 
 
-def test_cold_cpu_loader_replays_cached_reference_without_rng_initialization_drift(monkeypatch):
+@pytest.mark.parametrize('runtime_device', ['cpu', 'cuda'])
+def test_cold_loader_replays_cached_reference_without_rng_initialization_drift(monkeypatch, runtime_device):
     import hashlib
     import sys
     import types
@@ -76,7 +77,7 @@ def test_cold_cpu_loader_replays_cached_reference_without_rng_initialization_dri
         @classmethod
         def from_pretrained(cls, *args, **kwargs):
             return SimpleNamespace(pretrained_path=Path('/snapshots') / revision,
-                                   device='cpu', model=Model())
+                                   device=runtime_device, model=Model())
 
     def canonical(runtime, **kwargs):
         Executor(runtime.model)

@@ -1,5 +1,12 @@
 # Rababb: predictor, features and audio-quality handoff
 
+**Latest review update:** [CSV 10](datasets/patch_pilot_v1/review_updates/2026-11-30_csv10/README.md)
+has 37 Pass, 9 Fail and 242 unknown outcomes, including five NFE-4 failures.
+Several earlier Pass decisions were corrected. The [updated research model](model_artifacts/v2_csv10_research/README.md)
+and [new feature/failure/cost report](docs/failure_search.md) use these labels.
+The original v1/v1.1 packages below remain immutable historical artifacts; the
+old v1.1 experimental policy selects four reviewed failures on CSV 10.
+
 Shivani's shared dataset/setup branch is **`feature/nfe-predictor-training`**.
 This model/research branch is **`rababb/feature/nfe-predictor-training`**.
 The two branches share the same exact partial human-review dataset. Our new
@@ -16,15 +23,18 @@ An unseen-family control falls back to 32 with reference-identical audio.
 | Requested deliverable | Artifact and verification |
 | --- | --- |
 | Reproducible training code | Existing MLP/trainer, masked loss, seeded loaders and train-only normalization; [candidate build command](model_artifacts/v1_candidate/README.md#reproduce-the-frozen-candidate). |
-| Saved model and preprocessing | [v1.1 selector package](model_artifacts/v1_1_candidate/README.md): unchanged actual v1 weights/preprocessing plus a tested experimental NFE decision layer. |
-| Quality failures versus compute | [Measured counts and paired audio analysis](docs/audio_quality_analysis.md#quality-failures-versus-compute), including unknown coverage and actual emitted NFE across complete utterances. |
-| Model handoff for Tony | [Current model card](model_artifacts/v1_1_candidate/README.md) and [weight numerical parity/overhead report](model_artifacts/v1_candidate/standalone_benchmark_and_tony_parity.json). Weights are unchanged; 72 cases matched his pinned adapter exactly. |
+| Saved model and preprocessing | [CSV-10 corrected research package](model_artifacts/v2_csv10_research/README.md), with actual retrained weights, frozen preprocessing and extractor. Older packages remain historical. |
+| Quality failures versus compute | [Corrected-label policy audit](docs/failure_search.md#corrected-policy-versus-cost), including unknown coverage and actual emitted NFE. The new .95 policy falls back to 32; no quality-safe speedup is established. |
+| Model handoff for Tony | [Updated model card](model_artifacts/v2_csv10_research/README.md) and [current numerical parity/overhead](docs/results/failure_search_csv10_2026_11_30/tony_parity.json). All 72 new-weight cases matched his pinned adapter exactly; live worker integration remains separate. |
 | Shared training/inference extractor | The canonical `features/` source is copied into the standalone bundle and verified against the input schema. No generated-audio features enter this pre-generation model. |
-| Feature ablations | [Six-recipe study](docs/partial_review_experiments.md): basic, richer counts, concatenation, PCA1 and pinned static text embeddings; 42 initial model fits. |
-| Failure analysis | [Original waveform, log-mel, pitch, voicing and ending plots](docs/audio_quality_analysis.md), plus paired TTS naturalness and auxiliary distortion scores for all 288 observations. |
+| Feature ablations | [Updated six-recipe study](docs/failure_search.md#repeated-model-and-feature-experiments): 72 CSV-10 fits, plus 108 feature/seed/scope/cutoff policy summaries. |
+| Failure analysis | [Nine actual failures and paired diagnostics](docs/failure_search.md), with source waveform, log-mel, pitch, voicing and ending evidence; all nine failures have zero WER. |
 | Overhead and configuration choice | Canonical six-input model selected for numerical integration; [three-batch CPU benchmark](model_artifacts/v1_candidate/standalone_benchmark_and_tony_parity.json). No configuration has demonstrated reliable final quality detection. |
 
-## Frozen candidate and inference
+## Original CSV-5 candidate and inference (historical)
+
+The following describes the original model, not the corrected CSV-10 candidate
+linked above. Its old zero-failure audit is superseded by corrected reviews.
 
 The model is 6 -> 64 -> 32 -> 9, with 2,825 parameters. Development comparisons
 selected **100 epochs**, fixed seed **42**. Both 100 and 300 epochs tied at

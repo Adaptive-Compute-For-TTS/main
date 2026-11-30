@@ -62,10 +62,12 @@ def load_pinned_runtime(runtime_class, *, model, checkpoint_id, precision, max_g
         max_generate_length=max_generate_length)
     if Path(runtime.pretrained_path).name.lower() != revision.lower():
         raise RuntimeError('Resolved model snapshot does not match the recorded checkpoint revision')
-    if str(getattr(runtime, 'device', None)) == 'cpu':
-        # A resumed run may load its reference WAV from cache and skip the
-        # recorder entirely. Warm both CPU adapters before the canonical check
-        # seeds its RNG, including DiT's random-initialized/copied fused layers.
+    if getattr(runtime, 'model', None) is not None:
+        # Warm lazy adapters on either device before any experimental RNG seed.
+        # GPU execution also initializes CPU-side copied/fused layers. Leaving
+        # this to the first generation can consume RNG and make its reference
+        # differ from the already-initialized canonical equivalence generation.
+        # Cached/resumed runs must receive the same initialization treatment.
         from adaptive_nfe.executor import Executor
         runtime.model._get_patch_encoder_inference()
         Executor(runtime.model)

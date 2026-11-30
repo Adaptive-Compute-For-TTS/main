@@ -1,0 +1,56 @@
+{
+  "approval_scope": "User-authorized initial testing only; not final team approval",
+  "automatic_checks": {
+    "audio_sample_hashes_and_prefixes_verified": true,
+    "automated_results_used_as_human_judgments": false,
+    "automatic_screen_counts": {
+      "fail": 0,
+      "pass": 264,
+      "unknown": 24
+    },
+    "rows": 288,
+    "source_executor_equivalence_verified": true,
+    "unique_original_wavs_checked": 240
+  },
+  "checkpoint_roundtrip_bitwise_equal": true,
+  "created_utc": "2026-11-30T07:53:40.759613+00:00",
+  "deployment_ready": false,
+  "final_training_loss": 0.509185791015625,
+  "human_verdicts": {
+    "fail": 2,
+    "pass": 38,
+    "unknown": 1
+  },
+  "independent_train_validation_test_ready": false,
+  "initial_training_loss": 0.6950916647911072,
+  "known_patch_comparisons": 11,
+  "measured_fail": 2,
+  "measured_pass": 38,
+  "numpy_export_matches_torch": true,
+  "observations": 288,
+  "observed_loss_entries": 40,
+  "protocol_version": "rababb-human-listening-initial-test-v1",
+  "reviewed_families": [
+    "p001",
+    "p004"
+  ],
+  "reviewed_rows": 41,
+  "same_machine_repeat_bitwise_equal": true,
+  "source_csv": "listening_reviews (7).csv",
+  "source_csv_sha256": "93a98a0d76345124adddf380c9f2205c8ca1c1b447d4800babd198aab3733dcf",
+  "train_only_epochs": 20,
+  "unknown": 248,
+  "unknown_logits_have_zero_loss_gradient": true,
+  "unreviewed": 247,
+  "verification": {
+    "cpu_suite": {
+      "passed": 237,
+      "skipped": 5,
+      "failed": 0,
+      "elapsed_s": 26.08,
+      "scope": "Rababb model/research branch, not the shared branch suite"
+    },
+    "review_export_scope": "Actual listening review import; no new automatic labels",
+    "model_scope": "Train-only 20-epoch smoke, not a new selected model release"
+  }
+}

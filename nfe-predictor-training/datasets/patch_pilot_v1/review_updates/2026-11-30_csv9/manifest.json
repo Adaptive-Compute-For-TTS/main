@@ -1,0 +1,11 @@
+{
+  "files": {
+    "human_review_evidence.csv": "e4a6a34a10842d497e7e871729b873ca0834f0c2bcd0050d7d427a1b58f54ed0",
+    "observations.training_v2.jsonl": "05930bcd64e631546c81494c793026f61776f82e5649152f769a9c47a18b6bd7",
+    "prior_csv8_evidence.csv": "1c7db325286635fac9ff46ebb3cea64c7497d6e44cc1e5dc0962ef632d64ac8f",
+    "quality_protocol.initial_testing.json": "38b21f9c575ebe8328113076b422552c9da6fbab7e8ec7ad04fd9063cea4774e",
+    "README.md": "e0a180485c04f2c45ee5797bc2a9fe154821edf4513a01a31314953284864a70",
+    "snapshot_report.json": "1fe518f93f6fbd9217c6ad6226f8337d1f68f6de6048c1adf8847b31b5a142df"
+  },
+  "scope": "Actual reviews; initial testing only, no final team approval"
+}

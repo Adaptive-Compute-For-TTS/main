@@ -1,5 +1,11 @@
 # NFE predictor v1.1: actual budget recommendations
 
+**Corrected-label update:** The [CSV-10 reviews](../../datasets/patch_pilot_v1/review_updates/2026-11-30_csv10/README.md)
+supersede several original Pass decisions, including five at NFE 4. Against
+these corrected labels, this frozen model's experimental policy selects four
+reviewed failures. Its original weights/audit are retained unchanged; earlier
+zero-failure metrics describe their older label snapshot. Default fallback is 32.
+
 [Download the updated selector package](WATai_NFE_Predictor_v1_1_Candidate.zip).
 This adds the missing NFE decision layer to the existing trained model. The
 100-epoch/seed-42 weights, checkpoint, normalization and human labels are
