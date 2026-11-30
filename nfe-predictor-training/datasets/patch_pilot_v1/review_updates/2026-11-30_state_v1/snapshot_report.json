@@ -1,0 +1,25 @@
+{
+  "sources": {
+    "datasets\\patch_pilot_v1\\review_updates\\2026-11-30_csv10\\observations.training_v2.jsonl": "1d492c25fc01d8fa32016026b1909571bcde57cd5d887fa8adcc38d6ba351517",
+    "datasets\\patch_pilot_v1\\review_updates\\2026-11-30_focused2\\observations.training_v2.jsonl": "22c3c73bbe3b046db59a3117cf0f75a71428f266b39b95639fe0d2d478d89dcd"
+  },
+  "observations": 324,
+  "pass": 52,
+  "fail": 18,
+  "unknown": 254,
+  "known_contexts": 19,
+  "families": [
+    "p001",
+    "p004",
+    "p010",
+    "p037",
+    "p047"
+  ],
+  "label_protocols": [
+    "rababb-human-listening-focused-initial-v1",
+    "rababb-human-listening-initial-test-v1"
+  ],
+  "protocols_combined_without_fabricated_approval": true,
+  "quality_team_protocol_approved": false,
+  "human_labels_created_by_agent": 0
+}

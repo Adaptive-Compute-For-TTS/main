@@ -4,7 +4,33 @@ Use **feature/nfe-predictor-training** for shared data/setup and your own model.
 Rababb's model and research remain on **rababb/feature/nfe-predictor-training**.
 No merge into main or overwrite of teammate models is part of this handoff.
 
-## Latest dataset: final-for-tonight CSV 10
+## Latest addition: focused CSV 2 and combined initial data
+
+Rababb supplied 24 additional attested reviews: **15 Pass and 9 Fail** from
+seed-44 audio in p010/p037/p047. The [focused snapshot](datasets/patch_pilot_v1/review_updates/2026-11-30_focused2/README.md)
+retains these exact decisions and their evidence. Twelve new measurements remain
+unknown. Its initial-testing protocol is `rababb-human-listening-focused-initial-v1`.
+Human verdicts are retained separately from conflicting ASR screens; eight
+reviewed tongue-twister rows would be blocked by the old automatic gate.
+
+The [combined snapshot](datasets/patch_pilot_v1/review_updates/2026-11-30_state_v1/README.md)
+has **324 observations: 52 Pass, 18 Fail and 254 unknown**, with 70 known
+outcomes in 19 contexts across five families. It preserves both source
+protocols. This is partial initial data; no final approval or independent final
+quality test is claimed. Do not rename protocols to bypass final-training checks.
+
+The existing CPU smoke command can run the focused snapshot separately:
+
+```powershell
+.\.venv\Scripts\python.exe scripts/train_partial_review_smoke.py --observations datasets/patch_pilot_v1/review_updates/2026-11-30_focused2/observations.training_v2.jsonl --output artifacts/shivani-focused2-smoke-new
+```
+
+The focused CPU smoke passed 20 epochs: loss 0.71447 to 0.60635, zero gradient from unknown labels, exact checkpoint reload. The shared suite passed 194 tests with three optional skips. The shared branch retains your model code. Rababb's causal state capture and
+model comparisons are on the separate research branch. Their labels join only
+after exact state/noise/hidden/reference replay; old labels never apply to new
+adaptive trajectories. The older CSV-10 handoff below remains available.
+
+## Earlier nightly dataset: CSV 10
 
 - [observations.training_v2.jsonl](datasets/patch_pilot_v1/review_updates/2026-11-30_csv10/observations.training_v2.jsonl)
 - [Exact source reviews](datasets/patch_pilot_v1/review_updates/2026-11-30_csv10/human_review_evidence.csv)
