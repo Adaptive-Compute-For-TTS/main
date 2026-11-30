@@ -17,6 +17,7 @@ def main():
     for name in ('model','observations','output'):p.add_argument('--'+name,type=Path,required=True)
     p.add_argument('--threshold',type=float,required=True)
     p.add_argument('--cases',default='p001:42,p037:44,p038:45')
+    p.add_argument('--prompt-manifest',type=Path,help='Frozen new prompt/seed cases; must not overlap source prompt IDs or exact texts')
     p.add_argument('--repeats',type=int,default=2)
     a=p.parse_args()
     if a.output.exists() or a.repeats<2 or not 0<a.threshold<=1:p.error('Use a new output, >=2 repeats and valid explicit cutoff')
@@ -36,6 +37,13 @@ def main():
     data=[json.loads(l) for l in a.observations.read_text(encoding='utf-8').splitlines() if l.strip()]
     texts={r['prompt_id']:r['text'] for r in data}
     cases=[(pid,int(seed)) for pid,seed in (x.split(':') for x in a.cases.split(','))]
+    if a.prompt_manifest:
+        supplied=json.loads(a.prompt_manifest.read_text(encoding='utf-8'))
+        ids=[r['id'] for r in supplied];new_texts=[r['text'] for r in supplied]
+        if (not supplied or len(ids)!=len(set(ids)) or set(ids)&set(texts)
+                or set(new_texts)&set(texts.values()) or any(type(r['seed']) is not int for r in supplied)):
+            raise ValueError('New held-out manifest is empty, duplicated or overlaps source prompts')
+        texts.update({r['id']:r['text'] for r in supplied});cases=[(r['id'],r['seed']) for r in supplied]
     a.output.mkdir(parents=True)
     identity={'status':'loading_model','cases':[{'prompt_id':pid,'seed':seed,'text':texts[pid]} for pid,seed in cases],
               'max_patches':100,'repeats':a.repeats,'threshold':a.threshold,'threshold_calibrated':False,
@@ -43,6 +51,9 @@ def main():
               'device':torch.cuda.get_device_name(0),'torch':str(torch.__version__),'hip':torch.version.hip,
               'timing_scope':'Synchronized generate wall time; one fixed32 warmup per case, alternating repeated order',
               'old_single_patch_labels_reused':False,'quality_pass':None}
+    if a.prompt_manifest:
+        identity.update(prompt_manifest_sha256=hashlib.sha256(a.prompt_manifest.read_bytes()).hexdigest(),
+                        evaluation_scope='Frozen new prompts and seeds; human policy outcomes still unreviewed')
     write(a.output/'job.json',identity)
     runtime=load_pinned_runtime(DotsTtsRuntime,model='dots-studio/dots.tts-soar',
         checkpoint_id='dots-studio/dots.tts-soar@2f9b3e18d70d670d4c701da2dc55ded5755815ce',

@@ -1,0 +1,8 @@
+[
+  {"id": "state-holdout-001", "seed": 101, "text": "I said Tuesday, not Thursday."},
+  {"id": "state-holdout-002", "seed": 102, "text": "Please read invoice B-207 for $63.40."},
+  {"id": "state-holdout-003", "seed": 103, "text": "Wait... did you mean now?"},
+  {"id": "state-holdout-004", "seed": 104, "text": "She quietly closed the door."},
+  {"id": "state-holdout-005", "seed": 105, "text": "The sixth street shop sells fresh pastries."},
+  {"id": "state-holdout-006", "seed": 106, "text": "Well, that is an unexpected result!"}
+]
