@@ -7,6 +7,16 @@ quality approval, calibration and independent listening validation are pending.
 
 ## Open the demo
 
+**Baseline scope:** fixed32 is the high-compute reference in this demo. The
+pinned SOAR runtime's ordinary defaults are **Euler, 10 steps, guidance 1.2 and
+speaker scale 1.5**; it does not contain our learned budget chooser. The
+[official SOAR card](https://huggingface.co/dots-studio/dots.tts-soar) recommends
+10–32 steps and lists a separate distilled four-NFE checkpoint. A reduction
+against32 does not prove an advantage over default10 or fixed4. Those native
+controls are being measured separately; the distinct distilled checkpoint is
+not part of this experiment. Do not describe the current result as faster than
+default dots.tts.
+
 [Download the compact live demo](../model_artifacts/v3_patch_state_ensemble/WATai_Patch_Adaptive_Live_Demo_2026-11-30.zip),
 extract it, and open `START_HERE.html`. No Python is required for playback.
 The [scientific PDF](results/patch_state_demo_2026_11_30/DEMO_REPORT.pdf),

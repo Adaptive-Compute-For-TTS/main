@@ -12,6 +12,12 @@ playable audio, actual per-patch budget decisions, the model ZIP and experiment
 tables. The [full scientific report](../../docs/results/patch_state_demo_2026_11_30/DEMO_REPORT.pdf)
 includes all 18 reviewed-failure waveform/pitch analyses.
 
+The demo compares against fixed32 as a high-compute reference. Our pinned SOAR
+runtime defaults to fixed10, and a separate distilled four-NFE checkpoint also
+exists. The current32-relative savings do not establish that this predictor
+beats either native default10 or fixed4. Native controls are evaluated
+separately; see the [baseline scope](../../docs/patch_state_model.md#open-the-demo).
+
 ```bash
 python predict.py --input example_input.json --experimental --threshold .95
 ```
