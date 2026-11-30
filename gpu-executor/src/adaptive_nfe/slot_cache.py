@@ -1,28 +1,27 @@
-"""Optimized-path DiT decode with one 32-slot KV cache, so a patch can change NFE for free.
+"""Optimized-path DiT decode with one 32-slot KV cache, so a patch can change NFE without a rebuild.
 
 The problem (see docs/design/mixed-nfe-kv-cache.md): on the optimized path, dots.tts keeps one K/V copy of
 the earlier patches per ODE step, at time t_i = i / nfe. A cache built for one NFE doesn't fit another, so
 when a patch's NFE differs from the previous patch's, dots.tts reallocates the cache and recomputes K/V for
 the whole history at every ODE step (~8x a normal patch).
 
-The slot cache (design 3): flow-matching times nest. NFE n uses times i / n = (i * 32/n) / 32, so for any n
-that divides 32 its times are a subset of the 32-step grid. This keeps one cache with a slot for each of the
-32 times, for the whole request:
+The slot cache: flow-matching times nest. NFE n uses times i / n = (i * 32/n) / 32, so for any n that divides
+32 its times are a subset of the 32-step grid. This keeps one cache with a slot for each of the 32 times, for
+the whole request, and fills slots lazily:
 
-  1. decode: patch j at NFE n runs its n steps on slots 0, 32/n, 2*32/n, ... Each step reads the history's
-     K/V at its slot and writes the previous patch's K/V there (as stock does).
-  2. fill: one batched call computes the previous patch's K/V at the other 32 - n slots (real values at
-     each slot's time, not copies). NFE 32 has nothing to fill.
-
-Every patch ends with all 32 slots complete for the whole history, so the next patch can run at any NFE
-dividing 32 with no rebuild. The cost moves from "~8x a patch per switch" to "one fill call per patch below
-NFE 32".
+  - Each slot remembers how far its history is filled (`filled[s]`, in tokens).
+  - Patch j at NFE n decodes on slots 0, 32/n, 2*32/n, ... Before decoding, any of those slots that are
+    behind are caught up: K/V for just the missing history tokens, all lagging slots in one batched call
+    (`catch_up`, compiled on CUDA). Then each decode step reads its slot and writes the previous patch's K/V
+    there, as stock does.
+  - Staying at one NFE or going down (32 -> 8: the 8-grid is inside the 32-grid) never catches up anything,
+    so it costs the same as stock. Going up catches up only the slots and patches that were skipped.
 
 Exactness:
-  - A constant schedule matches stock optimize=True bit for bit. Decode steps use the same per-NFE adaLN
-    table and write the same slots; filled slots are never read.
-  - A mixed schedule matches the rebuild path (decode_patch_optimized) up to float rounding, because filled
-    K/V comes from a differently batched computation.
+  - A constant schedule matches stock optimize=True bit for bit: same per-NFE adaLN table, same slots
+    written, no catch-up (a voice-prompt prefix uses stock's prefill on the NFE's own slots).
+  - A mixed schedule matches the rebuild path (decode_patch_optimized) up to float rounding, because
+    caught-up K/V comes from a differently batched computation.
 
 Only for flow matching (soar/base). MeanFlow's schedule also depends on step durations, which differ per
 NFE, so its times don't nest.
@@ -34,9 +33,10 @@ from dataclasses import dataclass, field
 
 import torch
 from dots_tts.modules.backbone.dit_inference import DiTKvCache
-from dots_tts.modules.backbone.inference_utils import build_causal_update_mask, project_attention
+from dots_tts.modules.backbone.inference_utils import build_rotary_cos_sin, project_attention
 
 SLOTS = 32
+PAD_PATCHES = 8  # catch-up pads history and chunk lengths to multiples of this, so compiled shapes repeat
 _STATE_ATTR = "_adaptive_nfe_slots"  # our per-request state, kept on dots.tts's DiTSolverState
 
 
@@ -49,43 +49,67 @@ def slot_indices(nfe: int, slots: int = SLOTS) -> list[int]:
     return [i * stride for i in range(nfe)]
 
 
+class _SlotList:
+    """A list of per-slot tensors that indexes like stock's [nfe, ...] cache tensor (for its prefill)."""
+
+    def __init__(self, items: list[torch.Tensor]):
+        self.items = items
+
+    def __getitem__(self, key):
+        if not isinstance(key, tuple):
+            return self.items[key]
+        return self.items[key[0]][key[1:]]
+
+
 @dataclass
 class SlotKvCache:
-    """K/V for the finished history at every slot.
+    """K/V for the finished history at every slot, plus how far each slot is filled.
 
-    Same layout as dots.tts's DiTKvCache with nfe = 32: [slots, layers, branch, heads, capacity_tokens,
-    head_dim], contiguous, so each slot `k[s]` is exactly what stock's compiled step expects (a
-    non-contiguous slot made every step ~70% slower under CUDA graphs). `dots` wraps the same tensors for
-    dots.tts's prefill.
+    One tensor per slot, each [layers, branch, heads, capacity_tokens, head_dim], i.e. exactly what stock's
+    compiled step gets for one ODE step. Separate tensors, not one [32, ...] tensor: under CUDA graphs a
+    step's cost grew with the size of the tensor its slot lives in (stock: ~2.5 ms/step at NFE 8 vs ~5.4 at
+    NFE 32; one 32-slot tensor made every NFE pay the NFE-32 price). Also not a non-contiguous view, which
+    made every step ~70% slower.
     """
 
     capacity_patches: int
     capacity_tokens: int
     slots: int
     branch: int
-    k: torch.Tensor
-    v: torch.Tensor
-    dots: DiTKvCache
-    valid_tokens: int = 0
+    k: list[torch.Tensor]
+    v: list[torch.Tensor]
+    filled: list[int]
 
     @classmethod
     def allocate(cls, runner, *, branch: int, slots: int = SLOTS) -> SlotKvCache:
-        dots = runner.allocate_cache(batch_size=branch // runner.branch_multiplier, nfe=slots)
-        return cls(runner.capacity_patches, runner.capacity_tokens, slots, branch, dots.cache_k, dots.cache_v, dots)
+        shape = (runner.num_layers, branch, runner.num_heads, runner.capacity_tokens, runner.head_dim)
+
+        def make():
+            return [torch.zeros(shape, device=runner.device, dtype=runner.dtype) for _ in range(slots)]
+
+        return cls(runner.capacity_patches, runner.capacity_tokens, slots, branch, make(), make(), [0] * slots)
 
     def copy_prefix_from(self, other: SlotKvCache) -> None:
-        n = min(other.valid_tokens, self.capacity_tokens)
-        if n > 0:
-            self.k[..., :n, :].copy_(other.k[..., :n, :])
-            self.v[..., :n, :].copy_(other.v[..., :n, :])
-        self.valid_tokens = n
+        for s in range(self.slots):
+            n = min(other.filled[s], self.capacity_tokens)
+            if n > 0:
+                self.k[s][..., :n, :].copy_(other.k[s][..., :n, :])
+                self.v[s][..., :n, :].copy_(other.v[s][..., :n, :])
+        self.filled = [min(f, self.capacity_tokens) for f in other.filled]
+
+    def dots_view(self, stride: int) -> DiTKvCache:
+        """Slots 0, stride, 2*stride, ... as a stock DiTKvCache (writes land in this cache)."""
+        return DiTKvCache(capacity_patches=self.capacity_patches, capacity_tokens=self.capacity_tokens,
+                          nfe=self.slots // stride, cache_k=_SlotList(self.k[::stride]),
+                          cache_v=_SlotList(self.v[::stride]))
 
 
 @dataclass
 class _SlotState:
     cache: SlotKvCache | None = None
-    mods: dict[int, tuple[torch.Tensor, torch.Tensor]] = field(default_factory=dict)  # nfe -> (adaLN [nfe, branch, D], times)
-    fills: int = 0  # fill calls this request (for tests / telemetry)
+    mods: dict[int, tuple[torch.Tensor, torch.Tensor]] = field(default_factory=dict)  # nfe -> (adaLN, times)
+    catchups: int = 0  # catch-up calls this request (tests / telemetry)
+    caught_up_tokens: int = 0  # slot-tokens recomputed by catch-ups
 
 
 def _slot_state(state) -> _SlotState:
@@ -118,54 +142,89 @@ def _ensure_cache(st: _SlotState, solver, sequence: torch.Tensor):
     return runner, new
 
 
-@torch.no_grad()
-def fill_slots(runner, cache: SlotKvCache, *, prev_unit: torch.Tensor, cfg_prev_unit: torch.Tensor,
-               persistent_len: int, mods_all: torch.Tensor, skip: list[int]) -> None:
-    """Compute prev_unit's K/V at every slot in one batched pass, write it to the slots not in `skip`.
+# ---- catch-up: K/V for history tokens [start, end) at some slots, one batched pass -------------------- #
 
-    prev_unit's K/V depends only on the history before it and on the slot's time (via the adaLN mods), not on
-    the patch being decoded. So it can be computed without the current patch, for all missing slots at once:
-    batch row (slot s, branch b) attends to slot s's history. Only the real history (persistent_len tokens) is
-    read, not the padded cache capacity. Slots in `skip` were already written by this patch's decode steps
-    and are left as they are, which keeps constant-NFE runs bit-identical to stock.
-    """
-    skip_set = set(skip)
-    missing = [s for s in range(cache.slots) if s not in skip_set]
-    if not missing:
-        return
-    dit = runner.context.dit
-    unit, branch, m = runner.unit_len, cache.branch, len(missing)
-    idx = torch.tensor(missing, device=prev_unit.device, dtype=torch.long)
-    x = torch.cat([prev_unit, cfg_prev_unit], dim=0).repeat(m, 1, 1)  # [m*branch, unit, hidden], slot-major
-    all_mods = mods_all[idx].reshape(m * branch, -1)
-    # History is all valid (trimmed), prev_unit attends causally to itself.
-    mask = build_causal_update_mask(capacity_tokens=persistent_len, valid_persistent_tokens=persistent_len,
-                                    prev_len=unit, current_len=0, device=x.device)
-    cos, sin = runner.rotary_for(start_pos=persistent_len)
-    cos, sin = cos[:, :unit], sin[:, :unit]
-    hist = slice(0, persistent_len)
-    rows = (m * branch, runner.num_heads, persistent_len, runner.head_dim)
-    new_k = torch.empty(runner.num_layers, m * branch, runner.num_heads, unit, runner.head_dim,
-                        device=x.device, dtype=cache.k.dtype)
-    new_v = torch.empty_like(new_k)
+def _catch_up_core(dit, x, all_mods, prefix_k, prefix_v, mask, cos, sin, num_heads: int, head_dim: int):
+    """x [rows, chunk_pad, hidden] for rows = (slot, branch) pairs. prefix_k/v [layers, rows, heads, P, dim]:
+    each row's cached history (padded, masked to the valid part). Rows attend to their history and causally
+    to their chunk. Returns K/V [layers, rows, heads, chunk_pad, head_dim]."""
+    new_k, new_v = [], []
 
     def attention(layer_idx, block, attn_in):
-        key_prefix = cache.k[idx, layer_idx, :, :, hist, :].reshape(rows)
-        value_prefix = cache.v[idx, layer_idx, :, :, hist, :].reshape(rows)
-        out, k, v = project_attention(block.attn, attn_in, num_heads=runner.num_heads, head_dim=runner.head_dim,
-                                      rotary_cos=cos, rotary_sin=sin, key_prefix=key_prefix,
-                                      value_prefix=value_prefix, attn_mask=mask, dropout_p=0.0)
-        new_k[layer_idx].copy_(k)
-        new_v[layer_idx].copy_(v)
+        out, k, v = project_attention(block.attn, attn_in, num_heads=num_heads, head_dim=head_dim,
+                                      rotary_cos=cos, rotary_sin=sin, key_prefix=prefix_k[layer_idx],
+                                      value_prefix=prefix_v[layer_idx], attn_mask=mask, dropout_p=0.0)
+        new_k.append(k)
+        new_v.append(v)
         return out
 
     dit.run_modulated_blocks(x=x, all_mods=all_mods, attention=attention)
+    return torch.stack(new_k), torch.stack(new_v)
 
-    dst = slice(persistent_len, persistent_len + unit)
-    for cache_t, new_t in ((cache.k, new_k), (cache.v, new_v)):
-        # new_t [layers, m*branch, ...] -> [m, layers, branch, ...] to match the cache's slot-first layout.
-        n = new_t.view(runner.num_layers, m, branch, runner.num_heads, unit, runner.head_dim).permute(1, 0, 2, 3, 4, 5)
-        cache_t[idx, :, :, :, dst, :] = n
+
+_compiled_core = None
+
+
+def _core_fn(device: torch.device):
+    """Compiled catch-up on CUDA (inductor, dynamic shapes, no CUDA graphs): one compile covers every slot
+    count and length, instead of recompiling mid-request when a shape changes (seen: a 9.5 s stall). Eager
+    elsewhere."""
+    global _compiled_core
+    if device.type != "cuda":
+        return _catch_up_core
+    if _compiled_core is None:
+        _compiled_core = torch.compile(_catch_up_core, dynamic=True, fullgraph=False)
+    return _compiled_core
+
+
+def _round_up(n: int, m: int) -> int:
+    return -(-n // m) * m
+
+
+@torch.no_grad()
+def catch_up(runner, cache: SlotKvCache, slots: list[int], *, start: int, end: int, sequence: torch.Tensor,
+             cfg_sequence: torch.Tensor, mods_32: torch.Tensor) -> None:
+    """Fill history tokens [start, end) at `slots` (each already filled up to `start`), in one pass.
+
+    Lengths are padded to PAD_PATCHES patches so the compiled kernel sees few distinct shapes; padded keys
+    are masked out and padded query rows are thrown away.
+    """
+    if end <= start or not slots:
+        return
+    unit, branch, m = runner.unit_len, cache.branch, len(slots)
+    pad = PAD_PATCHES * unit
+    chunk = end - start
+    chunk_pad = _round_up(chunk, pad)
+    prefix_pad = min(_round_up(start, pad), cache.capacity_tokens)
+    device = sequence.device
+    idx = torch.tensor(slots, device=device, dtype=torch.long)
+    rows = m * branch
+
+    def gather(cache_list):  # [layers, rows, heads, prefix_pad, dim], slot-major rows
+        p = torch.stack([cache_list[s][:, :, :, :prefix_pad, :] for s in slots], dim=1)
+        return p.reshape(runner.num_layers, rows, runner.num_heads, prefix_pad, runner.head_dim)
+
+    x_slot = torch.cat([sequence[:, start:end], cfg_sequence[:, start:end]], dim=0)  # [branch, chunk, hidden]
+    if chunk_pad > chunk:
+        x_slot = torch.nn.functional.pad(x_slot, (0, 0, 0, chunk_pad - chunk))
+    x = x_slot.repeat(m, 1, 1)
+    all_mods = mods_32[idx].reshape(m * branch, -1)
+
+    # Keys: [prefix_pad cached | chunk_pad new]. Valid: cached keys < start, and new keys causal (<= query).
+    # Padded query rows also see their own key, so every row has at least one key (no NaN).
+    q = torch.arange(chunk_pad, device=device).view(-1, 1)
+    kv = torch.arange(prefix_pad + chunk_pad, device=device).view(1, -1)
+    rel = kv - prefix_pad
+    mask = ((kv < start) | ((rel >= 0) & (rel <= q))).view(1, 1, chunk_pad, prefix_pad + chunk_pad)
+    cos, sin = build_rotary_cos_sin(runner.context.dit.blocks[0].attn.rotary, start_pos=start, seq_len=chunk_pad,
+                                    device=device, batched=True)
+    new_k, new_v = _core_fn(device)(runner.context.dit, x, all_mods, gather(cache.k), gather(cache.v), mask,
+                                    cos, sin, runner.num_heads, runner.head_dim)
+    dst = slice(start, end)
+    for cache_list, new_t in ((cache.k, new_k), (cache.v, new_v)):
+        n = new_t.view(runner.num_layers, m, branch, runner.num_heads, chunk_pad, runner.head_dim)
+        for j, s in enumerate(slots):
+            cache_list[s][:, :, :, dst, :].copy_(n[:, j, :, :, :chunk, :])
 
 
 @torch.no_grad()
@@ -217,31 +276,38 @@ def decode_patch_slots(
     prev_unit = sequence[:, persistent_len:prefix_len]
     cfg_prev_unit = cfg_sequence[:, persistent_len:prefix_len]
     runner, cache = _ensure_cache(st, solver, sequence[:, :fm_seq_len])
-    if cache.valid_tokens != persistent_len:
-        # History we haven't seen (e.g. a voice-prompt prefix before the first decoded patch): compute it at
-        # all 32 slots once. Never happens because of an NFE change.
-        runner.prefill(kv_cache=cache.dots, prefix_sequence=sequence[:, :persistent_len],
-                       cfg_prefix_sequence=cfg_sequence[:, :persistent_len], all_mods_by_ode=_mods(st, solver, g_cond, SLOTS)[0])
-        cache.valid_tokens = persistent_len
+
+    # Catch up the slots this NFE reads that are behind, grouped by how far they got.
+    lagging: dict[int, list[int]] = {}
+    for s in slot_ids:
+        if cache.filled[s] < persistent_len:
+            lagging.setdefault(cache.filled[s], []).append(s)
+    for start, group in sorted(lagging.items()):
+        if start == 0 and group == slot_ids:
+            # Fresh cache with history already present (voice prompt): stock's prefill on this NFE's slots, with
+            # its adaLN table, so constant-NFE runs stay bit-identical to stock.
+            runner.prefill(kv_cache=cache.dots_view(SLOTS // nfe), prefix_sequence=sequence[:, :persistent_len],
+                           cfg_prefix_sequence=cfg_sequence[:, :persistent_len], all_mods_by_ode=mods)
+        else:
+            catch_up(runner, cache, group, start=start, end=persistent_len, sequence=sequence,
+                     cfg_sequence=cfg_sequence, mods_32=_mods(st, solver, g_cond, SLOTS)[0])
+            st.catchups += 1
+            st.caught_up_tokens += len(group) * (persistent_len - start)
+        for s in group:
+            cache.filled[s] = persistent_len
+
     block_mask, sdpa_mask = runner.masks_for(valid_persistent_tokens=persistent_len)
     rotary_cos, rotary_sin = runner.rotary_for(start_pos=persistent_len)
     dst = slice(persistent_len, prefix_len)
-    cache_k, cache_v = cache.dots.cache_k, cache.dots.cache_v
-
     for i, s in enumerate(slot_ids):
         vt, new_k, new_v = runner.step(
             z, prev_unit=prev_unit, current_hidden=current_hidden, all_mods=mods[i],
-            cache_k=cache_k[s], cache_v=cache_v[s], block_mask=block_mask, sdpa_mask=sdpa_mask,
+            cache_k=cache.k[s], cache_v=cache.v[s], block_mask=block_mask, sdpa_mask=sdpa_mask,
             rotary_cos=rotary_cos, rotary_sin=rotary_sin, t=times[i], cfg_prev_unit=cfg_prev_unit,
             cfg_current_hidden=cfg_current_hidden, guidance_scale=guidance,
         )
         z = z + flow_dt * vt
-        cache_k[s, :, :, :, dst, :].copy_(new_k)
-        cache_v[s, :, :, :, dst, :].copy_(new_v)
-
-    if nfe < SLOTS:
-        fill_slots(runner, cache, prev_unit=prev_unit, cfg_prev_unit=cfg_prev_unit, persistent_len=persistent_len,
-                   mods_all=_mods(st, solver, g_cond, SLOTS)[0], skip=slot_ids)
-        st.fills += 1
-    cache.valid_tokens = prefix_len
+        cache.k[s][:, :, :, dst, :].copy_(new_k)
+        cache.v[s][:, :, :, dst, :].copy_(new_v)
+        cache.filled[s] = prefix_len
     return z

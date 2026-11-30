@@ -118,6 +118,7 @@ def main() -> None:
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--guidance-scale", type=float, default=1.2)
     p.add_argument("--out-dir", type=Path, default=Path("runs/slot_cache"))
+    p.add_argument("--schedules", nargs="+", choices=list(SCHEDULES), default=list(SCHEDULES))
     a = p.parse_args()
     a.out_dir.mkdir(parents=True, exist_ok=True)
 
@@ -135,6 +136,11 @@ def main() -> None:
         seed_all(a.seed)
         generate_scheduled(rt, ListScheduler([8, 32, 4, 16]), executor=ex, text="Warm up please.",
                            guidance_scale=a.guidance_scale)
+        # Catch-ups with history behind them (compiles the slot path's catch-up once, before timing).
+        seed_all(a.seed)
+        generate_scheduled(rt, ListScheduler([4] * 6 + [16] + [4] * 4 + [32] + [8] * 3 + [32]), executor=ex,
+                           text="Warming up the catch up path with a slightly longer sentence.",
+                           guidance_scale=a.guidance_scale)
     print(f"warmup {time.perf_counter() - t0:.1f}s", flush=True)
 
     # No regression: constant schedules on the slot path == generate_fixed_nfe (stock), bit for bit.
@@ -148,7 +154,8 @@ def main() -> None:
         print(f"constant nfe={nfe:2d}: slot path bit-identical to generate_fixed_nfe: {identical[nfe]}", flush=True)
 
     rows = []
-    for sname, sched in SCHEDULES.items():
+    for sname in a.schedules:
+        sched = SCHEDULES[sname]
         row = {"schedule": sname}
         audio, lat, nfes = {}, {}, {}
         for path, ex in executors.items():

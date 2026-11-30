@@ -38,11 +38,11 @@ K/V copy per ODE step, so dots.tts drops it and recomputes K/V for the whole his
 Eager keeps no cache. `scripts/mixed_nfe.py` measures both.
 
 Opt-in alternative, `Executor(model, slot_cache=True)` (`slot_cache.py`): one KV cache with a slot for each
-of the 32 step times, kept for the whole request. NFE 4/8/16/32 use every 8th/4th/2nd/every slot, and after
-each patch below 32 one batched "fill" computes the missing slots, so switching NFE needs no rebuild. NFE
-must divide 32. Constant NFE is bit-identical to stock. Today it only pays off when the NFE switches often:
-the fill is uncompiled and adds ~50-80 ms per low-NFE patch (results in `docs/design/mixed-nfe-kv-cache.md`).
-Off by default.
+of the 32 step times, kept for the whole request. NFE 4/8/16/32 use every 8th/4th/2nd/every slot; a slot that
+is behind gets caught up (only the skipped history, one compiled batched call) the first time a higher NFE
+needs it, so switching NFE needs no rebuild. NFE must divide 32. Constant NFE is bit-identical to stock. Faster
+than the rebuild on mixed schedules (up to ~3.6x) and on fixed 32 (~1.4x); steady NFE 4-8 is still ~5-9 ms per
+patch slower (results in `docs/design/mixed-nfe-kv-cache.md`). Off by default.
 
 ## Folders
 

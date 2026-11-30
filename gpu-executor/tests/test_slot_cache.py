@@ -25,8 +25,10 @@ MIXED_TOL = dict(atol=1e-3, rtol=1e-3)
 BUCKETS = {"exact": lambda n: n, "fixed16": lambda n: 16}  # "exact" grows the cache every patch
 
 
-def run(decode, schedule, *, dtype, bucket, with_speaker=True):
-    """Decode N_PATCHES patches through `decode`, as one request (one state), with schedule[j] for patch j."""
+def run(decode, schedule, *, dtype, bucket, with_speaker=True, first_patch=0):
+    """Decode patches first_patch..N_PATCHES-1 through `decode`, as one request (one state), with schedule[k]
+    for the k-th decoded patch. first_patch > 0 stands in for a voice prompt: history already in the sequence
+    before the first decode, so the cache starts with a prefill."""
     model = tiny_model(dtype)
     executor = Executor(model, slot_cache=True)
     solver = DiTSolver(executor.runner.context, optimize=True, bucket_resolver=BUCKETS[bucket])
@@ -37,8 +39,8 @@ def run(decode, schedule, *, dtype, bucket, with_speaker=True):
     torch.manual_seed(42)
     outs = []
     with amp, torch.no_grad():
-        for j in range(N_PATCHES):
-            nfe = schedule[min(j, len(schedule) - 1)]
+        for k, j in enumerate(range(first_patch, N_PATCHES)):
+            nfe = schedule[min(k, len(schedule) - 1)]
             fm = 1 + j * UNIT
             if decode == "stock":
                 out = solver.decode_next(state, sequence=seq, cfg_sequence=cfg, fm_seq_len=fm, null_g_cond=null_g,
@@ -58,8 +60,28 @@ def test_constant_nfe_is_bit_identical_to_stock(dtype, bucket, nfe):
     actual, state = run("slots", [nfe], dtype=dtype, bucket=bucket)
     assert torch.equal(actual, expected)
     assert not torch.equal(actual, torch.zeros_like(actual))
-    # One fill per cached patch below 32 slots, none at 32.
-    assert getattr(state, _STATE_ATTR).fills == (0 if nfe == SLOTS else N_PATCHES - 1)
+    # Lazy fill: a constant NFE never catches up anything.
+    assert getattr(state, _STATE_ATTR).catchups == 0
+
+
+@pytest.mark.parametrize("nfe", [4, 8, 32])
+def test_constant_nfe_with_prompt_prefix_is_bit_identical(nfe):
+    expected, _ = run("stock", [nfe], dtype=torch.bfloat16, bucket="fixed16", first_patch=3)
+    actual, _ = run("slots", [nfe], dtype=torch.bfloat16, bucket="fixed16", first_patch=3)
+    assert torch.equal(actual, expected)
+
+
+def test_going_down_never_catches_up():
+    _, state = run("slots", [32] * 4 + [16] * 3 + [8] * 3 + [4], dtype=torch.float32, bucket="fixed16")
+    assert getattr(state, _STATE_ATTR).catchups == 0
+
+
+def test_going_up_catches_up_only_what_was_skipped():
+    # 6 patches at NFE 4 (patches 1-5 cached), then 32: one catch-up of the 28 non-4 slots over 5 patches.
+    _, state = run("slots", SCHEDULES["low_then_high"], dtype=torch.float32, bucket="fixed16")
+    st = getattr(state, _STATE_ATTR)
+    assert st.catchups == 1
+    assert st.caught_up_tokens == 28 * 5 * UNIT
 
 
 SCHEDULES = {
@@ -86,10 +108,17 @@ def test_mixed_nfe_without_speaker():
     torch.testing.assert_close(actual, expected, **MIXED_TOL)
 
 
-def test_skipping_the_fill_is_caught(monkeypatch):
-    # The mixed tests are sensitive: without the fill, a patch going up in NFE reads empty slots.
+def test_mixed_nfe_with_prompt_prefix():
+    sched = SCHEDULES["up_and_down"]
+    expected, _ = run("stock", sched, dtype=torch.float32, bucket="fixed16", first_patch=3)
+    actual, _ = run("slots", sched, dtype=torch.float32, bucket="fixed16", first_patch=3)
+    torch.testing.assert_close(actual, expected, **MIXED_TOL)
+
+
+def test_skipping_the_catch_up_is_caught(monkeypatch):
+    # The mixed tests are sensitive: without the catch-up, a patch going up in NFE reads empty slots.
     import adaptive_nfe.slot_cache as sc
-    monkeypatch.setattr(sc, "fill_slots", lambda *a, **k: None)
+    monkeypatch.setattr(sc, "catch_up", lambda *a, **k: None)
     expected, _ = run("stock", SCHEDULES["low_then_high"], dtype=torch.float32, bucket="fixed16")
     actual, _ = run("slots", SCHEDULES["low_then_high"], dtype=torch.float32, bucket="fixed16")
     assert (actual - expected).abs().max() > 0.1
