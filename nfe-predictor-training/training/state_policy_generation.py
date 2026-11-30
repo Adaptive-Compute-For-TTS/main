@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import time
+from pathlib import Path
 
 
 def generate_state_policy(runtime, predictor, *, text, threshold=.95, executor=None, **kwargs):
@@ -13,6 +14,9 @@ def generate_state_policy(runtime, predictor, *, text, threshold=.95, executor=N
     model = runtime.model
     if getattr(model, '_optimize_enabled', False):
         raise ValueError('State-aware research rollouts require eager generation')
+    revisions={value.rpartition('@')[2] for value in predictor.metadata['training_checkpoint_ids']}
+    if Path(runtime.pretrained_path).name not in revisions or runtime.precision not in predictor.metadata['training_precisions']:
+        raise ValueError('Live teacher checkpoint/precision differs from captured training states')
 
     class StateScheduler(Scheduler):
         def __init__(self):

@@ -138,6 +138,8 @@ def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
                                 'fit_split': 'train'}
                         metadata = {'state_feature_schema': STATE_SCHEMA, 'recipe': recipe,
                                     'method':method,'hidden_dims':{'mlp':[64,32],'small_mlp':[8,4],'logistic':[]}[method],
+                                    'training_checkpoint_ids':sorted({r['checkpoint_id'] for r in rows if r['quality_pass'] is not None}),
+                                    'training_precisions':sorted({r['generation_config']['precision'] for r in rows if r['quality_pass'] is not None}),
                                     'input_dim': int(train_x.shape[1]), 'budgets': list(CANDIDATE_NFES),
                                     'training_supported_budgets': supported, 'training_config': asdict(config),
                                     'train_families': sorted({e.prompt_family_id for e in train}),
