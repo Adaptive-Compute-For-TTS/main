@@ -1,0 +1,157 @@
+{
+  "approval_scope": "User-authorized initial testing only; not final team approval",
+  "automatic_checks": {
+    "audio_sample_hashes_and_prefixes_verified": true,
+    "automated_results_used_as_human_judgments": false,
+    "automatic_screen_counts": {
+      "fail": 0,
+      "pass": 264,
+      "unknown": 24
+    },
+    "rows": 288,
+    "source_executor_equivalence_verified": true,
+    "unique_original_wavs_checked": 240
+  },
+  "checkpoint_roundtrip_bitwise_equal": true,
+  "created_utc": "2026-11-30T08:16:24.630461+00:00",
+  "deployment_ready": false,
+  "final_training_loss": 0.5713504552841187,
+  "human_verdicts": {
+    "fail": 9,
+    "pass": 37,
+    "unknown": 3
+  },
+  "independent_train_validation_test_ready": false,
+  "initial_training_loss": 0.7069427371025085,
+  "known_patch_comparisons": 13,
+  "measured_fail": 9,
+  "measured_pass": 37,
+  "numpy_export_matches_torch": true,
+  "observations": 288,
+  "observed_loss_entries": 46,
+  "protocol_version": "rababb-human-listening-initial-test-v1",
+  "reviewed_families": [
+    "p001",
+    "p004",
+    "p010"
+  ],
+  "reviewed_rows": 49,
+  "same_machine_repeat_bitwise_equal": true,
+  "source_csv": "listening_reviews (10).csv",
+  "source_csv_sha256": "8774c510d6c15cd536aa19b2d592fccae0be9e686ea25a392c80861b0843df31",
+  "train_only_epochs": 20,
+  "unknown": 242,
+  "unknown_logits_have_zero_loss_gradient": true,
+  "unreviewed": 239,
+  "review_changes_from_csv9": [
+    {
+      "comparison_id": "patch-106447468fd52bf23e6e",
+      "nfe": 4,
+      "prompt_id": "p004",
+      "patch_index": 0,
+      "old_verdict": "pass",
+      "new_verdict": "fail",
+      "old_quality_pass": true,
+      "new_quality_pass": false,
+      "notes": "Voice changed",
+      "reviewed_at": "2026-11-30T08:08:46.192Z"
+    },
+    {
+      "comparison_id": "patch-106447468fd52bf23e6e",
+      "nfe": 8,
+      "prompt_id": "p004",
+      "patch_index": 0,
+      "old_verdict": "pass",
+      "new_verdict": "unknown",
+      "old_quality_pass": true,
+      "new_quality_pass": null,
+      "notes": "Slight voice change",
+      "reviewed_at": "2026-11-30T08:09:09.736Z"
+    },
+    {
+      "comparison_id": "patch-ec5b77a94d5a0c11b56b",
+      "nfe": 16,
+      "prompt_id": "p004",
+      "patch_index": 16,
+      "old_verdict": "not_reviewed",
+      "new_verdict": "pass",
+      "old_quality_pass": null,
+      "new_quality_pass": true,
+      "notes": "",
+      "reviewed_at": "2026-11-30T08:10:22.765Z"
+    },
+    {
+      "comparison_id": "patch-ec5b77a94d5a0c11b56b",
+      "nfe": 32,
+      "prompt_id": "p004",
+      "patch_index": 16,
+      "old_verdict": "not_reviewed",
+      "new_verdict": "pass",
+      "old_quality_pass": null,
+      "new_quality_pass": true,
+      "notes": "",
+      "reviewed_at": "2026-11-30T08:10:35.626Z"
+    },
+    {
+      "comparison_id": "patch-59718a41867638665343",
+      "nfe": 4,
+      "prompt_id": "p004",
+      "patch_index": 33,
+      "old_verdict": "not_reviewed",
+      "new_verdict": "pass",
+      "old_quality_pass": null,
+      "new_quality_pass": true,
+      "notes": "",
+      "reviewed_at": "2026-11-30T08:10:41.598Z"
+    },
+    {
+      "comparison_id": "patch-59718a41867638665343",
+      "nfe": 8,
+      "prompt_id": "p004",
+      "patch_index": 33,
+      "old_verdict": "not_reviewed",
+      "new_verdict": "pass",
+      "old_quality_pass": null,
+      "new_quality_pass": true,
+      "notes": "",
+      "reviewed_at": "2026-11-30T08:10:45.665Z"
+    },
+    {
+      "comparison_id": "patch-59718a41867638665343",
+      "nfe": 16,
+      "prompt_id": "p004",
+      "patch_index": 33,
+      "old_verdict": "not_reviewed",
+      "new_verdict": "pass",
+      "old_quality_pass": null,
+      "new_quality_pass": true,
+      "notes": "",
+      "reviewed_at": "2026-11-30T08:10:52.247Z"
+    },
+    {
+      "comparison_id": "patch-59718a41867638665343",
+      "nfe": 32,
+      "prompt_id": "p004",
+      "patch_index": 33,
+      "old_verdict": "not_reviewed",
+      "new_verdict": "pass",
+      "old_quality_pass": null,
+      "new_quality_pass": true,
+      "notes": "",
+      "reviewed_at": "2026-11-30T08:10:55.984Z"
+    },
+    {
+      "comparison_id": "patch-03bacc15bd8a00a8c105",
+      "nfe": 4,
+      "prompt_id": "p010",
+      "patch_index": 0,
+      "old_verdict": "not_reviewed",
+      "new_verdict": "fail",
+      "old_quality_pass": null,
+      "new_quality_pass": false,
+      "notes": "Voice changed",
+      "reviewed_at": "2026-11-30T08:11:11.425Z"
+    }
+  ],
+  "model_scope": "Train-only smoke; an updated versioned research candidate is built separately"
+}
