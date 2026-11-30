@@ -4,6 +4,20 @@ Use **feature/nfe-predictor-training** for shared data/setup and your own model.
 Rababb's model and research remain on **rababb/feature/nfe-predictor-training**.
 No merge into main or overwrite of teammate models is part of this handoff.
 
+## Audio folder and proposed common protocol
+
+The [audio-review handoff](docs/listening_review_handoff.md) describes the portable
+ZIP containing all 270 original WAVs, the current reviews and an offline listening
+page. The archive is prepared locally outside Git; Rababb can upload/share it.
+The [protocol proposal](docs/protocol_unification_proposal.md) explains the eight
+ASR/reference conflicts and the agreement needed before a unified final export.
+The proposal is a draft. Neither source dataset has been relabeled or approved
+by adding these documents.
+
+Shivani reported that all 194 shared-branch tests passed on her Mac, both
+separate baselines exported checkpoints and three-seed family holdouts ran.
+The expanded research/state suite remains Windows-tested by this agent.
+
 ## Latest addition: focused CSV 2 and combined initial data
 
 Rababb supplied 24 additional attested reviews: **15 Pass and 9 Fail** from
@@ -75,7 +89,7 @@ normalization, masked BCE, Adam and seeded loaders. Checkpoints, NPZ weights,
 preprocessing and a report are saved locally. Unknown logits have zero loss
 gradient. This command is train-only engineering verification, not final quality
 validation. The shared branch suite passed 194 tests / three optional skips.
-Mac wheel compatibility was reviewed; no Mac tests were executed. Cross-platform
+Original agent validation reviewed Mac wheels without Mac execution. Shivani has since reported 194 shared-branch tests passed on her Mac. Cross-platform
 results need not be bit-for-bit identical.
 
 ## Model and research status
