@@ -1,0 +1,12 @@
+{
+  "original_source_dirty": true,
+  "execution_code_matches_recorded_hashes": {
+    "benchmark": true,
+    "predictor": true,
+    "state_adapter": true,
+    "executor": true
+  },
+  "model_sha256": "9c40f2e57c2e3cf7beecfab1fdc2deae6fa74bf56ca82d8c033c085aae50a9db",
+  "threshold": 0.95,
+  "note": "The source-dirty flag is retained. Publication artifacts and line-ending metadata changed while this frozen-model evaluation started; execution module hashes and the model weights remain unchanged."
+}

@@ -41,6 +41,17 @@ pending or stopped attempts are not counted as completed tests. See
 The CPU suite passed 279 tests with six optional skips; three optional quality
 integrations passed separately. The model remains an initial research candidate.
 
+The expanded snapshot now includes **ten completed case/seed pairs**, with
+17 actual within-utterance switches. Three cases vary budgets within the
+utterance, one selects 8 throughout, and six stay at 32. Across these selected
+cases the measured cost is **6,496 → 4,256 NFEs (34.48% fewer than fixed32)**.
+This is not a saving relative to the default10 baseline. The p004 run uses
+376 instead of 1,280 NFEs (70.63% fewer), with eight switches among 16/8/4.
+The six new prompts have one audio pair each, and p004 uses its verified saved
+reference; neither has repeated timing claims. All new policy listening
+verdicts remain unknown. The updated CPU suite passes 281 tests, with six
+optional skips, plus the three separately tested quality integrations.
+
 ## What changed
 
 The original six-input baseline could not distinguish different acoustic states

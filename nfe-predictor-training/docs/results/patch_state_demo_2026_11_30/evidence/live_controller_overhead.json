@@ -25,5 +25,68 @@
     "prediction_median_ms": 0.5142500000000001,
     "combined_median_ms": 1.4548,
     "combined_p95_ms": 2.0614549999999996
+  },
+  {
+    "prompt_id": "p004",
+    "seed": 42,
+    "patch_decisions": 40,
+    "capture_median_ms": 0.82755,
+    "prediction_median_ms": 0.3669,
+    "combined_median_ms": 1.1907999999999999,
+    "combined_p95_ms": 1.884724999999999
+  },
+  {
+    "prompt_id": "state-holdout-001",
+    "seed": 101,
+    "patch_decisions": 21,
+    "capture_median_ms": 0.8026,
+    "prediction_median_ms": 0.3586,
+    "combined_median_ms": 1.1936,
+    "combined_p95_ms": 1.524
+  },
+  {
+    "prompt_id": "state-holdout-002",
+    "seed": 102,
+    "patch_decisions": 30,
+    "capture_median_ms": 0.8683000000000001,
+    "prediction_median_ms": 0.42895000000000005,
+    "combined_median_ms": 1.2634500000000002,
+    "combined_p95_ms": 1.7596249999999993
+  },
+  {
+    "prompt_id": "state-holdout-003",
+    "seed": 103,
+    "patch_decisions": 16,
+    "capture_median_ms": 0.8022,
+    "prediction_median_ms": 0.34395,
+    "combined_median_ms": 1.1535,
+    "combined_p95_ms": 1.435825
+  },
+  {
+    "prompt_id": "state-holdout-004",
+    "seed": 104,
+    "patch_decisions": 11,
+    "capture_median_ms": 0.8049,
+    "prediction_median_ms": 0.3453,
+    "combined_median_ms": 1.3487,
+    "combined_p95_ms": 2.0924500000000004
+  },
+  {
+    "prompt_id": "state-holdout-005",
+    "seed": 105,
+    "patch_decisions": 20,
+    "capture_median_ms": 0.79305,
+    "prediction_median_ms": 0.33815,
+    "combined_median_ms": 1.1454499999999999,
+    "combined_p95_ms": 1.4123800000000002
+  },
+  {
+    "prompt_id": "state-holdout-006",
+    "seed": 106,
+    "patch_decisions": 15,
+    "capture_median_ms": 0.7958,
+    "prediction_median_ms": 0.3392,
+    "combined_median_ms": 1.126,
+    "combined_p95_ms": 1.42282
   }
 ]

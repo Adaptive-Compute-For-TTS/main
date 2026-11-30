@@ -13,6 +13,14 @@ exactly. Its median wall time is 2.37% slower over two variable samples and its
 listening quality is unreviewed. The full CPU suite passes 279 tests, with six
 optional skips; three optional quality integrations pass separately.
 
+The expanded snapshot contains ten matched case/seed pairs and 17 actual
+within-utterance switches. It uses 4,256 versus 6,496 NFEs against fixed32
+(34.48% fewer). Six cases stay at32, one stays at8, and three vary budgets.
+New full-policy listening labels remain absent. The native-default10/fixed4
+comparison is separate; these32-relative savings do not establish an advantage
+over stock sampling. The latest full CPU suite passes281 tests, with six
+optional skips. See the current verification and release JSON for exact scope.
+
 The latest initial snapshot has **52 Pass, 18 Fail, 254 unknown**, across 19
 reviewed contexts and five families. CSV-10 and Focused-2 protocol IDs remain
 separate. [Protocol agreement and adjudication](docs/protocol_unification_proposal.md)

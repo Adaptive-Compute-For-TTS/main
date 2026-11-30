@@ -1,9 +1,9 @@
 {
   "cpu_suite": {
-    "passed": 279,
+    "passed": 281,
     "failed": 0,
     "skipped": 6,
-    "seconds": 40.77,
+    "seconds": 36.06,
     "command": "python -m pytest tests -q -rs"
   },
   "versions": {
@@ -19,12 +19,12 @@
     "scope": "Separate quality environment: tree, waveform/pitch, NISQA"
   },
   "mac": "Shivani reported shared-branch194passed; expanded suite agent-tested on Windows only",
-  "source_test_log_sha256": "dc5e2cd56e10c3e3d1c2649ad74a34377f94ca8b26f6f9b672ee642a4eb94d10",
+  "source_test_log_sha256": "1954ce15b45a3983c4b7cd235562eb510f2698cd677a12d7593aca6260d5a219",
   "ui_verification": {
-    "inventory_files_verified": 18,
+    "inventory_files_verified": 28,
     "initial": {
-      "cases": 3,
-      "results": 6,
+      "cases": 10,
+      "results": 20,
       "decisionsReady": true,
       "title": "WatAI patch-adaptive demo",
       "links": [
@@ -37,7 +37,21 @@
         "audio/eeb0a885a479399d6a27968727e501a89597c76a22eef97131b2e477c35c155f.wav",
         "audio/eeb0a885a479399d6a27968727e501a89597c76a22eef97131b2e477c35c155f.wav",
         "audio/cc7e529bf26a3179304a0d956f34773047066711b60a1471e0da5a10395d0527.wav",
-        "audio/039bbf10505744b6d281973725dd309ce846726e907e76db4e26474eacf36415.wav"
+        "audio/039bbf10505744b6d281973725dd309ce846726e907e76db4e26474eacf36415.wav",
+        "audio/90f959baba0857997b2d15914e01801b8b22e80ac0c4aae0fa45221952c884fe.wav",
+        "audio/db92ad523c10a1e6280ae645880584b31468b2886a91831792a7e3765ca01aee.wav",
+        "audio/14155a2468e7793eaaacc952d94cd01aa776c7c37f7728198cbbada7cb0d22a2.wav",
+        "audio/14155a2468e7793eaaacc952d94cd01aa776c7c37f7728198cbbada7cb0d22a2.wav",
+        "audio/083ebc93ed4551a378801a6a7679cb5d8d2e8a7a8402cc6346d501ee70f07f60.wav",
+        "audio/dafc8e5a560e5ce515b755540b767d1d735f7afa6723d8977ed6528368fe86b6.wav",
+        "audio/62ae8902af8d2c3649c1506fb7820a1a2f7dd2422ee1b0bb18e2c8a6bf862a09.wav",
+        "audio/4d175d016be6878a62effec8dced2c6172118a737e76baf1e0d8d2af9e01ad66.wav",
+        "audio/bd34cf2d380ff95c85c30c07d3d7cba9ece561afc6e9af128e17c551cb736d33.wav",
+        "audio/bd34cf2d380ff95c85c30c07d3d7cba9ece561afc6e9af128e17c551cb736d33.wav",
+        "audio/7b26dd422f7be1831aedc2e0b95959af75255fdbc67e17df855a4cac3818e967.wav",
+        "audio/7b26dd422f7be1831aedc2e0b95959af75255fdbc67e17df855a4cac3818e967.wav",
+        "audio/70880e98739fb18b86e3d076721cb88eeb4a7e9847418b853ca298075c0f1a7a.wav",
+        "audio/70880e98739fb18b86e3d076721cb88eeb4a7e9847418b853ca298075c0f1a7a.wav"
       ]
     },
     "checks": {
@@ -60,20 +74,20 @@
     "scope": "Muted WAV metadata decoding and recorded-decision UI interactions; no listening judgment"
   },
   "portable_release": {
-    "report": "C:\\Users\\Rababb\\Downloads\\WATai_Patch_Adaptive_Demo_2026-11-30",
-    "archive": "C:\\Users\\Rababb\\Downloads\\WATai_Patch_Adaptive_Demo_2026-11-30.zip",
-    "archive_bytes": 27021460,
-    "archive_sha256": "1047e84f3cd1f0ebd232b2fa854fb915ed5464edcc98e8bc3b30573e5baaf6a8",
-    "actual_cases": 3,
-    "adaptive_cases": 3,
-    "actual_budget_switches": 6,
+    "report": "C:\\Users\\Rababb\\Downloads\\WATai_Patch_Adaptive_Expanded_Demo_2026-11-30",
+    "archive": "C:\\Users\\Rababb\\Downloads\\WATai_Patch_Adaptive_Expanded_Demo_2026-11-30.zip",
+    "archive_bytes": 35238711,
+    "archive_sha256": "dacead355004159fc280dc9960ddb17d101911a2a30c7dda127a484b55a57f8c",
+    "actual_cases": 10,
+    "adaptive_cases": 10,
+    "actual_budget_switches": 17,
     "human_failures_audited": 18,
     "new_policy_quality_labels": 0,
     "deployment_ready": false,
-    "live_demo": "C:\\Users\\Rababb\\Downloads\\WATai_Patch_Adaptive_Demo_2026-11-30_Live_Demo",
-    "live_archive": "C:\\Users\\Rababb\\Downloads\\WATai_Patch_Adaptive_Demo_2026-11-30_Live_Demo.zip",
-    "live_archive_bytes": 3193301,
-    "live_archive_sha256": "542c4b930339e65b8279ff0628570efac8b0a793f6315e572a02c3798bfad65e"
+    "live_demo": "C:\\Users\\Rababb\\Downloads\\WATai_Patch_Adaptive_Expanded_Demo_2026-11-30_Live_Demo",
+    "live_archive": "C:\\Users\\Rababb\\Downloads\\WATai_Patch_Adaptive_Expanded_Demo_2026-11-30_Live_Demo.zip",
+    "live_archive_bytes": 10176553,
+    "live_archive_sha256": "bfc675eb83811d9f8c07902e1b8c2e1442df487dd6e2f7592c51fbf64d2de099"
   },
   "model_weights_sha256": "9c40f2e57c2e3cf7beecfab1fdc2deae6fa74bf56ca82d8c033c085aae50a9db",
   "new_policy_human_labels": 0,
