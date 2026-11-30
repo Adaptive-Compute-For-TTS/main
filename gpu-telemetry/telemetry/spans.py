@@ -118,6 +118,11 @@ class SpanRecorder:
     def span_count(self):
         return len(self._spans)
 
+    @property
+    def current_patch(self):
+        """Index of the open tel.patch(i), or None (always None when disabled)."""
+        return self._patch
+
     # ---- public API -------------------------------------------------------
 
     def patch(self, idx):

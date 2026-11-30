@@ -162,6 +162,7 @@ All live in `telemetry/`.
 | `run_sweep.py` | the toy pipeline: runs the measurements for each NFE and writes the outputs |
 | `toy_model.py` | stand-in model: an Euler flow-matching loop whose cost scales with NFE |
 | `adaptive_toy.py` | `AdaptiveToyTTS`: patch-structured stand-in for adaptive dots.tts (feature → prediction → budget switch → generation per patch, `fixed` or `adaptive` NFE, hookable `flow_head`); CPU-runnable |
+| `evals.py` | `EvalCounter`: forward hook on the flow head counting real calls per patch and per run; `summary()` gives the schema v2 eval fields (`evals_per_step` declared or `"auto"`) |
 | `spans.py` | `SpanRecorder`: `with tel.patch(i):` / `with tel.span(stage):` stage timing for adaptive generation (CUDA events resolved once at `finalize()`, `perf_counter` on CPU); produces the `metrics.adaptation` stage fields |
 
 What each measurement covers, per NFE in the sweep (the eval has no repeats,
@@ -471,8 +472,11 @@ gets one row per patch.
 | `patch_count` | int | patches generated |
 | `total_evals` | int | flow-head forward calls counted by the hook |
 | `nfe_sum` | int | Σ scheduler-chosen NFE over patches |
-| `evals_per_step` | int | head calls per ODE step (1 for the toy model; 2 if dots.tts runs CFG as two calls) |
-| `evals_match` | bool | `total_evals == nfe_sum × evals_per_step` |
+| `evals_per_step` | int or `"n/a"` | head calls per ODE step (1 for the toy model; 2 if dots.tts runs CFG as two calls); `"n/a"` if `"auto"` inference failed |
+| `evals_per_step_source` | str | `"declared"` (passed in) or `"inferred"` (`"auto"`: every patch ran exactly k × its NFE for one integer k) |
+| `evals_match` | bool | `total_evals == nfe_sum × evals_per_step` **and** every patch matches on its own **and** `evals_outside_patch == 0`, so offsetting per-patch errors cannot cancel out |
+| `evals_outside_patch` | int | head calls made while no patch was open (should be 0) |
+| `eval_batch_sizes` | list[int] | distinct leading dims of the head's first input; a doubled batch means CFG batched into one call (1 eval, 2× work) |
 | `nfe_mean`, `nfe_min`, `nfe_max` | float, int, int | per-patch NFE distribution |
 | `generation_ms_per_eval` | float | `stages.generation.total_ms / total_evals` |
 | `timer` | str | `cuda_event` or `perf_counter` |
@@ -498,7 +502,10 @@ Example (CPU, adaptive, toy model; numbers illustrative):
   "total_evals": 288,
   "nfe_sum": 288,
   "evals_per_step": 1,
+  "evals_per_step_source": "declared",
   "evals_match": true,
+  "evals_outside_patch": 0,
+  "eval_batch_sizes": [256],
   "nfe_mean": 9.0, "nfe_min": 4, "nfe_max": 16,
   "generation_ms_per_eval": 2.64,
   "timer": "perf_counter",
