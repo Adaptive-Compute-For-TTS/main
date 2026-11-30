@@ -1,0 +1,70 @@
+{
+  "protocol": "rababb-human-listening-focused-initial-v1",
+  "scope": "Initial human-listening testing only; no final quality-team approval",
+  "source_sha256": "9b590432a8d579185515122802c7e2eb2bcfe1f5380082e8c1077281ab867299",
+  "review_sha256": "bdd790f34aa113ecdecf32450164d5ede0f58a5ace1e64fbfc81b9ab2be49154",
+  "pass": 15,
+  "fail": 9,
+  "unknown": 12,
+  "automatic_human_disagreements": [
+    {
+      "comparison_id": "patch-37ddab283602fc2d1e14",
+      "nfe": 4,
+      "human_quality_pass": false,
+      "automatic_policy_outcome": null,
+      "reason": "reference_fails_absolute_intelligibility_bar"
+    },
+    {
+      "comparison_id": "patch-37ddab283602fc2d1e14",
+      "nfe": 8,
+      "human_quality_pass": false,
+      "automatic_policy_outcome": null,
+      "reason": "reference_fails_absolute_intelligibility_bar"
+    },
+    {
+      "comparison_id": "patch-37ddab283602fc2d1e14",
+      "nfe": 16,
+      "human_quality_pass": false,
+      "automatic_policy_outcome": null,
+      "reason": "reference_fails_absolute_intelligibility_bar"
+    },
+    {
+      "comparison_id": "patch-37ddab283602fc2d1e14",
+      "nfe": 32,
+      "human_quality_pass": true,
+      "automatic_policy_outcome": null,
+      "reason": "reference_fails_absolute_intelligibility_bar"
+    },
+    {
+      "comparison_id": "patch-dc9439c0812fc08aee40",
+      "nfe": 4,
+      "human_quality_pass": true,
+      "automatic_policy_outcome": null,
+      "reason": "reference_fails_absolute_intelligibility_bar"
+    },
+    {
+      "comparison_id": "patch-dc9439c0812fc08aee40",
+      "nfe": 8,
+      "human_quality_pass": false,
+      "automatic_policy_outcome": null,
+      "reason": "reference_fails_absolute_intelligibility_bar"
+    },
+    {
+      "comparison_id": "patch-dc9439c0812fc08aee40",
+      "nfe": 16,
+      "human_quality_pass": false,
+      "automatic_policy_outcome": null,
+      "reason": "reference_fails_absolute_intelligibility_bar"
+    },
+    {
+      "comparison_id": "patch-dc9439c0812fc08aee40",
+      "nfe": 32,
+      "human_quality_pass": true,
+      "automatic_policy_outcome": null,
+      "reason": "reference_fails_absolute_intelligibility_bar"
+    }
+  ],
+  "quality_team_protocol_approved": false,
+  "human_labels_invented": 0,
+  "intonation_criterion": "Unnatural or meaning-changing intonation fails; natural variation is acceptable"
+}

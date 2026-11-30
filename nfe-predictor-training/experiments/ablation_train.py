@@ -53,10 +53,10 @@ def _mean_loss(model, arrays: SplitArrays) -> float:
 
 
 def train_mlp(train: SplitArrays, val: SplitArrays, config: TrainingConfig, *,
-              history: list[dict] | None = None) -> PatchNFEPredictor:
-    """Masked-BCE fit, keeping the epoch with the lowest validation loss."""
+              history: list[dict] | None = None, model_factory=PatchNFEPredictor) -> torch.nn.Module:
+    """Masked-BCE fit; an optional model factory supports controlled baselines."""
     seed_everything(config.seed)
-    model = PatchNFEPredictor(input_dim=train.x.shape[1], num_budgets=train.y.shape[1])
+    model = model_factory(input_dim=train.x.shape[1], num_budgets=train.y.shape[1])
     loader = make_loader(TensorDataset(*train.tensors()), batch_size=config.batch_size,
                          shuffle=True, seed=config.seed, num_workers=config.num_workers)
     optimizer = torch.optim.Adam(model.parameters(), lr=config.learning_rate,

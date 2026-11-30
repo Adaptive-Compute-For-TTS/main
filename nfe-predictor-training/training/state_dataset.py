@@ -42,16 +42,41 @@ def bind_states(observations, state_records):
     return indexed
 
 
-def state_vector(text, patch_index, state_features, *, recipe="text+state"):
+def state_vector(text, patch_index, state_features, *, recipe="text+state", hidden=None, projection=None):
     if type(patch_index) is not int or patch_index < 0:
         raise ValueError("Expected a nonnegative patch index")
     text_values = extract_features(text)
     base = [text_values[name] for name in FEATURE_NAMES] + [float(patch_index)]
     if recipe == "text+state":
         base += [state_features[name] for name in STATE_NAMES]
+    elif recipe == "text+hidden-pca4":
+        if hidden is None or projection is None:
+            raise ValueError("PCA-state inference requires the current raw hidden and frozen projection")
+        current = np.asarray(hidden, dtype=np.float64)
+        mean = np.asarray(projection['mean'], dtype=np.float64)
+        components = np.asarray(projection['components'], dtype=np.float64)
+        if current.shape != mean.shape or components.shape != (4, len(mean)):
+            raise ValueError("Raw hidden or PCA projection shape mismatch")
+        base += ((current - mean) @ components.T).tolist()
     elif recipe != "text5":
         raise ValueError("Unknown state experiment recipe")
     value = np.asarray(base, dtype=np.float64)
     if not np.isfinite(value).all():
         raise ValueError("Nonfinite inference inputs")
     return value
+
+
+def fit_hidden_pca(train_hidden):
+    """Four components fitted exclusively on the supplied training contexts."""
+    raw = np.asarray(train_hidden, dtype=np.float64)
+    if raw.ndim != 2 or raw.shape[0] < 5 or not np.isfinite(raw).all():
+        raise ValueError("PCA4 requires five finite training contexts")
+    mean = raw.mean(axis=0)
+    _, singular, components = np.linalg.svd(raw - mean, full_matrices=False)
+    if singular[3] <= 1e-10:
+        raise ValueError("Training states do not have four nonzero principal directions")
+    components = components[:4].copy()
+    for vector in components:
+        if vector[np.argmax(np.abs(vector))] < 0:
+            vector *= -1
+    return {'mean': mean.tolist(), 'components': components.tolist(), 'fit_split': 'train'}

@@ -7,7 +7,7 @@ import torch
 
 from features.patch_state import STATE_NAMES, STATE_SCHEMA, summarize_hidden
 from training.state_capture import StateObserver
-from training.state_dataset import bind_states, state_vector
+from training.state_dataset import bind_states, state_vector, fit_hidden_pca
 
 
 def test_causal_summary_and_observer_preserve_rng_and_input():
@@ -78,3 +78,16 @@ def test_join_requires_evidence_and_preserves_labels():
         bind_states([row], [state, state])
     with pytest.raises(ValueError):
         bind_states([row], [{**state, 'canonical_equivalence': False}])
+
+
+def test_pca_is_fitted_only_on_supplied_training_states():
+    rng = np.random.default_rng(12)
+    train = rng.normal(size=(8, 32))
+    fitted = fit_hidden_pca(train)
+    np.testing.assert_allclose(fitted['mean'], train.mean(axis=0))
+    assert fitted['fit_split'] == 'train'
+    vector = state_vector('Hi', 0, summarize_hidden(train[0]), recipe='text+hidden-pca4',
+                          hidden=train[0], projection=fitted)
+    assert vector.shape == (10,)
+    with pytest.raises(ValueError):
+        fit_hidden_pca(np.zeros((8,32)))
