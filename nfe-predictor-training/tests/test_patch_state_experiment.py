@@ -46,6 +46,7 @@ def test_state_experiment_has_train_only_normalization_and_exact_export(tmp_path
     for result in report['models']:
         assert not set(result['train_families']) & set(result['heldout_families'])
         assert result['max_numpy_torch_probability_difference']<1e-6
+        assert result['checkpoint_reload_exact']
         directory=tmp_path/'study'/result['directory']
         prep=json.loads((directory/'preprocessing.json').read_text())
         assert prep['fit_comparison_ids']==result['normalizer_fit_ids']

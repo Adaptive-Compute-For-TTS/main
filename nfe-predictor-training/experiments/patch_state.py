@@ -30,16 +30,8 @@ from training.state_predictor import StatePredictor
 from training.targets import read_observations, build_targets
 from training.train import TrainingConfig
 from models.mlp import PatchNFEPredictor
-
-
-class LinearBudgetPredictor(torch.nn.Module):
-    """Regularized multi-output logistic baseline; same masked BCE/Adam trainer."""
-    def __init__(self, input_dim, num_budgets):
-        super().__init__()
-        self.network = torch.nn.Sequential(torch.nn.Linear(input_dim, num_budgets))
-
-    def forward(self, features):
-        return self.network(features)
+from models.linear import LinearBudgetPredictor
+from training.state_checkpoint import load_state_checkpoint
 
 
 def sha(path):
@@ -157,6 +149,9 @@ def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
                         with torch.no_grad():
                             expected = model(b.tensors()[0]).sigmoid().numpy()
                             train_p = model(a.tensors()[0]).sigmoid().numpy()
+                            reloaded,_,_=load_state_checkpoint(directory/'checkpoint.pt')
+                            if not np.array_equal(reloaded(b.tensors()[0]).sigmoid().numpy(),expected):
+                                raise AssertionError('State checkpoint reload changed predictions')
                         actual = _numpy_probabilities(weights, b.x)
                         np.testing.assert_allclose(actual, expected, atol=1e-6, rtol=1e-5)
                         for e, p in zip(evaluation, actual):
@@ -179,6 +174,7 @@ def run(observations, capture, output, *, seeds=(42, 43, 44), epochs=(20, 100),
                                   'train_metrics': metrics(train_p, a), 'evaluation_metrics': metrics(expected, b),
                                   'train_fitted_baseline_metrics': metrics(baseline, b),
                                   'same_machine_repeat_bitwise_equal': repeated,
+                                  'checkpoint_reload_exact':True,
                                   'max_numpy_torch_probability_difference': float(np.max(np.abs(actual-expected))),
                                   'preset_selection_diagnostics': [selection_diagnostic(expected, evaluation, supported, t) for t in (.5,.75,.95)]}
                         models.append(record)
