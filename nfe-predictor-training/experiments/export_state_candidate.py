@@ -46,8 +46,8 @@ def export(study,model_directory,observations,capture,output,selection_note):
         dest=directory/name;dest.parent.mkdir(parents=True,exist_ok=True);shutil.copyfile(PROJECT/name,dest)
     (directory/'data').mkdir();shutil.copyfile(observations,directory/'data/observations.training_v2.jsonl')
     shutil.copytree(capture,directory/'data/capture')
-    for name in ('requirements-cpu.txt','requirements-inference.txt'):
-        shutil.copyfile(PROJECT/name,directory/name)
+    shutil.copyfile(PROJECT/'requirements-cpu.txt',directory/'requirements-cpu.txt')
+    (directory/'requirements-inference.txt').write_bytes(b'numpy==2.2.6\n')
     records=[json.loads(l) for l in (capture/'state_features.jsonl').read_text(encoding='utf-8').splitlines() if l.strip()]
     record=records[0]
     rows=[json.loads(l) for l in observations.read_text(encoding='utf-8').splitlines() if l.strip()]

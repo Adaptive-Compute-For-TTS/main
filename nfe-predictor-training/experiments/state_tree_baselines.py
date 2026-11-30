@@ -20,6 +20,7 @@ from features.patch_state import STATE_SCHEMA
 from training.state_dataset import bind_states, fit_hidden_pca, state_vector
 from training.targets import read_observations, build_targets
 from training.contracts import CANDIDATE_NFES
+from training.tree_inference import predict_tree
 
 
 def run(observations,capture,output):
@@ -88,10 +89,7 @@ def run(observations,capture,output):
                         for vector in xt.astype(np.float32):
                             values=[]
                             for t in exported:
-                                node=0
-                                while t['left'][node]!=-1:
-                                    node=t['left'][node] if vector[t['feature'][node]]<=t['threshold'][node] else t['right'][node]
-                                values.append(t['pass_probability'][node])
+                                values.append(predict_tree(t,vector))
                             direct.append(np.mean(values))
                         np.testing.assert_allclose(direct,prob[:,j],atol=1e-12,rtol=1e-12)
                     directory=output/'models'/fold/f'{recipe}-{method}-seed{seed}';directory.mkdir(parents=True)

@@ -11,6 +11,7 @@ from features.patch_state import STATE_SCHEMA, summarize_hidden
 from training.state_dataset import IDENTITY_KEYS
 from training.state_predictor import StatePredictor
 from scripts.import_focused_reviews import attach
+from experiments.export_state_candidate import export
 
 PROJECT = Path(__file__).resolve().parents[1]
 DATA = PROJECT / 'datasets/patch_pilot_v1/review_updates/2026-11-30_csv10/observations.training_v2.jsonl'
@@ -20,7 +21,11 @@ def write(path, value):
     path.write_text(json.dumps(value), encoding='utf-8')
 
 
-def test_state_experiment_has_train_only_normalization_and_exact_export(tmp_path):
+def test_state_experiment_has_train_only_normalization_and_exact_export(tmp_path,monkeypatch):
+    # A synthetic source identity isolates the release test from a developer's
+    # actual staged/untracked work. No real publication is performed.
+    monkeypatch.setattr('subprocess.check_output',lambda command,**kwargs:
+                        'synthetic-software-test-commit\n' if 'rev-parse' in command else '')
     capture = tmp_path/'synthetic-capture';capture.mkdir()
     rows=[json.loads(l) for l in DATA.read_text().splitlines()]
     lookup={}
@@ -62,6 +67,11 @@ def test_state_experiment_has_train_only_normalization_and_exact_export(tmp_path
         assert chosen['pass_probabilities']['6'] is None
     with pytest.raises(ValueError,match='new experiment'):
         run(DATA,capture,tmp_path/'study')
+    released=export(tmp_path/'study','models/all-reviewed-train-only/text+hidden-pca4-mlp-epochs1-seed7',
+                    DATA,capture,tmp_path/'release','SYNTHETIC STATE SOFTWARE TEST ONLY')
+    assert released['standalone_no_torch_import'] and released['numpy_reload_exact']
+    bundle=tmp_path/'release/WATai_Patch_State_v1_Research_Candidate'
+    assert (bundle/'requirements-inference.txt').read_text().strip()=='numpy==2.2.6'
 
 
 def test_focused_import_preserves_attested_pass_when_asr_disagrees():

@@ -8,6 +8,7 @@ import torch
 from features.patch_state import STATE_NAMES, STATE_SCHEMA, summarize_hidden
 from training.state_capture import StateObserver
 from training.state_dataset import bind_states, state_vector, fit_hidden_pca
+from training.tree_inference import predict_tree
 
 
 def test_causal_summary_and_observer_preserve_rng_and_input():
@@ -91,3 +92,9 @@ def test_pca_is_fitted_only_on_supplied_training_states():
     assert vector.shape == (10,)
     with pytest.raises(ValueError):
         fit_hidden_pca(np.zeros((8,32)))
+
+
+def test_tree_threshold_comparison_retains_double_precision():
+    tree={'left':[1,-1,-1],'right':[2,-1,-1],'feature':[0,-2,-2],
+          'threshold':[1.-1e-8,-2.,-2.],'pass_probability':[.5,0.,1.]}
+    assert predict_tree(tree,np.array([1.],dtype=np.float32))==1.
