@@ -31,3 +31,4 @@ docs/results/native_budget_comparison_2026_11_30/** -text whitespace=cr-at-eol
 model_artifacts/v3_patch_state_ensemble/*.json text eol=lf
 docs/results/native_budget_expanded_2026_11_30/** -text whitespace=cr-at-eol
 docs/results/native_budget_presentation_2026_11_30_v2/** -text whitespace=cr-at-eol
+docs/results/native_budget_presentation_2026_11_30_v3/** -text whitespace=cr-at-eol

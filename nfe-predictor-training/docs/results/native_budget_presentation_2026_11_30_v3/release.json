@@ -1,0 +1,10 @@
+{
+  "report": "C:\\Users\\Rababb\\Downloads\\WATai_Four_Way_Expanded_Demo_2026-11-30_v3",
+  "zip": "C:\\Users\\Rababb\\Downloads\\WATai_Four_Way_Expanded_Demo_2026-11-30_v3.zip",
+  "zip_sha256": "ed16b35edbc627f28ecbaa460add6084facc1fcaa07f08a4a17e129595155ea0",
+  "zip_bytes": 20733081,
+  "matched_cases": 10,
+  "comparison_rows": 40,
+  "new_human_labels": 0,
+  "deployment_ready": false
+}

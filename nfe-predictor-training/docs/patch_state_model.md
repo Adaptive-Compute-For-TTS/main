@@ -215,7 +215,7 @@ timing/repeatability. Repeated timing remains available for the shorter cases.
 
 ## Expanded native-budget comparison
 
-[Playable ZIP](../model_artifacts/v3_patch_state_ensemble/WATai_Four_Way_Expanded_Demo_2026-11-30_v2.zip) Â· [PDF](results/native_budget_presentation_2026_11_30_v2/NATIVE_COMPARISON.pdf) Â· [CSV](results/native_budget_presentation_2026_11_30_v2/native_comparison.csv).
+[Playable ZIP](../model_artifacts/v3_patch_state_ensemble/WATai_Four_Way_Expanded_Demo_2026-11-30_v3.zip) Â· [PDF](results/native_budget_presentation_2026_11_30_v3/NATIVE_COMPARISON.pdf) Â· [CSV](results/native_budget_presentation_2026_11_30_v3/native_comparison.csv).
 
 The expanded four-way demo contains **10 matched prompts and 40 playable clips**, including six frozen unseen prompts. Total physical evaluations are fixed32 **6,496**, adaptive **4,256**, native default10 **2,000** and explicit fixed4 **836**. These are compute measurements. Assess pronunciation, natural intonation, speaker continuity and audible artifacts alongside the counts. All full-policy listening verdicts remain unknown; compute counts and automatic scores alone do not establish an overall quality ranking.
 

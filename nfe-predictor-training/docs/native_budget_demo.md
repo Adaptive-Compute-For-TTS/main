@@ -75,9 +75,9 @@ test run; Shivani previously reported 194 passing tests on the shared branch.
 
 ## Expanded ten-example demo
 
-[Download all 40 clips](../model_artifacts/v3_patch_state_ensemble/WATai_Four_Way_Expanded_Demo_2026-11-30_v2.zip), extract the whole ZIP and open `START_HERE.html`.
+[Download all 40 clips](../model_artifacts/v3_patch_state_ensemble/WATai_Four_Way_Expanded_Demo_2026-11-30_v3.zip), extract the whole ZIP and open `START_HERE.html`.
 The page has prompt navigation, four players per example, actual patch schedules and transcripts. Playing a new clip pauses the previous one.
 
-[PDF](results/native_budget_presentation_2026_11_30_v2/NATIVE_COMPARISON.pdf) Â· [CSV](results/native_budget_presentation_2026_11_30_v2/native_comparison.csv) Â· [verified evidence](results/native_budget_presentation_2026_11_30_v2/manifest.json).
+[PDF](results/native_budget_presentation_2026_11_30_v3/NATIVE_COMPARISON.pdf) Â· [CSV](results/native_budget_presentation_2026_11_30_v3/native_comparison.csv) Â· [verified evidence](results/native_budget_presentation_2026_11_30_v3/manifest.json).
 
 The expanded four-way demo contains **10 matched prompts and 40 playable clips**, including six frozen unseen prompts. Total physical evaluations are fixed32 **6,496**, adaptive **4,256**, native default10 **2,000** and explicit fixed4 **836**. These are compute measurements. Assess pronunciation, natural intonation, speaker continuity and audible artifacts alongside the counts. All full-policy listening verdicts remain unknown; compute counts and automatic scores alone do not establish an overall quality ranking.

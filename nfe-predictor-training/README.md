@@ -23,7 +23,7 @@ also includes native default10 and explicit fixed4 on the same SOAR checkpoint.
 Its two selected cases have automatic diagnostics and unreviewed listening quality.
 
 
-[Download the expanded four-way audio demo](model_artifacts/v3_patch_state_ensemble/WATai_Four_Way_Expanded_Demo_2026-11-30_v2.zip), extract the ZIP and open `START_HERE.html`.
+[Download the expanded four-way audio demo](model_artifacts/v3_patch_state_ensemble/WATai_Four_Way_Expanded_Demo_2026-11-30_v3.zip), extract the ZIP and open `START_HERE.html`.
 
 The expanded four-way demo contains **10 matched prompts and 40 playable clips**, including six frozen unseen prompts. Total physical evaluations are fixed32 **6,496**, adaptive **4,256**, native default10 **2,000** and explicit fixed4 **836**. These are compute measurements. Assess pronunciation, natural intonation, speaker continuity and audible artifacts alongside the counts. All full-policy listening verdicts remain unknown; compute counts and automatic scores alone do not establish an overall quality ranking.
 

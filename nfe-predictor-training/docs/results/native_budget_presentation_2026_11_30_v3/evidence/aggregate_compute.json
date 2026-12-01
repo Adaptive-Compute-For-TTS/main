@@ -1,0 +1,11 @@
+{
+  "physical_nfe_by_policy": {
+    "fixed_32": 6496,
+    "adaptive": 4256,
+    "native_default_10": 2000,
+    "fixed_4": 836
+  },
+  "human_quality_labels": 0,
+  "adaptive_saved_vs_native10": -1.1280000000000001,
+  "scope": "Total physical evaluations over selected cases, not quality-adjusted savings or wall time"
+}
