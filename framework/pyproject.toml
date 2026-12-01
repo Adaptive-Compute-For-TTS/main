@@ -1,0 +1,6 @@
+[project]
+name = "framework"
+version = "0.1.0"
+description = "Training and experiment framework for the adaptive-NFE predictor"
+requires-python = ">=3.12"
+dependencies = ["joblib", "lightgbm", "numpy", "pandas", "scikit-learn"]
