@@ -36,6 +36,7 @@ CANDIDATE_NFES = (4, 6, 8, 10, 12, 16, 20, 24, 32)   # = nfe-predictor-training 
 REFERENCE_NFE = 32
 FAIL_FLAGS = ("unintelligible", "truncation", "repetition")   # failures that need no reference
 ID_FIELDS = ("run_id", "prompt_id", "seed", "speaker_id")
+TOO_LONG_NOTE = "prompt length too long to evaluate"
 
 
 @dataclass(frozen=True)
@@ -46,11 +47,14 @@ class Policy:
     max_delta_wer: float = 0.05
     max_delta_cer: float = 0.03
     reference_nfe: int = REFERENCE_NFE
+    # An early stop heard by one ASR counts as a failure when the clip is shorter than this fraction of the
+    # NFE-32 clip. Complete passing clips of the xvector sweep go down to 0.765, so 0.75 is below natural variation.
+    truncation_length_ratio: float = 0.75
     protocol_version: str = "request-intelligibility-unapproved-v1"
     team_approved: bool = False
 
     def __post_init__(self):
-        for name in ("max_wer", "max_cer", "max_delta_wer", "max_delta_cer"):
+        for name in ("max_wer", "max_cer", "max_delta_wer", "max_delta_cer", "truncation_length_ratio"):
             v = getattr(self, name)
             if type(v) not in (int, float) or not math.isfinite(v) or not 0 <= v <= 1:
                 raise ValueError(f"{name} must be a number between 0 and 1, got {v!r}")
@@ -91,19 +95,25 @@ def thresholds(wer, cer, ref, ref_attr, policy, is_reference):
     return True, "pass_reference" if is_reference else "pass"
 
 
-def judge(cand, cand_attr, ref, ref_attr, policy, *, confirm_truncation=True, misheard_words=frozenset()):
+def judge(cand, cand_attr, ref, ref_attr, policy, *, confirm_truncation=True, misheard_words=frozenset(),
+          length_ratio=None):
     """One ASR's label for one candidate clip, given the reference (NFE-32) clip of the same request.
 
     confirm_truncation: False when only one ASR heard the clip. Whisper drops quiet final words (listening
         check: p015), so an early stop seen by one ASR is not a failure on its own: the clip is re-scored as if
         the missing ending had been heard, and is unknown (truncation_unconfirmed) unless it still fails.
     misheard_words: reference words a listener confirmed the voice says correctly in this request, though
-        Whisper hears them wrong (p020 "pass"). A clip that fails only because of them is unknown."""
+        Whisper hears them wrong (p020 "pass"). A clip that fails only because of them is unknown.
+    length_ratio: clip duration / NFE-32 clip duration, or None when the NFE-32 clip is not a usable length
+        reference. Below policy.truncation_length_ratio the audio itself confirms a one-ASR early stop."""
     if not cand_attr["valid"]:
         flag = next(f for f in cand_attr["flags"] if f in INVALID_FLAGS)
         return None, f"candidate_{flag}"
     attributed = [f for f in FAIL_FLAGS if f in cand_attr["flags"]]
     unconfirmed = "truncation" in attributed and not confirm_truncation
+    if unconfirmed and length_ratio is not None and length_ratio < policy.truncation_length_ratio:
+        attributed[attributed.index("truncation")] = "truncation_short_audio"
+        unconfirmed = False
     if unconfirmed:
         attributed.remove("truncation")
     if attributed:
@@ -220,11 +230,18 @@ def build(scores, max_generate_length, policy=Policy(), speaker_sim=None, budget
         gk, nfe = k[:4], k[4]
         rk = gk + (policy.reference_nfe,)
         per_asr, row = {}, {"run_id": k[0], "prompt_id": k[1], "seed": k[2], "speaker_id": k[3], "nfe": nfe}
+        base, ref_entry = scores[models[0]][k], scores[models[0]].get(rk)
+        length_ratio = (round(base["duration_s"] / ref_entry["duration_s"], 4)
+                        if ref_entry and ref_entry["duration_s"] else None)
+        # the NFE-32 clip is a length reference only if it is valid and no ASR hears it stop early
+        ref_complete = ref_entry is not None and all(attrs[m][rk]["valid"] and "truncation" not in attrs[m][rk]["flags"]
+                                                     for m in models)
         for m in models:
             cand, ca = scores[m][k], attrs[m][k]
             ref, ra = scores[m].get(rk), attrs[m].get(rk)
             per_asr[m] = judge(cand, ca, ref, ra, policy, confirm_truncation=len(models) > 1,
-                               misheard_words=frozenset(misheard.get(gk, ())))
+                               misheard_words=frozenset(misheard.get(gk, ())),
+                               length_ratio=length_ratio if ref_complete else None)
             row.update({f"{m}_wer": cand["wer"], f"{m}_cer": cand["cer"], f"{m}_transcript": cand["transcript"],
                         f"{m}_primary": ca["primary"], f"{m}_flags": "|".join(ca["flags"]),
                         f"{m}_delta_wer": None if ref is None else round(cand["wer"] - ref["wer"], 4),
@@ -237,8 +254,6 @@ def build(scores, max_generate_length, policy=Policy(), speaker_sim=None, budget
         review = reviews.get(k, {})
         if review.get("verdict") is not None:  # a listening verdict is the final word for that clip
             label, reason = review["verdict"], "listening_pass" if review["verdict"] else "listening_fail"
-        base = scores[models[0]][k]
-        ref_entry = scores[models[0]].get(rk)
         flags_any = {f for m in models for f in attrs[m][k]["flags"]}
         row.update({
             "quality_pass": label, "label_reason": reason, "label_protocol": policy.protocol_version,
@@ -246,9 +261,7 @@ def build(scores, max_generate_length, policy=Policy(), speaker_sim=None, budget
             "listening_verdict": {True: "pass", False: "fail"}.get(review.get("verdict"), "unsure" if review else None),
             "listening_notes": review.get("notes") or None,
             "reference_text": base["reference_text"], "duration_s": base["duration_s"],
-            # for a future audio-length check on early stops (not used in the label yet)
-            "duration_ratio_to_nfe32": round(base["duration_s"] / ref_entry["duration_s"], 4)
-            if ref_entry and ref_entry["duration_s"] else None,
+            "duration_ratio_to_nfe32": length_ratio,   # confirms one-ASR early stops (Policy.truncation_length_ratio)
             "audio": base["audio"], "audio_sha256": base["audio_sha256"], "at_cap": attrs[models[0]][k]["at_cap"],
             # patch-schema style fields (training.contracts)
             "audio_valid": all(attrs[m][k]["valid"] for m in models),
@@ -263,6 +276,8 @@ def build(scores, max_generate_length, policy=Policy(), speaker_sim=None, budget
         t = request_target({b: r["quality_pass"] for b, r in rows.items()}, budgets)
         invariant = {m: common_errors({b: attrs[m].get(gk + (b,)) for b in budgets}) for m in models}
         nac = t["status"] == "no_acceptable_candidate"
+        CAP = "candidate_truncated_at_cap"
+        ref_cut = rows.get(policy.reference_nfe, {}).get("label_reason") == CAP
         request_rows.append({
             "run_id": gk[0], "prompt_id": gk[1], "seed": gk[2], "speaker_id": gk[3],
             "text": next(iter(rows.values()))["reference_text"], **t,
@@ -273,6 +288,10 @@ def build(scores, max_generate_length, policy=Policy(), speaker_sim=None, budget
                                      "nfe_invariant_errors" if all(invariant[m] for m in models) else
                                      "budget_failures"),
             "label_protocol": policy.protocol_version, "asr_models": models,
+            # every clip cut by the generation cap, or unknown because its NFE-32 reference was:
+            # needs regeneration with a higher max_generate_length
+            "note": TOO_LONG_NOTE if all(r["label_reason"] == CAP or (r["label_reason"] == "reference_invalid"
+                                                                      and ref_cut) for r in rows.values()) else None,
         })
     return clip_rows, request_rows, report(clip_rows, request_rows, models, policy, budgets)
 
@@ -324,6 +343,7 @@ def report(clip_rows, request_rows, models, policy, budgets):
         "lowest_budget_passes_rate_of_targets":
             round(sum(r["min_pass_nfe"] == budgets[0] for r in targets) / len(targets), 4) if targets else None,
         "requests_with_no_known_label": sum(not any(r["mask"]) for r in request_rows),
+        "requests_too_long_to_evaluate": sum(r["note"] == TOO_LONG_NOTE for r in request_rows),
     }
 
 

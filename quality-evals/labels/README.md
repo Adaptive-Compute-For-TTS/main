@@ -56,6 +56,11 @@ Two exceptions, both from the listening check, turn a failure into **unknown** w
 - **One ASR cannot confirm an early stop.** Whisper drops quiet final words (p015: the voice says "in total",
   Whisper small does not hear it). With a single ASR the clip is re-scored as if the missing ending had been heard;
   it is `truncation_unconfirmed` (unknown) unless it still fails. With two agreeing ASRs, truncation stays a failure.
+  **The audio length can confirm it instead**: if the clip is shorter than 0.75 x its NFE-32 clip
+  (`Policy.truncation_length_ratio`, column `duration_ratio_to_nfe32`), the early stop is a failure
+  (`fails_truncation_short_audio`). Complete passing clips in the sweep go down to 0.765 x, so 0.75 is below
+  natural variation; it catches large cuts, not one or two dropped words (p015 NFE 12 is 0.875 x and complete).
+  The NFE-32 clip is used as the length reference only if it is valid and not itself heard stopping early.
 - **Words a listener confirmed Whisper mishears** (`misheard_words` in the reviews file, e.g. p020 "pass" heard as
   "past"): a clip of that request that fails only because of those words is `fails_only_on_misheard_words`
   (unknown, not a pass). Clips with other errors still fail.
@@ -86,38 +91,41 @@ Attribution details (`attribution.py`):
   the vector + mask. Pass/fail is not forced to be monotonic in NFE; `non_monotone` marks a fail above a pass.
 - `no_acceptable_reason`: `nfe_invariant_errors` when the same reference word is wrong at every budget (listed in
   `nfe_invariant_errors`, with every spelling Whisper produced), otherwise `budget_failures`.
+- `note`: "prompt length too long to evaluate" when every clip was cut by the generation cap, or is unknown because
+  its NFE-32 reference was; otherwise null. Counted in the report as `requests_too_long_to_evaluate`.
 
-## Results: `results/nfe_benchmark_xvector/` (Whisper small, 486 clips, 3 listening verdicts)
+## Results: `results/nfe_benchmark_xvector/` (Whisper small, 486 clips, 5 listening verdicts)
 
 | Clip labels | Count |
 |---|---|
-| pass | 274 (240 automatic + 32 NFE-32 references + 2 listening) |
-| fail: absolute bar | 39 |
+| pass | 275 (240 automatic + 32 NFE-32 references + 3 listening) |
+| fail: absolute bar | 29 |
 | fail: worse than NFE 32 only | 4 (each one wrong word against a perfect NFE-32 clip) |
 | fail: repetition | 1 (p043 NFE 20 loops "no no no ..." into the cap) |
-| fail: listening | 1 (p033 NFE 10, confirms the automatic label) |
+| fail: listening | 2 (p033 NFE 10, p019 NFE 4; both confirm the automatic label) |
 | unknown: cut by the 12.8 s cap | 157 (long prompts) |
-| unknown: only misheard words (p020 "pass") | 6 |
+| unknown: only misheard words (p020 "pass", p050 "grazed", "gnawed") | 14 |
 | unknown: early stop not confirmed (p015 NFE 16, 32) | 2 |
 | unknown: NFE-32 clip cut by the cap | 2 |
 
 | Requests (54) | Count |
 |---|---|
-| target | 34: min_pass_nfe 4 for 32, 10 for p022, 32 for p023 |
+| target | 35: min_pass_nfe 4 for 33 (incl. p050), 10 for p022, 32 for p023 |
 | target_upper_bound | 1: p043 (passes at 10; 4-8 cut by the cap) |
-| no_acceptable_candidate | 2, both `nfe_invariant_errors`: p019 "siobhan", p050 "grazed", "gnawed" (not listened to) |
-| unknown | 17 (long prompts: every budget cut by the cap) |
+| no_acceptable_candidate | 1: p019 "siobhan" (`nfe_invariant_errors`, confirmed by listening) |
+| unknown | 17, all with `note` = "prompt length too long to evaluate" (16: every budget cut by the cap; p008: the NFE-32 reference cut) |
 
 What this means for the predictor:
 
-- **The pass rate barely depends on NFE**, and NFE 4 already passes for 32 of 35 requests with a pass (91%). On
+- **The pass rate barely depends on NFE**, and NFE 4 already passes for 33 of 36 requests with a pass (92%). On
   this data the label mostly says "is this prompt hard", not "how many steps". A useful predictor has to beat
   "always pick the lowest budget".
-- 9 of 35 requests with a pass (26%) are non-monotone (a fail above a pass): with one seed, single draws are noisy.
-- Both remaining no-acceptable-candidate requests have the same wrong word at every NFE, including 32. The one
-  such case a person checked (p020 "pass") was Whisper's error, so these two may be too; they stay failures
-  until someone listens.
-- Long prompts are almost all unknown (censored by the 12.8 s cap), so the labels cover short and medium prompts.
+- 9 of 36 requests with a pass (25%) are non-monotone (a fail above a pass): with one seed, single draws are noisy.
+- The one no-acceptable-candidate request (p019 "Siobhan") is the same word wrong at every NFE, including 32, and a
+  listener confirmed it: a word the model cannot say, not a compute problem. Two other such cases (p020, p050)
+  were Whisper's errors.
+- Long prompts are unknown with `note` = "prompt length too long to evaluate" (censored by the 12.8 s cap), so the
+  labels cover short and medium prompts. Regenerating them with a higher `max_generate_length` would label them.
 
 ## Manual check
 
@@ -139,8 +147,10 @@ Verdicts (`listening_reviews.csv`, paired with NFE 32):
 | p015 NFE 12 | fail: early truncation | **pass**: "in total" is said | Whisper drops quiet endings, so one ASR's early stop is now unknown (p015 NFE 16, 32) |
 | p020 NFE 4 | fail: "pass" -> "past" | **pass**: "pass" is said | 6 more p020 clips that fail only on "pass" are unknown; NFE 10/12 ("gnocchi") still fail |
 | p033 NFE 10 | fail: "Jandimar" | **fail** | Confirms an NFE-specific pronunciation failure |
+| p019 NFE 4 | fail: "Siobhan" -> "Savan" (every NFE) | **fail** | p019 stays no acceptable candidate, now confirmed |
+| p050 NFE 4 | fail: "grazed" / "gnawed" -> "graze" / "nod" (every NFE) | **pass** | NFE 4 passes; the 8 other p050 clips fail only on those words and are unknown |
 
-Three verdicts are examples, not an accuracy estimate: they changed 10 clip labels. Two of three automatic failures
-were Whisper's errors, so automatic failures with a single ASR deserve suspicion. Still open: listening to p019
-("Siobhan") and p050 ("grazed", "gnawed"), and Atharv's speaker-quality acceptance (`sim_ref` is carried in
+Five verdicts are examples, not an accuracy estimate: they changed 19 clip labels. Three of five automatic failures
+were Whisper's errors, so automatic failures with a single ASR deserve suspicion. Still open: Atharv's
+speaker-quality acceptance (`sim_ref` is carried in
 `clip_labels.csv`, with no threshold yet).
