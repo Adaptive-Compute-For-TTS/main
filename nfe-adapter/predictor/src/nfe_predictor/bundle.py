@@ -6,6 +6,9 @@ A bundle that loads is internally consistent:
   - the model's input size = number of features
   - the model's output heads = metadata "budgets" (or the policy's budgets if metadata has none)
   - the policy is valid and only uses budgets the model has a head for
+  - prediction_unit is known, and "audio_patch" whenever the extractor needs patch_index
+  - a policy "selection" block (calibration's switch-aware schedule) asks only for the rule this
+    predictor applies: "independent", one decision per patch
 Anything else raises BundleError at startup, not at request time.
 
 The policy may serve a subset of the model's budgets: training keeps 9 heads but the pilot only labels
@@ -27,6 +30,7 @@ from nfe_predictor.models import MODEL_LOADERS
 from nfe_predictor.policy import Policy
 
 SCHEMA_VERSIONS = {1}
+PREDICTION_UNITS = ("request", "audio_patch")
 
 
 class BundleError(ValueError):
@@ -117,7 +121,22 @@ def load_bundle(path: Union[str, Path]) -> Bundle:
     if not (np.all(np.isfinite(mean)) and np.all(np.isfinite(std)) and np.all(std > 0)):
         raise BundleError("mean must be finite and std finite and > 0")
 
+    unit = meta.get("prediction_unit", "request")
+    if unit not in PREDICTION_UNITS:
+        raise BundleError(f"unknown prediction_unit {unit!r}; known: {list(PREDICTION_UNITS)}")
+    if "patch_index" in extractor.context_keys and unit != "audio_patch":
+        # A request-level caller sends no patch_index, so every decision would be invalid_input.
+        raise BundleError(f"extractor {extractor.name} needs patch_index, so metadata.json prediction_unit "
+                          f"must be 'audio_patch', got {unit!r}")
+
     pol = _read_json(path / "policy.json")
+    selection = pol.get("selection")
+    if selection is not None and (not isinstance(selection, dict) or selection.get("rule") != "independent"
+                                  or selection.get("lookahead_patches", 1) != 1):
+        # Calibration's bounds hold only for the schedule it chose; applying the per-patch rule
+        # instead would switch more and fail more than calibrated.
+        raise BundleError(f"policy.json selection {selection!r} is not supported: this predictor applies only "
+                          "the independent per-patch rule (lookahead_patches 1)")
     try:
         policy = Policy(
             policy_version=str(_need(pol, "policy_version", "policy.json")),

@@ -103,6 +103,7 @@ predictor-v1/
  "label_protocol": "...", "source_sha256": "..."}
 ```
 - `prediction_unit`: `"audio_patch"` (one decision per patch, needs `patch_index`) or `"request"` (default).
+  An extractor that uses `patch_index` requires `"audio_patch"`.
 - `budgets`: the NFE of each model output head, in order. Defaults to the policy's budgets.
 
 `preprocessing.json`: must match training exactly. The loader refuses a bundle whose feature names
@@ -126,6 +127,9 @@ The model's input is `(features - mean) / std`. Every `std` must be > 0.
 - `thresholds`: one per budget, each in (0, 1]. The policy picks the smallest budget whose pass
   probability is at least its threshold.
 - `fallback_nfe`: the conservative budget. It must be one of `budgets`.
+- `selection` (optional, written by calibration for patch-level policies): only
+  `{"rule": "independent", "lookahead_patches": 1}` loads. A lookahead schedule is refused rather than
+  served as the per-patch rule, because its calibrated failure bound would not hold.
 
 `model.npz` (`model_type: "mlp_npz"`): a plain MLP saved as numpy arrays `W0, b0, W1, b1, ...`
 (`W` is `in × out`), with ReLU between layers and a sigmoid on the output. The input size equals the

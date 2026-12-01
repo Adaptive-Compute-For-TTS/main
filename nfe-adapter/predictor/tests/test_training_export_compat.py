@@ -77,3 +77,36 @@ def test_policy_budget_without_a_head_is_refused(training_export):
     write_policy(training_export, budgets=[4, 8, 14, 32], thresholds=[0.9] * 4)
     with pytest.raises(BundleError, match=r"budgets \[14\] have no model output"):
         load_bundle(training_export)
+
+
+def test_patch_extractor_needs_a_patch_level_bundle(training_export):
+    # Without prediction_unit the bundle would count as request-level, callers would send no
+    # patch_index, and every decision would silently be invalid_input -> fallback.
+    write_policy(training_export)
+    meta = json.loads((training_export / "metadata.json").read_text())
+    for unit in (None, "request", "patch"):
+        changed = {k: v for k, v in meta.items() if k != "prediction_unit"}
+        if unit is not None:
+            changed["prediction_unit"] = unit
+        (training_export / "metadata.json").write_text(json.dumps(changed))
+        with pytest.raises(BundleError, match="prediction_unit"):
+            load_bundle(training_export)
+
+
+@pytest.mark.parametrize("selection", [
+    {"rule": "lookahead", "lookahead_patches": 3},
+    {"rule": "independent", "lookahead_patches": 2},
+    {"rule": "dp_reference", "lookahead_patches": 1},
+    "lookahead",
+])
+def test_policy_schedule_the_predictor_cannot_apply_is_refused(training_export, selection):
+    # Calibration (nfe-adapter/calibration export.py) may pick a lookahead schedule; serving it as
+    # the per-patch rule would break the failure bound it was chosen under.
+    write_policy(training_export, selection=selection)
+    with pytest.raises(BundleError, match="selection"):
+        load_bundle(training_export)
+
+
+def test_independent_selection_loads(training_export):
+    write_policy(training_export, selection={"rule": "independent", "lookahead_patches": 1})
+    assert load_bundle(training_export).policy.budgets == tuple(TRAINING_BUDGETS)
