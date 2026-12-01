@@ -57,3 +57,73 @@ NFE changes the generated audio and so where EOS lands.
   utterance length.
 - Both mean changing how the optimized path writes and reads the cache (`optimized.py`, and dots.tts's
   `_ensure_cache`). Worth doing only if the trained predictor actually switches often.
+
+## Built: 32-slot cache, filled lazily (`slot_cache.py`, opt-in)
+
+`Executor(model, slot_cache=True)`. Nested time grids plus incremental catch-up:
+
+- One cache per request with a slot for each of the 32 step times. Each slot is its own tensor,
+  `[layers, branch, heads, tokens, dim]`, exactly what stock's compiled step gets for one ODE step.
+- Each slot remembers how far its history is filled (`filled[s]`).
+- Patch at NFE n decodes on slots `0, 32/n, 2*32/n, ...` with the same per-NFE adaLN table as stock. Each step
+  writes the previous patch's K/V at its slot, as stock does.
+- Before decoding, any of those slots that are behind get caught up: K/V for only the missing history tokens,
+  all lagging slots in one batched call (`catch_up`, `torch.compile` with dynamic shapes on CUDA, lengths
+  padded to 8-patch multiples).
+- Staying at one NFE or going down (the 8-grid is inside the 32-grid) never catches up anything. Going up
+  catches up only what was skipped.
+- Code checks: flow-matching times are `arange(n)/n`, exactly equal to every (32/n)-th 32-step time in fp32
+  and bf16 (tested); a patch's K/V depends only on the history and the time, not on the patch being decoded.
+  Not for MeanFlow (its schedule also uses step durations).
+- NFE must divide 32. Training's other heads (6, 10, 12, 20, 24) don't land on slots, so they would need the
+  rebuild path.
+
+### Correctness
+
+- CPU, tiny random DiT, stock `DiTSolver(optimize=True)` as reference (`tests/test_slot_cache.py`, 39 tests):
+  - constant NFE 1/4/8/16/32: bit-identical, fp32 and bf16, growing and fixed cache buckets, with and without
+    a voice-prompt prefix; never catches up
+  - going down never catches up; going up catches up exactly the skipped slots and patches
+  - mixed schedules: match stock's rebuild path to ~1e-5 relative (fp32). A test that disables the catch-up
+    fails by > 0.1, so the comparison catches real mistakes.
+- Real model (`scripts/slot_cache_check.py`, soar, bf16, RTX 5060):
+  - constant NFE 4/8/16/32: audio bit-identical to `generate_fixed_nfe`
+  - mixed: the first patch that can differ is within 0.8-1.2% (relative L2) of the rebuild path's latent,
+    i.e. bf16 rounding (the two paths compute history K/V with different kernels). After that the audio
+    diverges (different EOS, correlation 0.5-0.8): each patch feeds the LM, so small differences snowball into
+    a different but equally valid sample. Compare quality with evals, not waveforms.
+
+### Speed (one sentence, seed 42, rebuild and slots run back to back)
+
+| Schedule | Rebuild | Slots | |
+|---|---:|---:|---:|
+| fixed 32 | 9.3 s (173 ms/patch) | 6.6 s (114 ms/patch) | 1.4x |
+| fixed 8 | 2.3 s (19.5 ms/patch) | 2.8 s (28.7 ms/patch) | 0.84x |
+| fixed 4 | 1.8 s (10.0 ms/patch) | 2.1 s (14.9 ms/patch) | 0.87x |
+| 32, 32, 32, then 8 | 3.1 s | 3.0 s | 1.03x |
+| blocks 8 / 16 | 3.5 s | 3.0 s | 1.17x |
+| alternate 4 / 16 | 18.7 s | 6.4 s | **2.9x** |
+| alternate 8 / 32 | 39.1 s | 10.9 s | **3.6x** |
+
+A switch patch costs ~30-160 ms on slots vs ~150-450 ms rebuilding. Raw numbers:
+`results/slot_cache/optimized_soar_rtx5060.json`.
+
+How it got here (each version measured on the real model):
+1. Always fill all 32 slots after every low-NFE patch, one big `[32, ...]` cache tensor: switching cheap, but
+   steady NFE 8 went 20 → 100 ms/patch (uncompiled fill against the padded capacity) and even NFE 32 was ~70%
+   slower (slots passed to the compiled step as non-contiguous views).
+2. Stock layout + fill trimmed to the real history: NFE 32 back to stock, fill still ~50-80 ms/patch.
+3. Lazy fill + compiled catch-up: constant NFE does no catch-up, but steady NFE 8 was still 20 → 45 ms/patch,
+   and a shape change mid-request triggered a 9.5 s recompile.
+4. One tensor per slot + dynamic-shape compile (current): under CUDA graphs a step's cost seems to follow the
+   size of the tensor its slot lives in (stock: ~2.5 ms/step at NFE 8, ~5.4 ms/step at NFE 32). Separate slot
+   tensors brought NFE 32 to ~3.6 ms/step, faster than stock. Not profiled, so the cause is a guess.
+
+### Open
+
+- Steady low NFE is still ~5-9 ms/patch slower than stock (~3.6 vs ~2.4 ms/step) with no catch-up running.
+  Guess: all 32 slots are allocated up front (stock holds only n). Next: allocate a slot on first use.
+- Peak VRAM: a big catch-up (alternate 8 / 32) peaked at 8.2 GB on an 8 GB card, because it gathers every
+  lagging slot's history at once. Next: catch up in chunks of slots.
+- The NFE-32 speedup from per-slot tensors may also apply to stock's fixed-NFE path; worth checking separately.
+- Off by default; the default (rebuild) path is unchanged and still bit-identical to stock.

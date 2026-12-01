@@ -37,11 +37,18 @@ On the optimized path a change of NFE between patches is correct but not free: t
 K/V copy per ODE step, so dots.tts drops it and recomputes K/V for the whole history at every ODE step.
 Eager keeps no cache. `scripts/mixed_nfe.py` measures both.
 
+Opt-in alternative, `Executor(model, slot_cache=True)` (`slot_cache.py`): one KV cache with a slot for each
+of the 32 step times, kept for the whole request. NFE 4/8/16/32 use every 8th/4th/2nd/every slot; a slot that
+is behind gets caught up (only the skipped history, one compiled batched call) the first time a higher NFE
+needs it, so switching NFE needs no rebuild. NFE must divide 32. Constant NFE is bit-identical to stock. Faster
+than the rebuild on mixed schedules (up to ~3.6x) and on fixed 32 (~1.4x); steady NFE 4-8 is still ~5-9 ms per
+patch slower (results in `docs/design/mixed-nfe-kv-cache.md`). Off by default.
+
 ## Folders
 
 - `patches/`: our edit to dots.tts (the scheduler and executor hooks) as a git patch, applied to your dots.tts clone
-- `src/adaptive_nfe/`: the scheduler (`scheduler.py`), the DiT executor (`executor.py`; `ode.py` for the eager path, `optimized.py` for the optimized path), `generate_fixed_nfe` (`fixed_nfe.py`) and `generate_scheduled` (`scheduled.py`, per-patch NFE)
-- `scripts/`: setup (`setup_env.sh`), the equivalence test (`check_equivalence.py`), prompt + NFE → WAV (`generate.py`), the ml-evals benchmark runner (`run_benchmark.py`), mixed per-patch NFE timing (`mixed_nfe.py`), results CSV → PNGs (`plot_results.py`), `inspect_dit.py` for poking at the DiT
+- `src/adaptive_nfe/`: the scheduler (`scheduler.py`), the DiT executor (`executor.py`; `ode.py` for the eager path, `optimized.py` for the optimized path, `slot_cache.py` for the opt-in 32-slot KV cache), `generate_fixed_nfe` (`fixed_nfe.py`) and `generate_scheduled` (`scheduled.py`, per-patch NFE)
+- `scripts/`: setup (`setup_env.sh`), the equivalence test (`check_equivalence.py`), prompt + NFE → WAV (`generate.py`), the ml-evals benchmark runner (`run_benchmark.py`), mixed per-patch NFE timing (`mixed_nfe.py`), slot cache vs rebuild on the real model (`slot_cache_check.py`), results CSV → PNGs (`plot_results.py`), `inspect_dit.py` for poking at the DiT
 - `tests/`: CPU checks that need no weights, plus `test_fixed_nfe_gpu.py` (real model, skips without CUDA)
 - `docs/design/`: executor design (`executor-baseline.md`) and next-phase notes (`batching-exploration.md`)
 - `results/`: committed result tables (CSV) and charts (PNG)
@@ -81,6 +88,7 @@ pytest tests/                                                    # CPU, no weigh
 python scripts/check_equivalence.py --nfe 4 10 32 --executor     # full model: executor vs stock, bit for bit
 python scripts/check_equivalence.py --nfe 4 10 32 --executor --optimize   # same on the optimized path (~3 min compile)
 python scripts/generate.py --prompt-id p004 --nfe 10 --verify-stock
+python scripts/slot_cache_check.py --out-dir runs/slot_cache             # optimized: slot cache vs rebuild (~10 min)
 ```
 
 `check_equivalence.py`: same seed, for each text and NFE N it runs stock twice (A, A2) and once with `FixedScheduler(N)` + executor (B). B is called with `num_steps=1`, so it only passes if the hook really sets the NFE. Compares every patch and the final audio with `torch.equal` and counts DiT calls per patch. Output in `runs/equivalence/<timestamp>/`.
