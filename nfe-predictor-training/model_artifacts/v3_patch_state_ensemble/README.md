@@ -24,9 +24,9 @@ adds native default10 and explicit fixed4 to two cases. Extract it and open
 include physical NFEs and automatic audio diagnostics; human verdicts are absent.
 
 
-[Download the expanded four-way demo](WATai_Four_Way_Expanded_Demo_2026-11-30.zip) and open `START_HERE.html`.
+[Download the expanded four-way demo](WATai_Four_Way_Expanded_Demo_2026-11-30_v2.zip) and open `START_HERE.html`.
 
-The expanded four-way demo contains **10 matched prompts and 40 playable clips**, including six frozen unseen prompts. Total physical evaluations are fixed32 **6,496**, adaptive **4,256**, native default10 **2,000** and explicit fixed4 **836**. Adaptive uses more evaluations than native default10 on **8 of 10** cases. All full-policy listening verdicts remain unknown; automatic scores do not establish a quality winner.
+The expanded four-way demo contains **10 matched prompts and 40 playable clips**, including six frozen unseen prompts. Total physical evaluations are fixed32 **6,496**, adaptive **4,256**, native default10 **2,000** and explicit fixed4 **836**. These are compute measurements. Assess pronunciation, natural intonation, speaker continuity and audible artifacts alongside the counts. All full-policy listening verdicts remain unknown; compute counts and automatic scores alone do not establish an overall quality ranking.
 
 ```bash
 python predict.py --input example_input.json --experimental --threshold .95

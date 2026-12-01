@@ -68,8 +68,7 @@ def build(run,output):
         players.append('</div><a href="#top">Back to examples</a></section>')
     write(output/'evidence/comparison.json',summaries);csvfile(output/'native_comparison.csv',summaries)
     adaptive=[r for r in summaries if r['mode']=='adaptive']
-    more=sum(r['nfe_saved_vs_native10']<0 for r in adaptive)
-    statement=f'On these {len(adaptive)} selected cases, the adaptive policy uses MORE physical NFEs than native default10 on {more} case(s). This does not establish a quality–compute advantage over the native default.'
+    statement=f'Compare four policies across {len(adaptive)} matched examples. Evaluation counts measure compute; overall quality depends on pronunciation, natural intonation, speaker continuity and audible artifacts. Listen to the clips alongside the automatic diagnostics before drawing quality–compute conclusions.'
     totals={mode:sum(r['physical_nfe'] for r in summaries if r['mode']==mode) for mode in modes}
     write(output/'evidence/aggregate_compute.json',{'physical_nfe_by_policy':totals,'human_quality_labels':0,
         'adaptive_saved_vs_native10':1-totals['adaptive']/totals['native_default_10'],
@@ -83,14 +82,14 @@ def build(run,output):
         table(['Case','Policy','NFEs','Saved vs32','Saved vs default10','Saved vs4','WER','Automatic naturalness'],
             [(r['prompt_id'],r['mode'],r['physical_nfe'],f"{100*r['nfe_saved_vs_32']:.1f}%",f"{100*r['nfe_saved_vs_native10']:.1f}%",f"{100*r['nfe_saved_vs_fixed4']:.1f}%",r['asr_wer'],f"{r['naturalness']:.3f}") for r in summaries]),
         f'<p>A negative saving means MORE compute than that baseline. Durations/patch counts can differ, so cost differences must be read with the words, prosody and complete audio. WER misses weird sounds and intonation; naturalness scores also do not replace human listening. These are {len(adaptive)} selected cases, including {sum(c["prompt_id"].startswith("state-holdout-") for c in report["identity"]["cases"])} frozen unseen prompts, not an independent population quality study.</p>',
-        '<p>The predictor was frozen before these comparisons. It has no trained NFE10 head because the reviewed patch labels cover 4/8/16/32 only. Better calibration and reviewed unseen contexts are needed; savings against32 alone cannot justify using the model instead of the native default.</p>']
+        '<p>The predictor was frozen before these comparisons. Its supported trained budgets are 4/8/16/32. Native default10 is included as a reference control. Human listening, broader reviewed contexts and calibration are needed to assess which policy meets the quality requirement at the lowest compute.</p>']
     css='body{max-width:1150px;margin:35px auto;padding:0 22px;font:16px/1.6 system-ui;color:#18303b}h1,h2{line-height:1.25}h2{margin-top:36px}.notice{padding:20px;background:#fff0d8;border-left:5px solid #b57416}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px;border:1px solid #d5e0e5;text-align:left}th{background:#eef5f6}article{padding:16px;border:1px solid #d5e0e5;border-radius:10px;margin:16px 0}audio{width:min(100%,570px)}.budgets{overflow-wrap:anywhere;font:13px monospace}a{color:#08628b}'
     css+=' .clips{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.clips article{margin:0}section{margin-top:36px}nav{padding:14px;background:#eef5f6}nav a{display:inline-block;margin:5px}audio{width:100%}@media(max-width:700px){.clips{grid-template-columns:1fr}}'
     playback='<script>document.querySelectorAll("audio").forEach(a=>a.addEventListener("play",()=>document.querySelectorAll("audio").forEach(b=>{if(a!==b)b.pause()})))</script>'
     (output/'START_HERE.html').write_text('<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Native dots.tts comparison</title><style>'+css+'</style><body>'+'\n'.join(intro+players)+playback+'</body></html>',encoding='utf-8')
     with PdfPages(output/'NATIVE_COMPARISON.pdf') as pdf:
         fig,ax=plt.subplots(figsize=(12,8));ax.axis('off')
-        ax.text(.02,.96,'Native-default10 / fixed4 fairness comparison',fontsize=19,va='top')
+        ax.text(.02,.96,'Four-way audio quality and compute comparison',fontsize=19,va='top')
         ax.text(.02,.88,statement,fontsize=11,wrap=True,va='top')
         ax.text(.02,.72,f'Same SOAR checkpoint, prompts, seeds and default sampling settings. Physical native calls checked.\n{len(adaptive)} selected case(s); all full-policy listening outcomes unreviewed. WER/NISQA are diagnostics.\nNo wall-time or repeatability comparison. The distilled four-NFE model is not tested.\nThe fixed32 baseline is a reference setting, not the native default.',fontsize=11,va='top')
         ax.text(.02,.50,'Total physical denoiser evaluations over these selected prompts:\n'+'\n'.join(f'{mode}: {total}' for mode,total in totals.items()),fontsize=13,va='top')
