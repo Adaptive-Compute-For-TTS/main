@@ -1,0 +1,83 @@
+{
+  "policy_version": "calib-pilot-2026-11-30",
+  "created": "2026-12-01",
+  "unit": "audio_patch",
+  "decision": "always_fallback",
+  "selected": null,
+  "method": "identity",
+  "scope": "shared",
+  "rule": "independent",
+  "lookahead_patches": 1,
+  "tau_calibrated": null,
+  "raw_thresholds": [
+    1.0,
+    1.0,
+    1.0,
+    1.0
+  ],
+  "fallback_nfe": 32,
+  "fallback_nfe_requested": 32,
+  "baseline_nfe": 32,
+  "switch_factor": 0.0,
+  "objective": "saved_eager",
+  "target_max_new_failure": 0.02,
+  "bound": "patch",
+  "selection_rule": "max saving (objective, > 0) s.t. 95% family-bootstrap bound (floored at the exact zero-failure bound for the family count) on the share of patches with a new failure <= target; a new failure fails at the chosen NFE and passes at the baseline",
+  "expected": null,
+  "calibration_params": {
+    "shared": {
+      "type": "identity"
+    }
+  },
+  "crossfit_metrics": {
+    "n": 64,
+    "pass_rate": 0.765625,
+    "mean_p": 0.663834421875,
+    "brier": 0.1853435569775469,
+    "log_loss": 0.6467873287228179,
+    "ece": 0.212409296875
+  },
+  "folds": 5,
+  "seed": 0,
+  "n_boot": 2000,
+  "provenance": {
+    "predictions": "runs/pilot/predictions.csv",
+    "git": "f92fe4c",
+    "argv": [
+      "run",
+      "--predictions",
+      "runs/pilot/predictions.csv",
+      "--budgets",
+      "4,8,16,32",
+      "--fallback",
+      "32",
+      "--baseline",
+      "32",
+      "--lookaheads",
+      "1",
+      "--switch-factor",
+      "0",
+      "--objective",
+      "saved_eager",
+      "--folds",
+      "5",
+      "--n-boot",
+      "2000",
+      "--provenance",
+      "runs/pilot/provenance.json",
+      "--out",
+      "runs/pilot/target2",
+      "--policy-version",
+      "calib-pilot-2026-11-30"
+    ],
+    "status": "PILOT: 16 reviewed patch contexts in 5 prompt families. Development family holdouts that were inspected repeatedly. Not a final validation; do not ship these thresholds.",
+    "model": "v3 patch-state ensemble (text + PCA4 hidden state, mean of three MLPs, seeds 42/43/44), held-family predictions from Rababb's development folds",
+    "labels": "rababb-human-listening-initial-test-v1 and rababb-human-listening-focused-initial-v1 (human listening, initial; not team-approved)",
+    "data": "rababb/feature/nfe-predictor-training @ 19adf3a, docs/results/patch_state_demo_2026_11_30/evidence/held_family_error_analysis.json (all_heldout_predictions); 3 of 19 contexts dropped for missing probabilities",
+    "caveats": [
+      "Each context is an isolated intervention: one patch at the candidate NFE, all other patches at NFE 32. Savings are for the target patch only, not for whole utterances; no NFE switches are counted.",
+      "With 5 families, the smallest possible 95% bound on new failures is 45%, so no quality target below that can be shown.",
+      "The family holdouts were already used to choose the model, so these numbers are optimistic."
+    ]
+  }
+}

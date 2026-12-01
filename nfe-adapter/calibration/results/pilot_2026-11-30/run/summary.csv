@@ -1,0 +1,8 @@
+method,scope,cv_brier,cv_log_loss,cv_ece,rec_rule,rec_lookahead,rec_tau,rec_failure_rate,rec_new_failures,rec_new_failure_ub,rec_new_patch_ub,rec_saved_optimized,rec_saved_eager,rec_switches_per_utterance,rec_fallback_rate,rec_mean_nfe,rec_coverage
+identity,shared,0.1853435569775469,0.6467873287228179,0.212409296875,,,,,,,,,,,,,
+temperature,per_budget,0.2068234719157705,0.7446082844651829,0.20864515978838954,,,,,,,,,,,,,
+temperature,shared,0.1983363382028991,0.6550275491683573,0.2125869984775079,,,,,,,,,,,,,
+platt,per_budget,0.22440904311782345,0.8135973100683336,0.19157883759037397,,,,,,,,,,,,,
+platt,shared,0.2131193068680458,0.6749005292839603,0.14907413175147818,,,,,,,,,,,,,
+isotonic,per_budget,0.2060676640447846,1.079908428379382,0.14613095238095242,,,,,,,,,,,,,
+isotonic,shared,0.2021736141260281,1.4391225797238665,0.24096188415557612,,,,,,,,,,,,,

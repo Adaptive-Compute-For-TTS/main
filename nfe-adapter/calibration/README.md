@@ -2,12 +2,16 @@
 
 Calibrates the shared NFE predictor's pass probabilities, then picks the thresholds, the fallback
 budget and the switch-aware schedule that go into the predictor bundle's `policy.json`. Owner: Eric.
-Status: **draft, patch level; waiting on reviewed patch labels and validation predictions**.
+Status: **draft, patch level; first pilot run done, waiting on more reviewed families**.
 
 - Works on **patch-level** data (the training spec `text5-plus-patch-index-v1`: one decision per audio
   patch) and on request-level data (one decision per utterance).
 - Runs end to end and is tested, with synthetic data only. No reviewed `patch-nfe-v2` labels exist yet
   (Arush, Atharv), and the training side does not export validation predictions yet (Rababb, Shivani).
+- **Pilot run on real data:** `results/pilot_2026-11-30/` uses Rababb's held-family predictions on
+  16 reviewed patch contexts (5 families). Calibration does not help yet, and every raw threshold from
+  0.89 to 0.95 gives 0 failures with 25% fewer NFEs on the changed patch. Too small to prove a target;
+  read its README first.
 - `results/interim_2026-11-21/` is an older **request-level** run (commit `fa1cb2f`) on the archived
   sweep, with provisional labels and a stand-in model. Read its README before you quote it.
 
@@ -164,6 +168,8 @@ Outputs in `runs/NAME/` (ignored by Git; copy a run into `results/` to keep it):
   - `stats.py`: exact binomial (Clopper–Pearson) bounds
   - `export.py`: `policy.json` with the `selection` block, validated like the predictor's loader
   - `labels.py`, `scripts/interim_standin.py`: the old request-level interim run only
+- `scripts/convert_heldout_predictions.py`: turns the training side's held-family predictions
+  (`held_family_error_analysis.json`) into the input CSV
   - `runner.py`, `report.py`, `__main__.py`: one experiment, its report, the CLI
 - `tests/`: numpy and pytest only; synthetic request-level and patch-level data
 - `results/`: committed runs

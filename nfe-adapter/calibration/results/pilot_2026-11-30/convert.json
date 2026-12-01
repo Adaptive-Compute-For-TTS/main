@@ -1,0 +1,22 @@
+{
+  "source_rows": 70,
+  "contexts": 19,
+  "kept_contexts": 16,
+  "kept_families": 5,
+  "dropped_contexts_with_budgets_present": {
+    "p001 seed 42 patch 0": [
+      4,
+      32
+    ],
+    "p004 seed 43 patch 0": [
+      4,
+      16,
+      32
+    ],
+    "p010 seed 42 patch 0": [
+      4
+    ]
+  },
+  "scope": "Previously inspected family holdouts; descriptive, not final validation",
+  "source_sha256": "861a96543b208e23b29b27c736c6e9fbfd295cc7b4ba4069951dc6e508e22dab"
+}
