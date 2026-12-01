@@ -130,3 +130,25 @@ def test_slot_cache_runs_unsupported_nfes_at_the_next_one_up():
     r = evaluate_policy(torch.tensor([[0.1, 0.9, 0.9, 0.9]]), y, np.ones_like(y), ("a",), (0,), budgets,
                         policy_name="per_patch", threshold=0.5, fallback_nfe=32, cost=SLOTS, fixed_nfe=32)
     assert r["mean_nfe"] == 16 and r["pass_rate"] == 0.0
+
+
+L40S = COST_MODELS["slots-l40s"]
+
+
+@pytest.mark.parametrize("schedule, measured_ms", [
+    ([32] * 46, 2113),                                     # fixed32, slots, L40S
+    ([8] * 47, 558),                                       # fixed8
+    ([32] * 3 + [8] * 44, 654),                            # high_then_8
+    ([8] * 6 + [16] * 6 + [8] * 34, 631),                  # blocks_8_16 (last value repeats)
+    ([8, 32] * 23, 1474),                                  # alternate_8_32
+    ([4, 16] * 22, 905),                                   # alternate_4_16
+])
+def test_l40s_slot_model_reproduces_measurements(schedule, measured_ms):
+    # slot_cache_check.py (PR #22) on a Modal L40S, DiT ms per request, 2026-12-01.
+    assert L40S.request_ms(schedule) == pytest.approx(measured_ms, rel=0.08)
+
+
+def test_on_l40s_with_slots_switching_every_patch_beats_fixed_32():
+    # Unlike the laptop GPU: switching is cheap enough that per-patch choices pay off.
+    assert L40S.request_ms([8, 32] * 23) < L40S.request_ms([32] * 46)
+    assert SLOTS.request_ms([8, 32] * 23) > SLOTS.request_ms([32] * 46)

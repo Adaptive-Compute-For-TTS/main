@@ -72,6 +72,18 @@ def _slot_switch(prev: int, nfe: int) -> float:
     return steady if nfe < prev else steady + SLOT_CATCH_UP_MS_PER_SLOT * (nfe - prev)
 
 
+# Same slot cache on an L40S (slot_cache_check.py on Modal, 2026-12-01): steady DiT ms per patch scales
+# with NFE (~1.45 ms per step) and matches stock exactly, and a switch up costs a near-constant ~9 ms
+# (alternating runs: ~6 ms for 8->32, ~12 ms for 4->16), so not per lagging slot as on the laptop.
+SLOT_L40S_STEADY_MS = {4: 6.2, 8: 11.9, 16: 23.3, 32: 46.1}
+SLOT_L40S_UP_MS = 9.0
+
+
+def _slot_l40s_switch(prev: int, nfe: int) -> float:
+    steady = SLOT_L40S_STEADY_MS[nfe]
+    return steady if nfe < prev else steady + SLOT_L40S_UP_MS
+
+
 def _ignore_prev(cost: Callable[[int], float]) -> Callable[[int, int], float]:
     return lambda prev, nfe: cost(nfe)
 
@@ -93,6 +105,12 @@ COST_MODELS = {
         "optimized path with the opt-in 32-slot KV cache (PR #22, not merged): steady DiT ms per patch at "
         "NFE 4/8/16/32; going down free, going up ~12 ms per lagging slot; RTX 5060 laptop, dots.tts-soar, "
         "2026-11-30. Runs only NFE 4/8/16/32; other choices run at the next one up",
+        (4, 8, 16, 32), (4, 8, 16, 32)),
+    "slots-l40s": CostModel(
+        "slots-l40s", SLOT_L40S_STEADY_MS.__getitem__, _slot_l40s_switch,
+        "optimized path with the opt-in 32-slot KV cache (PR #22, not merged) on an NVIDIA L40S: steady DiT ms "
+        "per patch at NFE 4/8/16/32; going down free, going up ~9 ms; dots.tts-soar bf16, 2026-12-01. "
+        "Runs only NFE 4/8/16/32; other choices run at the next one up",
         (4, 8, 16, 32), (4, 8, 16, 32)),
 }
 

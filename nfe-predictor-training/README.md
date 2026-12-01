@@ -155,7 +155,8 @@ also prices each request's patches in order (`experiments/sequence_cost.py`):
   and marked `*`), and `slots-rtx5060` for the opt-in slot KV cache (PR #22).
   With slots, going down is free and going up costs about 12 ms per lagging
   slot. Only NFE 4/8/16/32 run, so other choices run at the next one up and are
-  scored there.
+  scored there. `slots-l40s` is the same cache measured on an L40S: a switch up
+  costs a near-constant ~9 ms, so switching every patch beats fixed NFE 32 there.
 - `--policies`: `per_patch`, `min_runR` (switch up at once, down only after R
   patches) and `request_max` (one NFE per request, no switches).
 
