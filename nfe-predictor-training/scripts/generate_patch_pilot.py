@@ -20,6 +20,7 @@ import platform
 import re
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 HERE = Path(__file__).resolve().parents[1]
 ROOT = HERE.parent
@@ -115,7 +116,8 @@ def load_prompts(path: Path, prompt_ids: tuple[str, ...]) -> list[dict]:
 
 def save_run(runtime, run_dir: Path, *, run_config: dict, text: str,
              seed: int, reference_nfe: int, target_patch: int | None, target_nfe: int | None,
-             ref_audio: str | None, speaker_scale: float, guidance_scale: float):
+             ref_audio: str | None, speaker_scale: float, guidance_scale: float,
+             capture_state: bool = False):
     """Use completed cache only if provenance matches; store full per-patch trace."""
     if ref_audio and file_sha(Path(ref_audio)) != run_config.get('ref_audio_sha256'):
         raise RuntimeError('Speaker reference changed after experiment identity was recorded')
@@ -131,25 +133,51 @@ def save_run(runtime, run_dir: Path, *, run_config: dict, text: str,
         if (audio.ndim != 1 or sample_rate != summary['sample_rate']
                 or hashlib.sha256(audio.tobytes()).hexdigest() != summary['audio_sha256']):
             raise RuntimeError(f'Cached WAV hash mismatch: {wav_file}')
+        if capture_state:
+            for filename in ('hidden_last.npz', 'captured_features.json'):
+                artifact = run_dir / filename
+                if not artifact.is_file() or file_sha(artifact) != summary.get('state_artifacts', {}).get(filename):
+                    raise RuntimeError(f'Cached state artifact missing or changed: {artifact}')
         return summary
     from training.pilot_capture import generate_with_hooks
     import soundfile as sf
+    observer = None
+    if capture_state:
+        from training.state_capture import StateObserver
+        observer = StateObserver()
     result = generate_with_hooks(
         runtime, text=text, seed=seed, reference_nfe=reference_nfe,
         target_patch=target_patch, target_nfe=target_nfe,
         prompt_audio_path=ref_audio, speaker_scale=speaker_scale,
-        guidance_scale=guidance_scale)
-    run_dir.mkdir(parents=True, exist_ok=True)
-    # The run trace is written last: an interrupted write won't be resumed as complete.
-    sf.write(wav_file, result['audio'], result['sample_rate'], subtype='FLOAT')
+        guidance_scale=guidance_scale, state_observer=observer)
     output = {key: value for key, value in result.items() if key != 'audio'}
     output.update(audio_path=str(wav_file.resolve()), run_config_hash=stable_hash(run_config),
                   num_patches=len(result['nfe_per_patch']))
-    # Hash on the samples re-read from the WAV (some backends alter sample representation).
-    audio_check, _ = sf.read(wav_file, dtype='float32')
-    if hashlib.sha256(audio_check.tobytes()).hexdigest() != result['audio_sha256']:
-        raise RuntimeError('Float WAV roundtrip did not preserve the sample hash')
-    summary_file.write_text(json.dumps(output, indent=2, ensure_ascii=False), encoding='utf-8')
+    run_dir.parent.mkdir(parents=True, exist_ok=True)
+    # Publish the WAV, trace and optional state together. A killed process can
+    # leave a staging directory, but it cannot leave a partial run at run_dir.
+    with TemporaryDirectory(prefix=f'.{run_dir.name}-', dir=run_dir.parent) as staging:
+        ready = Path(staging) / 'ready'
+        ready.mkdir()
+        sf.write(ready / wav_file.name, result['audio'], result['sample_rate'], subtype='FLOAT')
+        audio_check, _ = sf.read(ready / wav_file.name, dtype='float32')
+        if hashlib.sha256(audio_check.tobytes()).hexdigest() != result['audio_sha256']:
+            raise RuntimeError('Float WAV roundtrip did not preserve the sample hash')
+        if observer is not None:
+            import numpy as np
+            trace_hashes = [p['llm_hidden_hash'] for p in result['patches']]
+            if [rec['llm_hidden_hash'] for rec in observer.records] != trace_hashes or not trace_hashes:
+                raise RuntimeError('Captured causal states do not match the reference trace')
+            np.savez_compressed(ready / 'hidden_last.npz', hidden=np.stack(observer.vectors))
+            (ready / 'captured_features.json').write_text(
+                json.dumps(observer.records, indent=2, allow_nan=False), encoding='utf-8')
+            output['state_artifacts'] = {
+                name: file_sha(ready / name)
+                for name in ('hidden_last.npz', 'captured_features.json')
+            }
+        (ready / summary_file.name).write_text(
+            json.dumps(output, indent=2, ensure_ascii=False), encoding='utf-8')
+        ready.rename(run_dir)
     return output
 
 
@@ -172,6 +200,7 @@ def main(argv=None) -> int:
     p.add_argument('--budgets', nargs='+', type=int, help='Optional small subset for smoke run, must include reference')
     p.add_argument('--target-patches', type=int, default=None)
     p.add_argument('--max-generate-length', type=int, default=500)
+    p.add_argument('--capture-state', action='store_true', help='Save the causal hidden vector for each reference patch')
     p.add_argument('--dry-run', action='store_true')
     a = p.parse_args(argv)
     try:
@@ -206,6 +235,8 @@ def main(argv=None) -> int:
                     'training/pilot.py', 'training/pilot_capture.py', 'scripts/generate_patch_pilot.py')},
                 'prompt_manifest_sha256': file_sha(a.prompts),
                 'config_file_sha256': file_sha(a.config)}
+    if a.capture_state:
+        identity['state_capture_sha256'] = file_sha(HERE / 'training' / 'state_capture.py')
     expected = len(prompts) * len(seeds) * target_patches * len(budgets)
     print(f'Plan: {len(prompts)} prompts x {len(seeds)} seeds x up to {target_patches} targets x {len(budgets)} budgets = up to {expected} observations')
     print(f'Collection generations: {len(prompts) * len(seeds) * (1 + target_patches * (len(budgets) - 1))} maximum, plus 1 mandatory equivalence generation')
@@ -273,7 +304,8 @@ def main(argv=None) -> int:
                                     'target_nfe': None}, text=prompt['text'], seed=seed,
                                  reference_nfe=plan.reference_nfe, target_patch=None, target_nfe=None,
                                  ref_audio=str(ref) if ref else None,
-                                 speaker_scale=a.speaker_scale, guidance_scale=a.guidance_scale)
+                                    speaker_scale=a.speaker_scale, guidance_scale=a.guidance_scale,
+                                    capture_state=a.capture_state)
             if not first_ref_checked:
                 evidence = verify_reference_equivalence(
                     rt, reference, seed=seed, text=prompt['text'], reference_nfe=plan.reference_nfe,
@@ -300,6 +332,8 @@ def main(argv=None) -> int:
                                             reference=reference, checkpoint_id=a.checkpoint_id,
                                             conditioning_id=conditioning_id, experiment=identity,
                                             recorder_equivalence=first_ref_checked)
+                    if a.capture_state:
+                        row['reference_state_artifacts'] = reference['state_artifacts']
                     manifest.append(row)
                     validate_observations(manifest, budgets)
                     dump_jsonl(a.out_dir / 'observations.unscored.jsonl', manifest)

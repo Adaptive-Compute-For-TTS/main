@@ -1,0 +1,9 @@
+prompt_id,seed,speaker_id,patch_index,nfe,comparison_id,candidate_audio_sha256,matched_context,wav_ok,signal_ok,leading_silence_s,signal_flags,wer,cer,sim_ref,review_status
+p001,42,speaker-a,0,4,patch-e700dfbbeabf52dd8e9d,8e75d1f78f66b61ac3c74fc2eb9c0b1d2d67f4759e7637e7ef755b854ca09225,True,True,True,0.04,,0.0,0.0,0.9299,pending
+p001,42,speaker-a,0,8,patch-e700dfbbeabf52dd8e9d,6386b0aa828a48a80bc41c63ec5a4f1930340cae0718164ad1145c052d669f43,True,True,True,0.04,,0.0,0.0,0.9011,pending
+p001,42,speaker-a,0,16,patch-e700dfbbeabf52dd8e9d,89d92e436bc7806ead862b2dde55c1e7d1f75bf912f1cb945b1fc3269a967b41,True,True,True,0.04,,0.0,0.0,0.8952,pending
+p001,42,speaker-a,0,32,patch-e700dfbbeabf52dd8e9d,58c1f4be1bca830310d71d0ed9b62364a2a2f6026dfe1505e77ff43adc3f9d9b,True,True,True,0.04,,0.0,0.0,0.9196,pending
+p001,42,speaker-b,0,4,patch-8686b1b57a8c321c108a,deb10570ba3324c7cfe1b1f81cf1aa4cc5f189bf600a1abb61da568c735c6ac2,True,True,False,1.02,leading_silence,0.0,0.0,0.9215,pending
+p001,42,speaker-b,0,8,patch-8686b1b57a8c321c108a,554c0e2384a0c00bc851abf45e699d101735d4ea64b9cb420d8b60bb299bde1a,True,True,False,0.98,leading_silence,0.0,0.0,0.8925,pending
+p001,42,speaker-b,0,16,patch-8686b1b57a8c321c108a,575a6ed5ddbe2386686d06ac547e4b4d407fe746dc684c6f0a75b46addd242ac,True,True,False,0.86,leading_silence,0.0,0.0,0.9128,pending
+p001,42,speaker-b,0,32,patch-8686b1b57a8c321c108a,765a2db24864ae0b86083c99e3600a0a099f51cadae154fee99eb28baf953cc6,True,True,False,0.8,leading_silence,0.0,0.0,0.9195,pending

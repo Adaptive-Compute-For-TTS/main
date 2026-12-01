@@ -1,0 +1,10 @@
+[
+  {"id": "adaptive-val-01", "prompt_family_id": "adaptive-val-01", "split": "val", "category": "numbers", "text": "The replacement part costs $18.45, and shipping adds $3.70."},
+  {"id": "adaptive-val-02", "prompt_family_id": "adaptive-val-02", "split": "val", "category": "prosody", "text": "Hang on. You said she already left?"},
+  {"id": "adaptive-val-03", "prompt_family_id": "adaptive-val-03", "split": "val", "category": "names_rare_words", "text": "Anouk found the old thyme sprigs in a tin beside the recipe cards."},
+  {"id": "adaptive-val-04", "prompt_family_id": "adaptive-val-04", "split": "val", "category": "plain", "text": "The museum opened a small room upstairs where visitors can sketch the exhibits. During the afternoon workshop, the guide will bring out three objects from storage and explain how each one was made."},
+  {"id": "adaptive-test-01", "prompt_family_id": "adaptive-test-01", "split": "test", "category": "acronyms_abbreviations", "text": "Send the PDF to our QA lead by 3:15 p.m."},
+  {"id": "adaptive-test-02", "prompt_family_id": "adaptive-test-02", "split": "test", "category": "phonetic", "text": "Brisk waves brushed the breakwater below the bridge."},
+  {"id": "adaptive-test-03", "prompt_family_id": "adaptive-test-03", "split": "test", "category": "prosody", "text": "I thought we had another week! Are you sure the deadline is tomorrow?"},
+  {"id": "adaptive-test-04", "prompt_family_id": "adaptive-test-04", "split": "test", "category": "plain", "text": "A caretaker found an envelope under the greenhouse door just before sunrise. She set it beside the watering cans, opened the shutters, and waited for someone from the office to arrive."}
+]

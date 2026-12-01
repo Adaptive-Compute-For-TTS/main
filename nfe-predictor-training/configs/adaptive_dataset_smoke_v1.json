@@ -1,0 +1,17 @@
+{
+  "dataset_id": "adaptive-dataset-smoke-v1",
+  "prompt_splits": {
+    "p001": "train",
+    "p007": "train"
+  },
+  "speakers": {
+    "speaker-a": "74dec2c425a29e8993889908083fe01b54197a44cc17bc94552796a352948cd1",
+    "speaker-b": "b9d43874d22fc8097673f9e7764aa76d6aebebf7d09f3f9d85c120777cbaf28c"
+  },
+  "seeds": [42, 43],
+  "budgets": [4, 8, 16, 32],
+  "reference_nfe": 32,
+  "target_patches": 2,
+  "max_generate_length": 500,
+  "checkpoint_id": "dots-studio/dots.tts-soar@2f9b3e18d70d670d4c701da2dc55ded5755815ce"
+}
