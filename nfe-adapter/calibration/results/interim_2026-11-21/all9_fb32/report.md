@@ -1,0 +1,90 @@
+# NFE predictor calibration: calib-v0-interim
+
+> **INTERIM: provisional labels and a stand-in model. Do not use these thresholds in production.**
+
+|  |  |
+|---|---|
+| Created | 2026-11-21 |
+| Predictions | runs/interim/predictions.csv |
+| Model | STAND-IN: per-budget L2 logistic regression on text-only features, out of fold over 6 prompt folds (scripts/interim_standin.py). Not the team's MLP. |
+| Labels | provisional-v0: pass if WER <= WER(NFE 32) + 0.05 and SIM >= SIM(NFE 32) - 0.02, same prompt (nfe_calibration.labels). Not the team's quality definition. |
+| Code | fa1cb2f |
+
+## Data
+
+36 utterances from 36 prompts, seeds [42]. Budgets: [4, 6, 8, 10, 12, 16, 20, 24, 32]. Fallback NFE 32; savings are against running every utterance at NFE 32, which is also the quality reference for excess failure.
+
+| NFE | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | 32 |
+|---|---|---|---|---|---|---|---|---|---|
+| pass rate | 72.2% | 69.4% | 66.7% | 80.6% | 83.3% | 77.8% | 77.8% | 83.3% | 100.0% |
+| failures | 10 | 11 | 12 | 7 | 6 | 8 | 8 | 6 | 0 |
+
+- Utterances with no passing budget: 0.
+- Utterances that pass at some NFE and then fail at a larger one: 20 of 36. Many of these mean the labels are noisy (one generation per cell), and a text-only model cannot predict noise.
+- With 36 prompts, the best possible 95% upper bound on new failures (zero seen) is 8.0%. To show <= 2.0% needs at least 149 prompts with zero new failures.
+
+## Fixed budgets and the oracle
+
+The oracle picks the smallest passing budget for each utterance. No predictor can beat it.
+
+| policy | failure rate | mean NFE | NFE saved | eager RTF saved |
+|---|---|---|---|---|
+| fixed_nfe_4 | 27.8% | 4.0 | 87.5% | 80.0% |
+| fixed_nfe_6 | 30.6% | 6.0 | 81.2% | 74.3% |
+| fixed_nfe_8 | 33.3% | 8.0 | 75.0% | 68.6% |
+| fixed_nfe_10 | 19.4% | 10.0 | 68.8% | 62.9% |
+| fixed_nfe_12 | 16.7% | 12.0 | 62.5% | 57.2% |
+| fixed_nfe_16 | 22.2% | 16.0 | 50.0% | 45.7% |
+| fixed_nfe_20 | 22.2% | 20.0 | 37.5% | 34.3% |
+| fixed_nfe_24 | 16.7% | 24.0 | 25.0% | 22.9% |
+| fixed_nfe_32 | 0.0% | 32.0 | 0.0% | 0.0% |
+| oracle | 0.0% | 5.7 | 82.3% | 75.3% |
+
+## Calibrators (cross-fitted by prompt)
+
+Raw model output: Brier 0.172, ECE 0.093 (in-sample, all budgets pooled). Lower is better for both. The table scores each calibrator on prompts it did not see.
+
+| method | scope | Brier | log loss | ECE | rec. tau | failure | new failures | new (95% UB) | NFE saved | fallback |
+|---|---|---|---|---|---|---|---|---|---|---|
+| identity | shared | 0.172 | 0.524 | 0.093 | – | – | – | – | – | – |
+| temperature | per_budget | 0.184 | 0.552 | 0.118 | – | – | – | – | – | – |
+| temperature | shared | 0.174 | 0.526 | 0.083 | – | – | – | – | – | – |
+| platt | per_budget | 0.169 | 0.515 | 0.053 | – | – | – | – | – | – |
+| platt | shared | 0.169 | 0.520 | 0.045 | – | – | – | – | – | – |
+| isotonic | per_budget | 0.181 | 0.781 | 0.101 | – | – | – | – | – | – |
+| isotonic | shared | 0.167 | 0.503 | 0.020 | – | – | – | – | – | – |
+
+## Selected policy
+
+No threshold keeps the exact 95% upper bound on new failures at or below 2.0%. `policy.json` therefore sends every request to the fallback, set to the baseline NFE 32 (requested: 32). Every raw threshold is 1.0. The tradeoff below shows what a looser target would buy.
+
+
+`policy.json` thresholds are in the model's raw output space. They are the calibrated tau mapped back through the calibrator, so the predictor applies them to its raw sigmoid outputs:
+
+| NFE | 4 | 6 | 8 | 10 | 12 | 16 | 20 | 24 | 32 |
+|---|---|---|---|---|---|---|---|---|---|
+| raw threshold | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 | 1.0000 |
+
+A raw threshold of 1.0 turns that budget off in practice.
+
+## Tradeoff for `isotonic__shared`
+
+Pareto front over the threshold sweep (lower failure, more NFE saved). Thresholds that give the same decisions are merged. Full sweep: `<method>__<scope>/sweep.csv`.
+
+| tau | failure | new failures | new (95% UB) | NFE saved | fallback | mean NFE |
+|---|---|---|---|---|---|---|
+| 0.500–0.710 | 27.8% | 10 | 42.5% | 87.5% | 0.0% | 4.0 |
+| 0.720–0.730 | 25.0% | 9 | 39.6% | 83.7% | 0.0% | 5.2 |
+| 0.780 | 22.2% | 8 | 36.5% | 40.1% | 0.0% | 19.2 |
+| 0.790 | 13.9% | 5 | 27.0% | 21.9% | 0.0% | 25.0 |
+| 0.800 | 5.6% | 2 | 16.5% | 10.8% | 0.0% | 28.6 |
+| 0.810–0.999 | 0.0% | 0 | 8.0% | 0.0% | 0.0% | 32.0 |
+
+## How to read this
+
+- Every number comes from cross-fitted (out-of-fold) probabilities, split by prompt. The threshold is still tuned on the same prompts, so expect the held-out result to be a little worse. Nishant's held-out comparison is the final check.
+- Bootstrap intervals resample prompts, not clips, because clips of one prompt are not independent. The selection uses the exact bound on new failures instead, because a bootstrap bound is 0 whenever no failure is seen.
+- RTF savings use the eager-path fit RTF = 0.35 + 0.117 x NFE (quality-evals PHASE2_RESULTS.md). The optimized path has a different fit.
+- One generation per (prompt, NFE): a pass/fail at one NFE is one random draw.
+- The labels compare every NFE with one NFE 32 sample, so NFE 32 passes by construction.
+- 36 prompts only. Calibration, threshold choice and evaluation all use the same 36 prompts (cross-fitted).

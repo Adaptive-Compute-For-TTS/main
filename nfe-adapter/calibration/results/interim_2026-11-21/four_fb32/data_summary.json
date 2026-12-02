@@ -1,0 +1,37 @@
+{
+  "n_utterances": 36,
+  "n_prompts": 36,
+  "seeds": [
+    42
+  ],
+  "budgets": [
+    4,
+    8,
+    16,
+    32
+  ],
+  "pass_rate_by_nfe": {
+    "4": 0.7222222222222222,
+    "8": 0.6666666666666666,
+    "16": 0.7777777777777778,
+    "32": 1.0
+  },
+  "failures_by_nfe": {
+    "4": 10,
+    "8": 12,
+    "16": 8,
+    "32": 0
+  },
+  "no_acceptable_budget": 0,
+  "non_monotone_utterances": 13,
+  "raw": {
+    "n": 144,
+    "pass_rate": 0.7916666666666666,
+    "mean_p": 0.7850130555555555,
+    "brier": 0.1626433486685,
+    "log_loss": 0.4821720647844086,
+    "ece": 0.12231983333333332
+  },
+  "best_possible_new_failure_ub": 0.07984650951989436,
+  "prompts_needed_for_target": 149
+}

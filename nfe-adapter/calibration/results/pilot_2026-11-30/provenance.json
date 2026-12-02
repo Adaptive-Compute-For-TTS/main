@@ -1,0 +1,11 @@
+{
+  "status": "PILOT: 16 reviewed patch contexts in 5 prompt families. Development family holdouts that were inspected repeatedly. Not a final validation; do not ship these thresholds.",
+  "model": "v3 patch-state ensemble (text + PCA4 hidden state, mean of three MLPs, seeds 42/43/44), held-family predictions from Rababb's development folds",
+  "labels": "rababb-human-listening-initial-test-v1 and rababb-human-listening-focused-initial-v1 (human listening, initial; not team-approved)",
+  "data": "rababb/feature/nfe-predictor-training @ 19adf3a, docs/results/patch_state_demo_2026_11_30/evidence/held_family_error_analysis.json (all_heldout_predictions); 3 of 19 contexts dropped for missing probabilities",
+  "caveats": [
+    "Each context is an isolated intervention: one patch at the candidate NFE, all other patches at NFE 32. Savings are for the target patch only, not for whole utterances; no NFE switches are counted.",
+    "With 5 families, the smallest possible 95% bound on new failures is 45%, so no quality target below that can be shown.",
+    "The family holdouts were already used to choose the model, so these numbers are optimistic."
+  ]
+}

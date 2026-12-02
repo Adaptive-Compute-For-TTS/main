@@ -1,0 +1,69 @@
+{
+  "unit": "audio_patch",
+  "n_patches": 16,
+  "n_utterances": 16,
+  "patches_per_utterance": {
+    "mean": 1.0,
+    "max": 1
+  },
+  "n_groups": 5,
+  "n_prompts": 5,
+  "seeds": [
+    42,
+    43,
+    44
+  ],
+  "speakers": [
+    "isolated-s42-i0",
+    "isolated-s42-i15",
+    "isolated-s42-i20",
+    "isolated-s42-i39",
+    "isolated-s42-i8",
+    "isolated-s43-i0",
+    "isolated-s43-i14",
+    "isolated-s43-i16",
+    "isolated-s43-i33",
+    "isolated-s43-i7",
+    "isolated-s44-i0",
+    "isolated-s44-i10",
+    "isolated-s44-i22",
+    "isolated-s44-i4"
+  ],
+  "budgets": [
+    4,
+    8,
+    16,
+    32
+  ],
+  "label_coverage_by_nfe": {
+    "4": 1.0,
+    "8": 1.0,
+    "16": 1.0,
+    "32": 1.0
+  },
+  "pass_rate_by_nfe": {
+    "4": 0.625,
+    "8": 0.625,
+    "16": 0.8125,
+    "32": 1.0
+  },
+  "failures_by_nfe": {
+    "4": 6,
+    "8": 6,
+    "16": 3,
+    "32": 0
+  },
+  "fully_labeled_patches": 16,
+  "no_acceptable_budget": 0,
+  "non_monotone_patches": 2,
+  "raw": {
+    "n": 64,
+    "pass_rate": 0.765625,
+    "mean_p": 0.663834421875,
+    "brier": 0.1853435569775469,
+    "log_loss": 0.6467873287228179,
+    "ece": 0.212409296875
+  },
+  "best_possible_new_failure_ub": 0.4507197283469412,
+  "groups_needed_for_target": 149
+}
