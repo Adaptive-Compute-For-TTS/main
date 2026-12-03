@@ -2,6 +2,12 @@
 
 Training, evaluation, and experimentation code for the adaptive NFE predictor.
 
+For the new **1,200-assignment team listening campaign** covering all nine NFE
+budgets, see [Team labeling v2](TEAM_LABELING_V2.md). It includes offline packs of
+100, review/merge instructions, private distribution, frozen family splits and
+the guarded nine-output training/export command. Unreviewed clips remain unknown;
+the current released checkpoint is unchanged.
+
 On `rababb/feature/nfe-predictor-training`, see
 [Rababb's model and audio-quality handoff](RABABB_HANDOFF.md) for the saved
 model ZIP, reproducible training, feature experiments, waveform analysis and

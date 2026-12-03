@@ -50,8 +50,27 @@ def seed_all(seed: int) -> None:
         torch.cuda.manual_seed_all(seed)
 
 
+def verified_prefix_latent(cache, patch_index, *, anchor_hash, noise, hidden_hash):
+    """Reuse a reference latent only after checking this actual replayed context.
+
+    The caller still draws the original per-patch noise, preserving RNG state.
+    No prefix Euler evaluations are needed when all recorded inputs match.
+    """
+    expected = cache['patches'][patch_index]
+    if (anchor_hash != expected['anchor_state_hash']
+            or tensor_sha256(noise) != expected['noise_hash']
+            or hidden_hash != expected['llm_hidden_hash']):
+        raise ValueError('Reference prefix state/noise/hidden differs; cached latent cannot be reused')
+    latent = cache['latents'][patch_index]
+    if (latent.shape != noise.shape or latent.dtype != noise.dtype
+            or tensor_sha256(latent) != expected['patch_output_hash']):
+        raise ValueError('Reference prefix latent identity differs')
+    return latent.to(device=noise.device).clone()
+
+
 def build_pilot_hooks(model: Any, reference_nfe: int, target_patch: int | None,
-                      target_nfe: int | None, *, state_observer=None, solver_observer=None):
+                      target_nfe: int | None, *, state_observer=None, solver_observer=None,
+                      prefix_cache=None, capture_prefix_cache=False):
     """Return (scheduler, executor) using the installed patched dots.tts components."""
     try:
         from adaptive_nfe.scheduler import Scheduler, PatchInfo
@@ -79,6 +98,7 @@ def build_pilot_hooks(model: Any, reference_nfe: int, target_patch: int | None,
         def __init__(self, core):
             super().__init__(core)
             self.patches: list[dict[str, Any]] = []
+            self.output_cache = []
 
         @torch.no_grad()
         def decode_patch(self, *, sequence: torch.Tensor, cfg_sequence: torch.Tensor | None,
@@ -109,7 +129,13 @@ def build_pilot_hooks(model: Any, reference_nfe: int, target_patch: int | None,
                     attn_mask=mask, pos_ids=pos, g_cond=g_cond, guidance_scale=guidance)
 
             physical=None
-            if solver_observer is None:
+            reused = prefix_cache is not None and patch_index < target_patch
+            if reused:
+                if nfe != reference_nfe or solver_observer is not None:
+                    raise ValueError('Prefix reuse requires the unchanged fixed reference prefix')
+                patch = verified_prefix_latent(prefix_cache, patch_index, anchor_hash=anchor_hash,
+                    noise=noise, hidden_hash=scheduler.llm_hidden_by_patch.get(patch_index))
+            elif solver_observer is None:
                 patch = euler_integrate(velocity, noise, nfe)
             else:
                 from training.solver_probe import probe_and_integrate
@@ -131,6 +157,11 @@ def build_pilot_hooks(model: Any, reference_nfe: int, target_patch: int | None,
             })
             if physical is not None:
                 self.patches[-1].update(physical_function_evaluations=physical,initial_velocity_reused=True)
+            if prefix_cache is not None:
+                self.patches[-1].update(prefix_latent_reused=reused,
+                    physical_function_evaluations=0 if reused else nfe)
+            if capture_prefix_cache:
+                self.output_cache.append(patch.detach().clone())
             return patch
 
     return scheduler, RecordingExecutor(model)
@@ -139,12 +170,15 @@ def build_pilot_hooks(model: Any, reference_nfe: int, target_patch: int | None,
 def generate_with_hooks(runtime: Any, *, text: str, seed: int, reference_nfe: int,
                         target_patch: int | None, target_nfe: int | None,
                         prompt_audio_path: str | None, speaker_scale: float,
-                        guidance_scale: float, state_observer=None, solver_observer=None) -> dict[str, Any]:
+                        guidance_scale: float, state_observer=None, solver_observer=None,
+                        prefix_cache=None, capture_prefix_cache=False) -> dict[str, Any]:
     """Return waveform and per-patch hashes; always restore installed hooks."""
     if getattr(runtime.model, '_optimize_enabled', False):
         raise ValueError('Pilot requires optimize=False; optimized path has variable-NFE cache overhead')
     if target_patch is not None and (target_patch < 0 or target_nfe is None):
         raise ValueError('A target patch requires non-negative index and candidate NFE')
+    if prefix_cache is not None and (target_patch is None or target_patch > len(prefix_cache['latents'])):
+        raise ValueError('Prefix reuse requires an available cache before a target patch')
     # Upstream lazily fuses the semantic encoder's QKV projections after patch 0.
     # Constructing those Linear layers consumes CPU RNG even though their weights
     # are immediately copied. Materialize them BEFORE seeding so a cold first
@@ -153,7 +187,8 @@ def generate_with_hooks(runtime: Any, *, text: str, seed: int, reference_nfe: in
     if prepare_encoder is not None:
         prepare_encoder()
     scheduler, executor = build_pilot_hooks(runtime.model, reference_nfe, target_patch, target_nfe,
-                                           state_observer=state_observer,solver_observer=solver_observer)
+                                           state_observer=state_observer,solver_observer=solver_observer,
+                                           prefix_cache=prefix_cache,capture_prefix_cache=capture_prefix_cache)
     ode, steps, cfg = runtime.resolve_sampling_options(
         ode_method='euler', num_steps=reference_nfe, guidance_scale=guidance_scale)
     if ode != 'euler' or int(steps) != reference_nfe:
@@ -180,7 +215,7 @@ def generate_with_hooks(runtime: Any, *, text: str, seed: int, reference_nfe: in
     if audio.ndim != 1:
         raise RuntimeError(f'Expected mono audio, got {audio.shape}')
     sr = int(result['sample_rate'])
-    return {
+    collected = {
         'audio': audio,
         'audio_sha256': hashlib.sha256(audio.tobytes()).hexdigest(),
         'sample_rate': sr,
@@ -192,3 +227,6 @@ def generate_with_hooks(runtime: Any, *, text: str, seed: int, reference_nfe: in
         'seed': seed,
         'max_generate_length': getattr(runtime, 'max_generate_length', None),
     }
+    if capture_prefix_cache:
+        collected['prefix_cache'] = {'patches': executor.patches, 'latents': executor.output_cache}
+    return collected
