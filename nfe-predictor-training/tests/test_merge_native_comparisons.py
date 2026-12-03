@@ -39,7 +39,10 @@ def test_merge_preserves_audio_and_original_provenance(tmp_path):
     assert report['identity']['max_patches'] == 100
     assert len(report['identity']['source_runs']) == 2
     assert all(row['quality_pass'] is None for row in report['summary'])
-    assert all((output / row['audio_path']).read_bytes() == (first / 'clip.wav').read_bytes()
+    # FLOAT WAVs can have different PEAK timestamps despite identical PCM.
+    # Verify each preserved file against its own original source.
+    sources = {'first': first, 'second': second}
+    assert all((output / row['audio_path']).read_bytes() == (sources[row['prompt_id']] / 'clip.wav').read_bytes()
                for row in report['summary'])
 
 
