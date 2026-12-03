@@ -72,7 +72,10 @@ does not retroactively approve or combine earlier protocol identifiers.
 
 Fit preprocessing exclusively on training families. Compare text/patch-index
 and causal hidden-state features using the existing code and multiple training
-seeds. Start small; compare a tiny MLP to the existing ensemble. Learning curves
+seeds. The new default is a three-seed 10/8/4/9 MLP ensemble (507 parameters),
+compared with the existing 10/64/32/9 ensemble (9,243 parameters). Lower capacity
+is a starting candidate given 72 training contexts, not an empirical winner.
+Learning curves
 should subsample complete training families, keeping the same validation split,
 and show variability across seeds/subsamples. Audit failures by budget and
 category, not just overall accuracy. Do not impose monotone labels to inflate

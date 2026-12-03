@@ -33,7 +33,10 @@ def package_ready(campaign,output):
             if (samples.ndim!=1 or not len(samples) or not np.isfinite(samples).all() or sr!=rate
                     or hashlib.sha256(samples.tobytes()).hexdigest()!=pcm
                     or digest(source)!=row[side+'_file_sha256']):raise ValueError('Audio identity/validity mismatch')
-            verified[source]=(pcm,len(samples)/sr)
+            verified[source]=(pcm,len(samples)/sr,sr,row[side+'_file_sha256'])
+        if (verified[source][0]!=pcm or verified[source][2]!=rate
+                or verified[source][3]!=row[side+'_file_sha256']):
+            raise ValueError('One audio path has inconsistent declared identities')
         dest=pack/'audio'/f'{pcm}.wav';dest.parent.mkdir(exist_ok=True)
         if not dest.exists():shutil.copyfile(source,dest)
         return dest.relative_to(pack).as_posix(),verified[source][1]

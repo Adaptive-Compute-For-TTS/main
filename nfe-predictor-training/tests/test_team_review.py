@@ -300,3 +300,43 @@ def test_publish_verifies_uploaded_zip_crc_size_and_server_digest(campaign,monke
     result=publish('unit-test/never-real','test-tag',receipt)
     assert result['sha256']==receipt['zip_sha256']
     assert [call[0] for call in calls]==['api','release','api']
+
+
+def test_nine_budget_evaluation_exposes_unknowns_and_uses_common_paired_cases():
+    from team_review.evaluate import evaluate
+    p=np.full((2,9),.2);p[0,0]=.98;p[1,2]=.99
+    y=np.ones((2,9));y[0,0]=0;m=np.ones((2,9));m[1,2]=0
+    report=evaluate(p,y,m,families=['unit-family-A','unit-family-B'],comparison_ids=['unit-a','unit-b'])
+    policy=report['threshold_sweep']['0.95']
+    assert policy['selection_counts']['4']==1 and policy['selection_counts']['8']==1
+    assert policy['known_selected_failures']==1 and policy['unknown_selected_outcomes']==1
+    assert policy['fully_reviewed_paired_contexts']==1 and policy['paired_failure_rate']==1
+    assert report['fixed_budget_baselines']['32']['fully_reviewed_paired_contexts']==1
+    assert report['by_budget']['4']['missed_failures_at_threshold']==1
+    assert not report['threshold_selected'] and not report['quality_certified']
+
+
+def test_evaluation_does_not_infer_monotonicity_or_label_unknown_as_success():
+    from team_review.evaluate import evaluate
+    p=np.array([[.97,.3,.99,.2,.1,.2,.1,.1,.99]])
+    y=np.array([[1,0,0,1,1,1,1,1,1]]);m=np.ones((1,9))
+    report=evaluate(p,y,m,families=['unit-family'],comparison_ids=['unit-context'])
+    assert report['threshold_sweep']['0.95']['selected_nfe_by_context']['unit-context']==4
+    assert report['by_budget']['6']['failure_recall_at_threshold']==1
+    assert report['by_budget']['8']['missed_failures_at_threshold']==1
+    assert report['by_budget']['32']['failure_recall_at_threshold'] is None
+
+
+def test_packager_rejects_inconsistent_hashes_for_cached_shared_audio(campaign,tmp_path):
+    import shutil
+    source,_,index,old_rows=campaign;root=tmp_path/'SYNTHETIC_BAD_AUDIO';root.mkdir()
+    shutil.copyfile(source/'campaign_plan.json',root/'campaign_plan.json')
+    shutil.copyfile(old_rows[0]['candidate_audio_path'],root/'unit.wav')
+    rows=deepcopy(old_rows)
+    second_task=list(index['tasks'].values())[1]
+    for row in rows:
+        row['candidate_audio_path']=str(root/'unit.wav');row['reference_audio_path']=str(root/'unit.wav')
+        if row['context_id']==second_task['source_context_id'] and row['nfe']==second_task['nfe']:
+            row['candidate_audio_sha256']=sha('corrupted-shared-file-claim')
+    dump_jsonl(root/'observations.unscored.jsonl',rows)
+    with pytest.raises(ValueError,match='inconsistent declared identities'):package_ready(root,tmp_path/'must-reject')

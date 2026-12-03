@@ -125,12 +125,22 @@ certificate. Model scores are not calibrated by this command, and the export
 remains research-only. Test outcomes are not used in fitting or this report.
 Synthetic fixtures test the code path only; they are never listening evidence.
 
-Compare the existing 64/32 model with `--hidden-dims 8,4` and existing feature
+The new training default is a smaller **10 → 8 → 4 → 9** network in each of three
+seeded members (507 parameters across the ensemble). This is a starting candidate
+for 72 training contexts, not a selected best model. Compare it with
+`--hidden-dims 64,32` (9,243 parameters) and existing feature
 ablations on family-held-out validation. Select/calibrate a policy using only
 validation, report budget-specific failure detection, accepted failures,
 abstentions, Brier scores and compute saved, then evaluate once on frozen test
 families. A future mixed adaptive rollout still needs its own human listening
 review. A failed NFE 32 anchor must not be silently treated as a safe fallback.
+
+`training_report.json` records actual Pass/Fail coverage and single-class budgets.
+`validation_budget_report.json` reports budget-specific Brier scores and missed
+failures, all nine fixed-budget baselines and an explicitly unselected threshold
+sweep. Unknown selected outcomes remain visible. Comparable quality/cost rows
+use the same fully reviewed contexts. The savings are nominal isolated-patch
+NFE reductions, not measured end-to-end latency or mixed-rollout quality.
 
 ## Collection and reproducibility
 

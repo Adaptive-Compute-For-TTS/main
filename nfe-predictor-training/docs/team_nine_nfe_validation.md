@@ -3,17 +3,24 @@
 Recorded 2026-12-03 on Rababb's Windows machine. These checks validate code and
 generation controls, not human speech quality or production model accuracy.
 
-* Full CPU test suite: **322 passed, 6 skipped**, 44.57 seconds.
+* Full CPU test suite: **325 passed, 6 skipped**, 47.05 seconds.
 * CPU dependency consistency: `python -m pip check` found no broken requirements.
 * New review/campaign tests cover balanced family splits, all-nine budget grids,
   blinded 100-task packs, audio/protocol identity rejection, CSV/JSON deduplication,
   independent disagreements, uncertain references, actual adjudication evidence,
   assignment preservation, nine-head label coverage guards, train-only PCA,
   checkpoint/NumPy parity and isolated bundle prediction without Torch imports.
+  The validation-report tests cover per-budget missed failures, non-monotonic
+  outcomes, unknown selections and identical paired comparison denominators.
 * Supervisor tests exercise a real cross-process lock on Windows, bounded behavior
   on integrity failure, completion checks and remote release digest validation.
   Synthetic review fixtures live only in test temporary directories and are
   explicitly marked; no fixture data is distributed as human reviews.
+* A pre-existing native-comparison test exposed a timing-dependent assumption:
+  identical float samples can have different WAV PEAK creation timestamps.
+  Its assertion now compares each preserved file with its own original source,
+  verifying the intended byte-preservation contract. The merger itself was not
+  changed.
 * JSDOM interface checks passed for 100-task navigation, protocol and playback
   gates, reference reuse, Fail explanations, Unknown/external listening,
   CSV quoted-newline restore, hash mismatch rejection, reviewer separation and

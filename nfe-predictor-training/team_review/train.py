@@ -6,7 +6,7 @@ The untouched test split is not evaluated by this command.
 from pathlib import Path
 from functools import partial
 from collections import Counter
-import argparse,hashlib,json,shutil,zipfile
+import argparse,hashlib,json,shutil,zipfile,sys
 import numpy as np
 import torch
 from team_review.plan import write,PROJECT
@@ -21,12 +21,13 @@ from models.mlp import PatchNFEPredictor
 from models.ensemble import SeedEnsemble
 from experiments.ablation_train import SplitArrays,fit_standardizer,train_mlp
 from experiments.partial_review import _audit_known_reviews
+from team_review.evaluate import evaluate
 
 
 def sha(path):return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def train(campaign,observations,output,epochs=100,hidden_dims=(64,32),minimum=25):
+def train(campaign,observations,output,epochs=100,hidden_dims=(8,4),minimum=25):
     campaign,observations,output=map(Path,(campaign,observations,output))
     if output.exists():raise ValueError('Use a new model output')
     plan=json.loads((campaign/'campaign_plan.json').read_text(encoding='utf-8'))
@@ -38,6 +39,8 @@ def train(campaign,observations,output,epochs=100,hidden_dims=(64,32),minimum=25
     for r in rows:
         if r['split']!=families.get(r['prompt_family_id']):raise ValueError('Split differs from frozen family plan')
     train_counts=Counter(r['nfe'] for r in known if r['split']=='train')
+    class_counts={str(b):{'pass':sum(r['nfe']==b and r['quality_pass'] is True and r['split']=='train' for r in known),
+        'fail':sum(r['nfe']==b and r['quality_pass'] is False and r['split']=='train' for r in known)} for b in CANDIDATE_NFES}
     if any(train_counts[b]<minimum for b in CANDIDATE_NFES):
         raise ValueError(f'Nine-head export requires at least{minimum} actual known training labels per budget; got {dict(train_counts)}. This minimum is an execution guard, not a strength guarantee.')
     capture=campaign/'capture';inventory=json.loads((capture/'SHA256.json').read_text(encoding='utf-8'))
@@ -79,12 +82,18 @@ def train(campaign,observations,output,epochs=100,hidden_dims=(64,32),minimum=25
     metadata={'state_feature_schema':STATE_SCHEMA,'recipe':recipe,'method':'mlp_ensemble','input_dim':10,
         'hidden_dims':list(hidden_dims),'budgets':list(CANDIDATE_NFES),'training_supported_budgets':list(CANDIDATE_NFES),
         'ensemble_seeds':[42,43,44],'range_policy':'diagnostic_only','epochs':epochs,'epoch_selection':'lowest_training_loss',
+        'parameter_count':sum(p.numel() for p in ensemble.parameters()),
         'source_sha256':sha(observations),'capture_sidecar_sha256':sha(capture/'state_features.jsonl'),
+        'campaign_plan_sha256':plan['plan_sha256'],
+        'training_runtime':{'python':sys.version,'torch':str(torch.__version__),'numpy':np.__version__},
+        'training_source_sha256':{name:sha(PROJECT/name) for name in ('team_review/train.py','team_review/evaluate.py',
+            'experiments/ablation_train.py','models/mlp.py','models/ensemble.py','training/state_dataset.py')},
         'training_checkpoint_ids':sorted({r['checkpoint_id'] for r in known}),
         'training_precisions':sorted({r['generation_config']['precision'] for r in known}),
         'train_families':sorted({e.prompt_family_id for e in train_examples}),
         'heldout_families':sorted(f for f,s in families.items() if s!='train'),
         'training_known_counts_by_budget':dict(train_counts),'label_protocol':protocol,
+        'training_classes_by_budget':class_counts,
         'deployment_ready':False,'threshold_calibrated':False,'quality_team_protocol_approved':False,
         'synthetic_fixture':synthetic,'test_labels_used':False,
         'policy_note':'Synthetic contract fixture; no quality evidence.' if synthetic else 'Research only. All nine heads have reviewed training data; default serving still requires explicit experimental selection.'}
@@ -123,7 +132,11 @@ def train(campaign,observations,output,epochs=100,hidden_dims=(64,32),minimum=25
         v=arrays(val_examples)
         with torch.no_grad():probability=ensemble(torch.tensor(v.x,dtype=torch.float32)).sigmoid().numpy()
         mask=v.m.astype(bool);validation={'observed':int(mask.sum()),'brier':float(((probability-v.y)**2)[mask].mean())}
+        write(output/'validation_budget_report.json',evaluate(probability,v.y,v.m,
+            families=[e.prompt_family_id for e in val_examples],comparison_ids=[e.comparison_id for e in val_examples]))
     report={'all_nine_heads_trained':True,'train_contexts':len(train_examples),'validation':validation,
+            'training_classes_by_budget':class_counts,
+            'single_class_training_budgets':[b for b,c in class_counts.items() if not c['pass'] or not c['fail']],
             'test_labels_used':False,'calibrated':False,'deployment_ready':False,'probability_parity_checked':True}
     write(output/'training_report.json',report)
     write(output/'SHA256.json',{p.relative_to(output).as_posix():sha(p) for p in output.rglob('*') if p.is_file() and p.name!='SHA256.json'})
@@ -137,5 +150,5 @@ def train(campaign,observations,output,epochs=100,hidden_dims=(64,32),minimum=25
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--campaign',type=Path,required=True);p.add_argument('--observations',type=Path,required=True)
     p.add_argument('--output',type=Path,required=True);p.add_argument('--epochs',type=int,default=100)
-    p.add_argument('--hidden-dims',default='64,32');p.add_argument('--minimum-per-budget',type=int,default=25)
+    p.add_argument('--hidden-dims',default='8,4');p.add_argument('--minimum-per-budget',type=int,default=25)
     a=p.parse_args();print(json.dumps(train(a.campaign,a.observations,a.output,a.epochs,tuple(map(int,a.hidden_dims.split(','))),a.minimum_per_budget),indent=2))
