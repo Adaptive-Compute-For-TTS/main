@@ -34,6 +34,9 @@ rejects files from different pack/audio/protocol snapshots. If browser playback
 fails, you can listen to the actual WAVs externally, select external listening,
 and explain this in your notes.
 
+The page warns before closing or switching reviewer IDs with unexported work.
+Use the export buttons before leaving, especially if a storage warning appears.
+
 Candidate NFE values, train/test roles and repeated-review identities are hidden.
 NFE 32 is a comparison anchor, not an automatic Pass. Nobody should copy another
 reviewer's opinions. Actual playback and listening are attested by the reviewer;

@@ -24,7 +24,8 @@ generation controls, not human speech quality or production model accuracy.
 * JSDOM interface checks passed for 100-task navigation, protocol and playback
   gates, reference reuse, Fail explanations, Unknown/external listening,
   CSV quoted-newline restore, hash mismatch rejection, reviewer separation and
-  exports after simulated local-storage failure. Media was mocked. This is not
+  exports after simulated local-storage failure, and warnings before closing or
+  switching reviewer IDs with unexported work. Media was mocked. This is not
   an executed Edge/Safari listening test. Browser launch was blocked by automatic
   approval review in this session; no alternate launcher was used.
 
