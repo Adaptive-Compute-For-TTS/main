@@ -49,8 +49,8 @@ def train(campaign,observations,output,epochs=100,hidden_dims=(8,4),minimum=25):
         if not p.is_relative_to(capture.resolve()) or sha(p)!=digest:raise ValueError('Captured state inventory changed')
     states=[json.loads(line) for line in (capture/'state_features.jsonl').read_text(encoding='utf-8').splitlines() if line]
     indexed=bind_states(known,states)
-    examples=[e for e in build_targets([r for r in rows if r['split']!='test']) if any(e.mask)]
-    train_examples=[e for e in examples if families[e.prompt_family_id]=='train']
+    examples=build_targets([r for r in rows if r['split']!='test'])
+    train_examples=[e for e in examples if families[e.prompt_family_id]=='train' and any(e.mask)]
     val_examples=[e for e in examples if families[e.prompt_family_id]=='val']
     hidden_cache={}
     def hidden(e):
@@ -131,7 +131,8 @@ def train(campaign,observations,output,epochs=100,hidden_dims=(8,4),minimum=25):
     if val_examples:
         v=arrays(val_examples)
         with torch.no_grad():probability=ensemble(torch.tensor(v.x,dtype=torch.float32)).sigmoid().numpy()
-        mask=v.m.astype(bool);validation={'observed':int(mask.sum()),'brier':float(((probability-v.y)**2)[mask].mean())}
+        mask=v.m.astype(bool);validation={'contexts':len(val_examples),'observed':int(mask.sum()),
+            'brier':float(((probability-v.y)**2)[mask].mean()) if mask.any() else None}
         write(output/'validation_budget_report.json',evaluate(probability,v.y,v.m,
             families=[e.prompt_family_id for e in val_examples],comparison_ids=[e.comparison_id for e in val_examples]))
     report={'all_nine_heads_trained':True,'train_contexts':len(train_examples),'validation':validation,

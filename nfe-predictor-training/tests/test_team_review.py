@@ -126,9 +126,10 @@ def test_training_export_learns_all_nine_heads_only_from_training_families(campa
     from features.patch_state import STATE_SCHEMA,summarize_hidden
     from training.state_predictor import StatePredictor
     root,packs,index,rows=campaign
-    reviews=[]
+    reviews=[];unknown_val=next(r['comparison_id'] for r in rows if r['split']=='val')
     for tid,t in index['tasks'].items():
         verdict='pass' if int(t['candidate_token'][:2],16)%2 else 'fail'
+        if t['observation']['comparison_id']==unknown_val:verdict='unknown'
         number=next(p['pack_number'] for p in index['ready_packs'] if p['pack_id']==t['pack_id'])
         reviews.append(review(index,tid,'unit-A' if number%2 else 'unit-B',verdict))
     file=tmp_path/'SYNTHETIC_reviews.json';file.write_text(json.dumps({'reviews':reviews}))
@@ -146,6 +147,9 @@ def test_training_export_learns_all_nine_heads_only_from_training_families(campa
     output=tmp_path/'SYNTHETIC_MODEL_NOT_FOR_DEPLOYMENT'
     result=train(root,merged/'observations.train_val_only.jsonl',output,epochs=1,hidden_dims=(8,4),minimum=1)
     assert result['all_nine_heads_trained'] and not result['test_labels_used']
+    assert result['validation']['contexts']==24 and result['validation']['observed']==23*9
+    budget_report=json.loads((output/'validation_budget_report.json').read_text(encoding='utf-8'))
+    assert budget_report['unknown_outcomes']==9 and budget_report['contexts']==24
     model=StatePredictor(output);example=json.loads((output/'example_input.json').read_text())
     scores=model.score(example['text'],example['patch_index'],example['state_features'],hidden=example['hidden'])['pass_probabilities']
     assert all(scores[str(b)] is not None for b in CANDIDATE_NFES)
@@ -325,6 +329,9 @@ def test_evaluation_does_not_infer_monotonicity_or_label_unknown_as_success():
     assert report['by_budget']['6']['failure_recall_at_threshold']==1
     assert report['by_budget']['8']['missed_failures_at_threshold']==1
     assert report['by_budget']['32']['failure_recall_at_threshold'] is None
+    unknown=evaluate(p,y,np.zeros((1,9)),families=['unit-family'],comparison_ids=['unit-context'])
+    assert unknown['unknown_outcomes']==9 and unknown['known_outcomes']==0
+    assert unknown['threshold_sweep']['0.95']['paired_failure_rate'] is None
 
 
 def test_packager_rejects_inconsistent_hashes_for_cached_shared_audio(campaign,tmp_path):
