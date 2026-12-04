@@ -1,9 +1,9 @@
 # Team labeling v2: implementation validation
 
-Recorded 2026-12-03 on Rababb's Windows machine. These checks validate code and
+Recorded 2026-12-03 and 2026-12-04 on Rababb's Windows machine. These checks validate code and
 generation controls, not human speech quality or production model accuracy.
 
-* Full CPU test suite: **325 passed, 6 skipped**, 47.05 seconds.
+* Full CPU test suite after interruption-recovery fixes: **335 passed, 6 skipped**, 42.21 seconds.
 * CPU dependency consistency: `python -m pip check` found no broken requirements.
 * New review/campaign tests cover balanced family splits, all-nine budget grids,
   blinded 100-task packs, audio/protocol identity rejection, CSV/JSON deduplication,
@@ -67,3 +67,18 @@ and instructions were uploaded, and GitHub's SHA-256 asset digest matched the
 local protocol file. Ready audio ZIPs are uploaded by the worker only after ZIP
 CRC, size and SHA-256 verification; existing conflicting assets are not replaced.
 All candidates remain Unknown until actual team listening reviews return.
+
+## Interrupted-run recovery checks
+
+A Windows read handle briefly prevented atomic replacement of `progress.json`.
+Atomic metadata writes now retry native sharing/access conflicts with bounded
+backoff. A regression test reproduces the real Windows handle behavior and checks
+that the original file stays intact. Permanent errors remain visible.
+
+After resuming, the journal may include cached rows from a partially completed
+context. The active packager now validates those available observations and
+reports their missing budgets instead of treating the pending grid as corrupted.
+Duplicate budgets, changed audio and mismatched state/noise still fail. Final
+audits remain strict and require the complete nine-budget grid. Review packs
+still require all 100 assigned tasks before publication. The teacher, solver,
+existing WAVs and issued review interfaces were not changed by these fixes.

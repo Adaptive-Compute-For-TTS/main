@@ -10,7 +10,7 @@ from training.pilot import matching_prefix
 from team_review.plan import write,sha
 
 
-def audit(campaign,full_audio=True):
+def audit(campaign,full_audio=True,allow_incomplete=False):
     root=Path(campaign).resolve()
     plan=json.loads((root/'campaign_plan.json').read_text(encoding='utf-8'))
     unhashed={k:v for k,v in plan.items() if k!='plan_sha256'}
@@ -58,23 +58,33 @@ def audit(campaign,full_audio=True):
                 raise ValueError('Exact reference replay evidence differs')
             replays[ref_dir]=True
         if not row['not_truncated']:cap_hits.append({'context_id':row['context_id'],'nfe':row['nfe']})
+    full_contexts=[];partial_contexts=[]
     for context,budgets in grouped.items():
-        if len(budgets)!=len(set(budgets)) or sorted(budgets)!=list(CANDIDATE_NFES):
+        if len(budgets)!=len(set(budgets)):
+            raise ValueError('Duplicate budget in context: '+context)
+        if sorted(budgets)!=list(CANDIDATE_NFES):
+            if allow_incomplete:
+                partial_contexts.append({'context_id':context,'available_budgets':sorted(budgets),
+                    'missing_budgets':sorted(set(CANDIDATE_NFES)-set(budgets))})
+                continue
             raise ValueError('Published context must contain exactly all nine budgets: '+context)
+        full_contexts.append(context)
     canonical=json.loads((root/'canonical_equivalence.json').read_text(encoding='utf-8'))
     if canonical.get('passed') is not True:raise ValueError('Canonical equivalence not passed')
-    complete=len(rows)==plan['primary_observations'] and len(grouped)==len(contexts)
+    complete=len(rows)==plan['primary_observations'] and len(full_contexts)==len(contexts)
     report={'schema':'watai-team-campaign-audit-v2','passed':True,'collection_complete':complete,
-        'contexts_complete':len(grouped),'contexts_planned':len(contexts),'observations':len(rows),
+        'contexts_complete':len(full_contexts),'contexts_planned':len(contexts),'observations':len(rows),
+        'pending_contexts':partial_contexts,
         'observations_planned':plan['primary_observations'],'counts_by_budget':dict(sorted(budget_counts.items())),
         'references_replayed_exactly':len(replays),'unique_waveforms_verified':len(audio),
         'audio_integrity_scanned':full_audio,'duration_seconds_min':min(audio.values()) if audio else None,
         'duration_seconds_max':max(audio.values()) if audio else None,'cap_hit_observations':cap_hits,
-        'split_context_counts':dict(Counter(contexts[c]['split'] for c in grouped)),
+        'split_context_counts':dict(Counter(contexts[c]['split'] for c in full_contexts)),
         'new_human_labels':0,'perceptual_quality_established':False,'plan_sha256':plan['plan_sha256']}
     return report
 
 
 if __name__=='__main__':
     p=argparse.ArgumentParser();p.add_argument('--campaign',type=Path,required=True);p.add_argument('--output',type=Path,required=True)
-    a=p.parse_args();result=audit(a.campaign);write(a.output,result);print(json.dumps(result,indent=2))
+    p.add_argument('--allow-incomplete',action='store_true',help='Report valid pending contexts in an active/resumed collection journal')
+    a=p.parse_args();result=audit(a.campaign,allow_incomplete=a.allow_incomplete);write(a.output,result);print(json.dumps(result,indent=2))

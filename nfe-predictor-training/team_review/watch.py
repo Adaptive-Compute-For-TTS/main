@@ -50,7 +50,7 @@ def watch(campaign,output,repo=None,tag=None,poll=45,once=False):
                 count=sum(bool(line.strip()) for line in source.read_text(encoding='utf-8').splitlines()) if source.exists() else 0
                 if count!=last_rows or not (output/'READY_STATUS.json').exists():
                     if count:
-                        audit_result=audit(campaign,full_audio=progress['status']=='complete')
+                        audit_result=audit(campaign,full_audio=progress['status']=='complete',allow_incomplete=progress['status']!='complete')
                         write(output/'admin/CAMPAIGN_AUDIT.json',audit_result)
                     overview=package_ready(campaign,output);last_rows=count
                 else:overview=json.loads((output/'READY_STATUS.json').read_text(encoding='utf-8'))
@@ -70,8 +70,9 @@ def watch(campaign,output,repo=None,tag=None,poll=45,once=False):
                     'uploaded':uploaded,'release_url':f'https://github.com/{repo}/releases/tag/{tag}' if repo else None,
                     'new_human_labels':0,'automatic_training':False}
                 write(old,status)
-                write_hub(output,overview,now,status['release_url'])
+                write_hub(output,overview,now,status['release_url'],collection=progress)
                 report=(f"WatAI nine-budget team review\nUpdated: {now}\n"
+                    f"Collection status: {progress['status']}\nCollection error: {progress.get('error','none')}\n"
                     f"Authenticated observations: {count}/1080\nReady packs: {overview['packs_ready']}/12\n"
                     f"Uploaded packs: {len(uploaded)}\nRelease: {status['release_url'] or 'local only'}\n"
                     "Extract each full ZIP and open START_HERE.html. See TEAM_LABELING_V2.md for instructions.\n"

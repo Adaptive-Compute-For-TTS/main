@@ -33,6 +33,14 @@ def locked(path):
 def read(path):return json.loads(path.read_text(encoding='utf-8')) if path.exists() else {}
 
 
+def recoverable_collection_error(message):
+    error=str(message).lower()
+    if error.startswith(('valueerror(', 'assertionerror(')):
+        return False
+    return (error.startswith('permissionerror(') or any(token in error for token in
+        ('out of memory','hip error','timeout','connectionerror','connection error')))
+
+
 def supervise(campaign,output,gpu_python,repo=None,tag=None,reuse_root=None,reuse_observations=None):
     campaign,output=Path(campaign).resolve(),Path(output).resolve()
     campaign.mkdir(parents=True,exist_ok=True);output.mkdir(parents=True,exist_ok=True)
@@ -60,8 +68,7 @@ def supervise(campaign,output,gpu_python,repo=None,tag=None,reuse_root=None,reus
                 state['status']='complete';write(state_file,state);return state
             if not locked(campaign/'collector.lock') and progress.get('status')!='complete' and now-spawn_times.get('collector',0)>30:
                 if progress.get('status')=='failed':
-                    error=progress.get('error','').lower()
-                    transient=any(token in error for token in ('out of memory','hip error','timeout','connectionerror','connection error'))
+                    transient=recoverable_collection_error(progress.get('error',''))
                     if not transient or retries>=3:
                         state.update(status='needs_attention',reason='Collection failed; refusing to bypass validation',error=progress.get('error'))
                         write(state_file,state);return state

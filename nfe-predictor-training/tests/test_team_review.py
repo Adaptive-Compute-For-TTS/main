@@ -235,6 +235,16 @@ def test_independent_audit_checks_budget_grid_and_actual_target_noise(campaign,t
     report=audit(root)
     assert report['passed'] and report['contexts_complete']==1 and not report['collection_complete']
     assert set(report['counts_by_budget'])==set(CANDIDATE_NFES)
+    # Restarted collectors may expose cached rows for an unfinished later
+    # context. Active journal audits report this, while final audits stay strict.
+    dump_jsonl(root/'observations.unscored.jsonl',rows[:-1])
+    with pytest.raises(ValueError,match='all nine budgets'):audit(root)
+    pending=audit(root,allow_incomplete=True)
+    assert pending['contexts_complete']==0 and not pending['collection_complete']
+    assert pending['pending_contexts'][0]['missing_budgets']==[rows[-1]['nfe']]
+    dump_jsonl(root/'observations.unscored.jsonl',[*rows,rows[0]])
+    with pytest.raises(ValueError,match='Duplicate budget'):audit(root,allow_incomplete=True)
+    dump_jsonl(root/'observations.unscored.jsonl',rows)
     changed=root/'nfe-4/trace.json';candidate=json.loads(changed.read_text())
     candidate['patches'][target]['noise_hash']=sha('corrupted-noise');write(changed,candidate)
     with pytest.raises(ValueError,match='state/noise prefix differs'):audit(root)

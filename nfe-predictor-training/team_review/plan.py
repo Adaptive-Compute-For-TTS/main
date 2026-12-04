@@ -78,9 +78,10 @@ def sha(value):
 
 
 def write(path,value):
+    from training.atomic_io import atomic_replace
     path=Path(path);path.parent.mkdir(parents=True,exist_ok=True)
     temp=path.with_name(path.name+'.tmp')
-    temp.write_text(json.dumps(value,indent=2,ensure_ascii=False,allow_nan=False)+'\n',encoding='utf-8');temp.replace(path)
+    temp.write_text(json.dumps(value,indent=2,ensure_ascii=False,allow_nan=False)+'\n',encoding='utf-8');atomic_replace(temp,path)
 
 
 def freeze(path,value):

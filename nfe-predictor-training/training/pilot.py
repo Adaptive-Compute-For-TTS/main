@@ -213,12 +213,13 @@ def validate_observations(observations: Sequence[Mapping[str, Any]], budgets: tu
 
 
 def dump_jsonl(path: Path, rows: Sequence[Mapping[str, Any]]) -> None:
+    from training.atomic_io import atomic_replace
     path.parent.mkdir(parents=True, exist_ok=True)
     target = path.with_name(path.name + '.tmp')
     with target.open('w', encoding='utf-8') as fh:
         for row in rows:
             fh.write(json.dumps(row, sort_keys=True, ensure_ascii=False, allow_nan=False) + '\n')
-    target.replace(path)
+    atomic_replace(target, path)
 
 
 def load_jsonl(path: Path) -> list[dict[str, Any]]:

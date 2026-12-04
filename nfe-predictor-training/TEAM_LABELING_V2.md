@@ -189,3 +189,9 @@ This verifies the grid, family assignments, actual target budget, unchanged
 non-target schedule, state/noise/hidden hashes, reference replay evidence and
 waveform integrity. It records cap hits for review; it never certifies listening
 quality or invents labels.
+
+For a journal from an active or resumed run, add `--allow-incomplete` to report
+valid contexts whose remaining budgets are still pending. The background
+packager uses this mode during collection; it still requires complete packs.
+The final audit uses strict mode. Windows atomic metadata replacements retry
+temporary file-sharing conflicts without truncating the live file.
