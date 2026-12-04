@@ -11,7 +11,7 @@ model will generalize reliably.
 1. Download your assigned `pack-XX.zip` from the private team release, or receive
    the same ZIP from Rababb. Extract the **whole ZIP**, then open
    `pack-XX/START_HERE.html` in Edge, Chrome, Firefox, or Safari.
-2. Enter your real name or GitHub handle. Read and acknowledge the protocol.
+2. Enter your name. Read and acknowledge the protocol.
    Use headphones if available, a quiet room and a comfortable fixed volume.
 3. Listen to the reference and candidate. The displayed target is one 160 ms
    patch; use **Play target with context**, then listen to the whole recording
@@ -29,7 +29,7 @@ model will generalize reliably.
 No Python, GPU, server or payment is required for reviewing. Keep the extracted
 folder together. Browser autosave is only a convenience: file-origin storage
 varies across browsers, so exported files are your backup. To continue on another
-machine, enter the same reviewer ID and restore your CSV or JSON. The tool
+machine, enter the same name and restore your CSV or JSON. The tool
 rejects files from different pack/audio/protocol snapshots. If browser playback
 fails, you can listen to the actual WAVs externally, select external listening,
 and explain this in your notes.
